@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>特洛貳-AI智能小幫手</title>
+<title>GROWTHX-AI智能小幫手</title>
 <style>
   :root {
-    /* GROWTHX 主視覺色系 */
+     
     --gx-blue: #3A7CB8;
     --gx-green: #A3C644;
     --gx-yellow: #E9D53D;
@@ -20,7 +20,7 @@
     --bg-color: #ffffff;
     --chat-bg: #ffffff;
     
-    /* 極簡線條對話框風格 */
+     
     --client-msg-bg: #ffffff;
     --client-msg-border: #e0e0e0;
     --bot-msg-bg: #ffffff;
@@ -70,11 +70,11 @@
   .login-box button {
     width: 100%; padding: 14px; background-color: var(--primary-color);
     color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: bold;
-    cursor: pointer; transition: background 0.3s;
+    cursor: pointer; transition: all 0.3s;
   }
  
-  .login-box button:hover { background-color: #45a049; }
-  .login-box button:disabled { background-color: #ccc; cursor: not-allowed; }
+  .login-box button:hover { opacity: 0.85; }
+  .login-box button:disabled { background-color: #ccc; cursor: not-allowed; opacity: 0.6; }
  
   #login-msg { margin-top: 10px; color: #d32f2f; font-size: 14px; min-height: 20px;}
 
@@ -460,12 +460,12 @@
 
 
 <script>
-  // 前端雙棲環境常數定義
+  
   const GAS_WEB_URL = "https://script.google.com/macros/s/AKfycbySnz7p7mZ7sdL25cDVXDURYS7-X1VfWptWWcU343arJ8aPuLtbqLY-pPLV1YsDiip6Zw/exec";
   const GAS_URL = GAS_WEB_URL;
 
 
-  // 通用前後端資料流呼叫通道 (支援雙棲環境與嚴格拆包裝)
+  
   function requestBackend(payload) {
     if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.serverDispatcher === 'function') {
       return new Promise((resolve, reject) => {
@@ -509,7 +509,7 @@
   let lastWarRoomDate = "";
 
 
-  // 用來追蹤背景請求與延遲氣泡動畫
+  
   let clientPendingCount = 0;
   let warroomPendingCount = 0;
   let clientThinkingTimer = null;
