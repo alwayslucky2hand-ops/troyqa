@@ -2213,7 +2213,12 @@
             </span>
           </div>
         </div>
-        <div class="budget-accordion-body">
+        <div class="budget-accordion-body" onclick="event.stopPropagation()">
+          <div class="filter-capsule-row" style="margin-bottom: 12px;">
+            <button type="button" id="bdg-filter-all" class="filter-capsule-btn active" onclick="setBudgetTypeFilter('all', event)">全部</button>
+            <button type="button" id="bdg-filter-income" class="filter-capsule-btn" onclick="setBudgetTypeFilter('income', event)">收入目標</button>
+            <button type="button" id="bdg-filter-expense" class="filter-capsule-btn" onclick="setBudgetTypeFilter('expense', event)">支出預算</button>
+          </div>
           <div id="finance-budget-list" class="card-list">
             <div style="padding: 16px; text-align: center; color: #888;">沒有資訊顯示</div>
           </div>
@@ -2381,20 +2386,19 @@
     </div>
     <div class="modal-body">
       <div class="form-field">
-        <label class="form-label-2char">進項</label>
-        <input type="text" id="bdg-f-inc-cat" class="form-control" placeholder="請填寫欲設定目標之收入類別名稱。">
+        <label class="form-label-2char">性質</label>
+        <select id="bdg-f-type" class="form-control">
+          <option value="income">收入目標</option>
+          <option value="expense">支出預算</option>
+        </select>
       </div>
       <div class="form-field">
-        <label class="form-label-2char">目標</label>
-        <input type="number" id="bdg-f-inc-goal" class="form-control" placeholder="請輸入半形阿拉伯數字收入目標金額。">
+        <label class="form-label-2char">類別</label>
+        <input type="text" id="bdg-f-category" class="form-control" placeholder="請填寫該項收入或支出類別名稱。">
       </div>
       <div class="form-field">
-        <label class="form-label-2char">銷項</label>
-        <input type="text" id="bdg-f-exp-cat" class="form-control" placeholder="請填寫欲控管預算之支出類別名稱。">
-      </div>
-      <div class="form-field">
-        <label class="form-label-2char">預算</label>
-        <input type="number" id="bdg-f-exp-budget" class="form-control" placeholder="請輸入半形阿拉伯數字支出預算上限。">
+        <label class="form-label-2char">金額</label>
+        <input type="number" id="bdg-f-amount" class="form-control" placeholder="請輸入半形阿拉伯數字金額。">
       </div>
     </div>
     <div class="modal-footer">
@@ -4609,11 +4613,30 @@ let crmCache = { clients: [], summary: {} };
       });
   }
 
+  let budgetTypeFilter = 'all';
+  let lastBudgetCatMaps = { income: null, expense: null };
+
+  function setBudgetTypeFilter(filterType, event) {
+    if (event) event.stopPropagation();
+    budgetTypeFilter = filterType || 'all';
+    ['all', 'income', 'expense'].forEach(k => {
+      const btn = document.getElementById('bdg-filter-' + k);
+      if (btn) btn.classList.toggle('active', k === budgetTypeFilter);
+    });
+    renderBudgetList(lastBudgetCatMaps.income, lastBudgetCatMaps.expense);
+  }
+
   function renderBudgetList(incomeByCatMap, expenseByCatMap) {
+    if (incomeByCatMap !== undefined) lastBudgetCatMaps.income = incomeByCatMap;
+    if (expenseByCatMap !== undefined) lastBudgetCatMaps.expense = expenseByCatMap;
+
     const listEl = document.getElementById('finance-budget-list');
     if (!listEl) return;
-    const incList = financeCache.incomeTargets || [];
-    const expList = financeCache.expenseBudgets || [];
+    const rawIncList = financeCache.incomeTargets || [];
+    const rawExpList = financeCache.expenseBudgets || [];
+
+    const incList = (budgetTypeFilter === 'all' || budgetTypeFilter === 'income') ? rawIncList : [];
+    const expList = (budgetTypeFilter === 'all' || budgetTypeFilter === 'expense') ? rawExpList : [];
 
     if (incList.length === 0 && expList.length === 0) {
       listEl.innerHTML = '<div style="padding: 16px; text-align: center; color: #999;">沒有資訊顯示</div>';
@@ -4634,10 +4657,10 @@ let crmCache = { clients: [], summary: {} };
               <div class="data-card-sub">實際收入 ${formatCurrencyTwd(actualVal)} / 目標 ${formatCurrencyTwd(targetVal)}（達成 ${rateVal}%）</div>
             </div>
             <div class="data-card-actions">
-              <button type="button" class="line-icon-action-btn" onclick="openBudgetModal(${item._rowId})" title="編輯目標" aria-label="編輯目標">
+              <button type="button" class="line-icon-action-btn" onclick="openBudgetModal(${item._rowId}, 'income')" title="編輯目標" aria-label="編輯目標">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
               </button>
-              <button type="button" class="line-icon-action-btn danger" onclick="confirmDeleteBudget(${item._rowId})" title="刪除目標" aria-label="刪除目標">
+              <button type="button" class="line-icon-action-btn danger" onclick="confirmDeleteBudget(${item._rowId}, 'income')" title="刪除目標" aria-label="刪除目標">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
               </button>
             </div>
@@ -4662,10 +4685,10 @@ let crmCache = { clients: [], summary: {} };
               <div class="data-card-sub">已支 ${formatCurrencyTwd(actualVal)} / 預算 ${formatCurrencyTwd(budgetVal)}（剩餘 ${formatCurrencyTwd(remainingVal)}）</div>
             </div>
             <div class="data-card-actions">
-              <button type="button" class="line-icon-action-btn" onclick="openBudgetModal(${item._rowId})" title="編輯預算" aria-label="編輯預算">
+              <button type="button" class="line-icon-action-btn" onclick="openBudgetModal(${item._rowId}, 'expense')" title="編輯預算" aria-label="編輯預算">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
               </button>
-              <button type="button" class="line-icon-action-btn danger" onclick="confirmDeleteBudget(${item._rowId})" title="刪除預算" aria-label="刪除預算">
+              <button type="button" class="line-icon-action-btn danger" onclick="confirmDeleteBudget(${item._rowId}, 'expense')" title="刪除預算" aria-label="刪除預算">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
               </button>
             </div>
@@ -4848,21 +4871,37 @@ let crmCache = { clients: [], summary: {} };
       });
   }
 
-  function openBudgetModal(rowId) {
+  let editingBudgetSide = 'income';
+
+  function openBudgetModal(rowId, side) {
     editingBudgetRowId = rowId || null;
+    editingBudgetSide = side || 'income';
+
     if (editingBudgetRowId) {
-      const inc = (financeCache.incomeTargets || []).find(x => x._rowId === editingBudgetRowId);
-      const exp = (financeCache.expenseBudgets || []).find(x => x._rowId === editingBudgetRowId);
+      const inc = editingBudgetSide === 'income'
+        ? (financeCache.incomeTargets || []).find(x => x._rowId === editingBudgetRowId)
+        : null;
+      const exp = editingBudgetSide === 'expense'
+        ? (financeCache.expenseBudgets || []).find(x => x._rowId === editingBudgetRowId)
+        : null;
+
       document.getElementById('budget-modal-title').innerText = '編輯收支目標';
-      document.getElementById('bdg-f-inc-cat').value = inc ? (inc.category || '') : '';
-      document.getElementById('bdg-f-inc-goal').value = inc ? (inc.target || '') : '';
-      document.getElementById('bdg-f-exp-cat').value = exp ? (exp.category || '') : '';
-      document.getElementById('bdg-f-exp-budget').value = exp ? (exp.budget || '') : '';
+      if (exp && !inc) {
+        editingBudgetSide = 'expense';
+        document.getElementById('bdg-f-type').value = 'expense';
+        document.getElementById('bdg-f-category').value = exp.category || '';
+        document.getElementById('bdg-f-amount').value = exp.budget !== undefined ? exp.budget : '';
+      } else {
+        editingBudgetSide = 'income';
+        document.getElementById('bdg-f-type').value = 'income';
+        document.getElementById('bdg-f-category').value = inc ? (inc.category || '') : '';
+        document.getElementById('bdg-f-amount').value = (inc && inc.target !== undefined) ? inc.target : '';
+      }
     } else {
       document.getElementById('budget-modal-title').innerText = '新增收支目標';
-      ['bdg-f-inc-cat', 'bdg-f-inc-goal', 'bdg-f-exp-cat', 'bdg-f-exp-budget'].forEach(id => {
-        document.getElementById(id).value = '';
-      });
+      document.getElementById('bdg-f-type').value = 'income';
+      document.getElementById('bdg-f-category').value = '';
+      document.getElementById('bdg-f-amount').value = '';
     }
     document.getElementById('budget-modal').classList.add('open');
   }
@@ -4873,17 +4912,28 @@ let crmCache = { clients: [], summary: {} };
   }
 
   function submitBudgetForm() {
-    const incCat = document.getElementById('bdg-f-inc-cat').value.trim();
-    const incGoal = document.getElementById('bdg-f-inc-goal').value.trim();
-    const expCat = document.getElementById('bdg-f-exp-cat').value.trim();
-    const expBudget = document.getElementById('bdg-f-exp-budget').value.trim();
+    const selectedType = document.getElementById('bdg-f-type').value;
+    const categoryVal = document.getElementById('bdg-f-category').value.trim();
+    const amountRaw = document.getElementById('bdg-f-amount').value.trim();
 
-    if (!incCat && !expCat) {
-      showGxToast('請至少填寫一項進項或銷項類別');
+    if (!categoryVal) {
+      showGxToast('請填寫類別名稱');
+      return;
+    }
+    if (amountRaw === '') {
+      showGxToast('請輸入半形阿拉伯數字金額');
       return;
     }
 
+    const numericAmount = Number(amountRaw) || 0;
+    const isIncome = selectedType === 'income';
+    const incCat = isIncome ? categoryVal : '';
+    const incGoal = isIncome ? numericAmount : '';
+    const expCat = !isIncome ? categoryVal : '';
+    const expBudget = !isIncome ? numericAmount : '';
+
     const targetRowId = editingBudgetRowId;
+    const prevSide = editingBudgetSide;
     const tempRowId = targetRowId || -Date.now();
     const backupInc = JSON.parse(JSON.stringify(financeCache.incomeTargets || []));
     const backupExp = JSON.parse(JSON.stringify(financeCache.expenseBudgets || []));
@@ -4891,37 +4941,38 @@ let crmCache = { clients: [], summary: {} };
     if (!financeCache.incomeTargets) financeCache.incomeTargets = [];
     if (!financeCache.expenseBudgets) financeCache.expenseBudgets = [];
 
-    // 1. 樂觀 UI 立即更新目標列表與進度條
+    // 1. 樂觀 UI 立即更新目標列表、KPI 達成率與進度條
     if (targetRowId) {
-      const incIdx = financeCache.incomeTargets.findIndex(x => x._rowId === targetRowId);
-      if (incCat) {
+      if (isIncome) {
+        const incIdx = financeCache.incomeTargets.findIndex(x => x._rowId === targetRowId);
         if (incIdx !== -1) {
-          financeCache.incomeTargets[incIdx].category = incCat;
-          financeCache.incomeTargets[incIdx].target = Number(incGoal) || 0;
+          financeCache.incomeTargets[incIdx].category = categoryVal;
+          financeCache.incomeTargets[incIdx].target = numericAmount;
         } else {
-          financeCache.incomeTargets.push({ _rowId: targetRowId, category: incCat, target: Number(incGoal) || 0, actual: 0, rate: 0 });
+          financeCache.incomeTargets.push({ _rowId: targetRowId, category: categoryVal, target: numericAmount, actual: 0, rate: 0 });
         }
-      } else if (incIdx !== -1) {
-        financeCache.incomeTargets.splice(incIdx, 1);
-      }
-
-      const expIdx = financeCache.expenseBudgets.findIndex(x => x._rowId === targetRowId);
-      if (expCat) {
+        // 若原先為支出預算改為收入目標，且同列無獨立支出項目則移除舊側顯示
+        if (prevSide === 'expense') {
+          financeCache.expenseBudgets = financeCache.expenseBudgets.filter(x => x._rowId !== targetRowId);
+        }
+      } else {
+        const expIdx = financeCache.expenseBudgets.findIndex(x => x._rowId === targetRowId);
         if (expIdx !== -1) {
-          financeCache.expenseBudgets[expIdx].category = expCat;
-          financeCache.expenseBudgets[expIdx].budget = Number(expBudget) || 0;
+          financeCache.expenseBudgets[expIdx].category = categoryVal;
+          financeCache.expenseBudgets[expIdx].budget = numericAmount;
+          financeCache.expenseBudgets[expIdx].remaining = numericAmount - (Number(financeCache.expenseBudgets[expIdx].actual) || 0);
         } else {
-          financeCache.expenseBudgets.push({ _rowId: targetRowId, category: expCat, budget: Number(expBudget) || 0, actual: 0, remaining: Number(expBudget) || 0, rate: 0 });
+          financeCache.expenseBudgets.push({ _rowId: targetRowId, category: categoryVal, budget: numericAmount, actual: 0, remaining: numericAmount, rate: 0 });
         }
-      } else if (expIdx !== -1) {
-        financeCache.expenseBudgets.splice(expIdx, 1);
+        if (prevSide === 'income') {
+          financeCache.incomeTargets = financeCache.incomeTargets.filter(x => x._rowId !== targetRowId);
+        }
       }
     } else {
-      if (incCat) {
-        financeCache.incomeTargets.push({ _rowId: tempRowId, category: incCat, target: Number(incGoal) || 0, actual: 0, rate: 0 });
-      }
-      if (expCat) {
-        financeCache.expenseBudgets.push({ _rowId: tempRowId, category: expCat, budget: Number(expBudget) || 0, actual: 0, remaining: Number(expBudget) || 0, rate: 0 });
+      if (isIncome) {
+        financeCache.incomeTargets.push({ _rowId: tempRowId, category: categoryVal, target: numericAmount, actual: 0, rate: 0 });
+      } else {
+        financeCache.expenseBudgets.push({ _rowId: tempRowId, category: categoryVal, budget: numericAmount, actual: 0, remaining: numericAmount, rate: 0 });
       }
     }
 
@@ -4930,11 +4981,13 @@ let crmCache = { clients: [], summary: {} };
     expandBudgetAccordion();
     showGxToast(targetRowId ? '目標已更新，雲端同步中' : '目標已新增，雲端同步中');
 
-    // 2. 背景同步寫入試算表
+    // 2. 背景同步寫入試算表「收支目標」工作表對應欄位
     requestBackend({
       action: 'save_budget_item',
       item: {
         _rowId: targetRowId,
+        targetType: selectedType,
+        prevSide: prevSide,
         incomeCategory: incCat,
         incomeGoal: incGoal,
         expenseCategory: expCat,
@@ -4956,11 +5009,12 @@ let crmCache = { clients: [], summary: {} };
       });
   }
 
-  function confirmDeleteBudget(rowId) {
-    const key = 'BDG_' + rowId;
+  function confirmDeleteBudget(rowId, side) {
+    const targetSide = side || 'income';
+    const key = `BDG_${targetSide}_${rowId}`;
     if (pendingDeleteConfirmKey !== key) {
       pendingDeleteConfirmKey = key;
-      showGxToast('請再次點擊刪除圖示以確認移除此目標');
+      showGxToast('請再次點擊刪除圖示以確認移除此項目');
       setTimeout(() => { if (pendingDeleteConfirmKey === key) pendingDeleteConfirmKey = ''; }, 3500);
       return;
     }
@@ -4969,13 +5023,16 @@ let crmCache = { clients: [], summary: {} };
     // 1. 樂觀 UI 立即移除並重算達成率
     const backupInc = JSON.parse(JSON.stringify(financeCache.incomeTargets || []));
     const backupExp = JSON.parse(JSON.stringify(financeCache.expenseBudgets || []));
-    financeCache.incomeTargets = (financeCache.incomeTargets || []).filter(x => x._rowId !== rowId);
-    financeCache.expenseBudgets = (financeCache.expenseBudgets || []).filter(x => x._rowId !== rowId);
+    if (targetSide === 'income') {
+      financeCache.incomeTargets = (financeCache.incomeTargets || []).filter(x => x._rowId !== rowId);
+    } else {
+      financeCache.expenseBudgets = (financeCache.expenseBudgets || []).filter(x => x._rowId !== rowId);
+    }
     refreshFinanceViewByFilter();
-    showGxToast('目標已移除，雲端同步中');
+    showGxToast('項目已移除，雲端同步中');
 
-    // 2. 背景同步刪除試算表列
-    requestBackend({ action: 'delete_budget_item', _rowId: rowId })
+    // 2. 背景同步更新試算表「收支目標」對應欄位
+    requestBackend({ action: 'delete_budget_item', _rowId: rowId, side: targetSide })
       .then(res => {
         if (res && res.status === 'error') {
           throw new Error(res.msg || '刪除失敗');
@@ -4987,7 +5044,7 @@ let crmCache = { clients: [], summary: {} };
         financeCache.incomeTargets = backupInc;
         financeCache.expenseBudgets = backupExp;
         refreshFinanceViewByFilter();
-        showGxToast('雲端刪除異常，已還原目標');
+        showGxToast('雲端刪除異常，已還原項目');
       });
   }
 
