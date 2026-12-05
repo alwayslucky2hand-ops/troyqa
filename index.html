@@ -811,6 +811,425 @@
     .icon-btn { padding: 4px; }
     .send-btn { width: 36px; height: 36px; }
   }
+
+   
+  .module-scroll-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 20px 16px calc(28px + var(--safe-bottom));
+    background-color: #ffffff;
+  }
+
+  .module-container {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+  }
+
+  .kpi-card {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .kpi-title {
+    font-size: 13px;
+    color: #888;
+    font-weight: 500;
+  }
+
+  .kpi-value {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-dark);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .kpi-value.blue { color: var(--gx-blue); }
+  .kpi-value.green { color: #5b8216; }
+  .kpi-value.purple { color: var(--gx-purple); }
+  .kpi-value.red { color: #c62828; }
+
+  .toolbar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .search-line-input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    background-color: #fafafa;
+    font-size: 15px;
+    color: var(--text-dark);
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .search-line-input:focus {
+    background-color: #ffffff;
+    border-color: var(--gx-blue);
+  }
+
+  .line-icon-action-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+    background-color: #ffffff;
+    color: var(--gx-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.2s ease;
+  }
+
+  .line-icon-action-btn:hover {
+    border-color: var(--gx-blue);
+    background-color: #f7fbff;
+  }
+
+  .line-icon-action-btn.primary {
+    background-color: var(--gx-blue);
+    border-color: var(--gx-blue);
+    color: #ffffff;
+  }
+
+  .line-icon-action-btn.primary:hover {
+    opacity: 0.9;
+  }
+
+  .line-icon-action-btn.danger {
+    color: #d32f2f;
+  }
+
+  .line-icon-action-btn.danger:hover {
+    border-color: #ffcdd2;
+    background-color: #fff5f5;
+  }
+
+  .card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .data-card {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    transition: border-color 0.2s ease;
+  }
+
+  .data-card:hover {
+    border-color: #d5e3f0;
+  }
+
+  .data-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .data-card-title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .data-card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-dark);
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .data-card-sub {
+    font-size: 13px;
+    color: #888;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .data-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .tag-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag-pill {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-light);
+    color: #555;
+    background: #fafafa;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .tag-pill.income {
+    border-color: #c5e1a5;
+    color: #33691e;
+    background: #f9fbe7;
+  }
+
+  .tag-pill.expense {
+    border-color: #ffcdd2;
+    color: #b71c1c;
+    background: #fff8f8;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background-color: #f0f2f5;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background-color: var(--gx-blue);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .progress-fill.green { background-color: var(--gx-green); }
+  .progress-fill.red { background-color: #d32f2f; }
+
+  .section-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .section-bar-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+   
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(2px);
+    z-index: 600;
+    justify-content: center;
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 640px;
+    max-height: 90dvh;
+    background-color: #ffffff;
+    border-top-left-radius: 18px;
+    border-top-right-radius: 18px;
+    border: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  @media (min-width: 769px) {
+    .modal-backdrop {
+      align-items: center;
+      padding: 20px;
+    }
+    .modal-sheet {
+      border-radius: 18px;
+      max-height: 85dvh;
+    }
+  }
+
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+  .modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .modal-footer {
+    padding: 14px 20px calc(14px + var(--safe-bottom));
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-shrink: 0;
+    background: #ffffff;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .form-label-2char {
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    letter-spacing: 0.5px;
+  }
+
+  .form-control {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    background-color: #fafafa;
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--text-dark);
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  .form-control:focus {
+    background-color: #ffffff;
+    border-color: var(--gx-blue);
+  }
+
+  textarea.form-control {
+    min-height: 84px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .readonly-log-box {
+    background-color: #fafafa;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: #444;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.55;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
+   
+  .gx-toast {
+    position: fixed;
+    bottom: calc(24px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background-color: #2d2d2d;
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 9000;
+    max-width: 90vw;
+    text-align: center;
+  }
+
+  .gx-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    .kpi-grid {
+      grid-template-columns: 1fr;
+    }
+    .toolbar-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .toolbar-actions-group {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    body.has-mobile-nav #view-crm .chat-header,
+    body.has-mobile-nav #view-finance .chat-header {
+      padding-left: 62px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -853,6 +1272,14 @@
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
     <span>戰情</span>
   </button>
+  <button id="drawer-btn-crm" class="drawer-nav-btn" onclick="switchTab('crm')" title="CRM" aria-label="CRM">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+    <span>CRM</span>
+  </button>
+  <button id="drawer-btn-finance" class="drawer-nav-btn" onclick="switchTab('finance')" title="帳戶" aria-label="帳戶">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+    <span>帳戶</span>
+  </button>
   <button id="drawer-btn-logout" class="drawer-nav-btn danger" onclick="logout()" title="登出" aria-label="登出">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
     <span>登出</span>
@@ -872,6 +1299,14 @@
   <button id="btn-warroom" class="tab-btn" onclick="switchTab('warroom')" title="戰情" aria-label="戰情">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
     <span>戰情</span>
+  </button>
+  <button id="btn-crm" class="tab-btn" onclick="switchTab('crm')" title="CRM" aria-label="CRM">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+    <span>CRM</span>
+  </button>
+  <button id="btn-finance" class="tab-btn" onclick="switchTab('finance')" title="帳戶" aria-label="帳戶">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+    <span>帳戶</span>
   </button>
   <button id="btn-logout" class="tab-btn" onclick="logout()" style="flex: 0.7; color: #d32f2f;" title="登出" aria-label="登出">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
@@ -1015,6 +1450,276 @@
 </div>
 
 
+<div id="view-crm" class="tab-content">
+  <div class="chat-header">
+    <span>CRM 客戶管理中心</span>
+  </div>
+  <div class="module-scroll-body">
+    <div class="module-container">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">客戶總數</div>
+          <div id="crm-kpi-clients" class="kpi-value blue">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">累計消費</div>
+          <div id="crm-kpi-revenue" class="kpi-value green">NT$ 0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">累計下單</div>
+          <div id="crm-kpi-orders" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">累計預約</div>
+          <div id="crm-kpi-bookings" class="kpi-value purple">0</div>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <input type="text" id="crm-search-input" class="search-line-input" placeholder="請輸入客戶姓名、單位或來源關鍵字篩選。" oninput="renderCrmList()">
+        <div class="toolbar-actions-group" style="display:flex; gap:10px;">
+          <button type="button" id="crm-ai-sync-btn" class="line-icon-action-btn" onclick="triggerAiFullCrmSync()" title="AI 自動同步寫入客戶管理" aria-label="AI 自動同步寫入客戶管理">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"></path></svg>
+          </button>
+          <button type="button" class="line-icon-action-btn" onclick="loadCrmData(true)" title="重新整理" aria-label="重新整理">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          </button>
+          <button type="button" class="line-icon-action-btn primary" onclick="openCrmModal(null)" title="新增客戶" aria-label="新增客戶">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="crm-card-list" class="card-list">
+        <div style="padding: 24px; text-align: center; color: #888;">正在載入客戶管理資料庫...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="view-finance" class="tab-content">
+  <div class="chat-header">
+    <span>帳戶收支與目標總覽</span>
+  </div>
+  <div class="module-scroll-body">
+    <div class="module-container">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">累計收入</div>
+          <div id="fin-kpi-income" class="kpi-value green">NT$ 0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">累計支出</div>
+          <div id="fin-kpi-expense" class="kpi-value red">NT$ 0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">淨利結餘</div>
+          <div id="fin-kpi-net" class="kpi-value blue">NT$ 0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">收入達成</div>
+          <div id="fin-kpi-rate" class="kpi-value purple">0%</div>
+        </div>
+      </div>
+
+      <div class="section-bar">
+        <span class="section-bar-title">收支目標與預算追蹤</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="line-icon-action-btn" onclick="loadFinanceData(true)" title="重新整理" aria-label="重新整理">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          </button>
+          <button type="button" class="line-icon-action-btn primary" onclick="openBudgetModal(null)" title="新增目標" aria-label="新增目標">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </button>
+        </div>
+      </div>
+      <div id="finance-budget-list" class="card-list">
+        <div style="padding: 16px; text-align: center; color: #888;">正在載入收支目標...</div>
+      </div>
+
+      <div class="section-bar" style="margin-top: 8px;">
+        <span class="section-bar-title">收支明細流水帳</span>
+        <button type="button" class="line-icon-action-btn primary" onclick="openLedgerModal(null)" title="新增帳目" aria-label="新增帳目">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+      </div>
+      <div class="toolbar-row">
+        <input type="text" id="ledger-search-input" class="search-line-input" placeholder="請輸入標題、類別或對象關鍵字搜尋帳目。" oninput="renderLedgerList()">
+      </div>
+      <div id="finance-ledger-list" class="card-list">
+        <div style="padding: 16px; text-align: center; color: #888;">正在載入收支明細...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div id="crm-modal" class="modal-backdrop" onclick="if(event.target===this) closeCrmModal()">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span id="crm-modal-title" class="modal-title">客戶檔案</span>
+      <button type="button" class="line-icon-action-btn" onclick="closeCrmModal()" title="關閉" aria-label="關閉">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field">
+        <label class="form-label-2char">稱呼</label>
+        <input type="text" id="crm-f-nickname" class="form-control" placeholder="請填寫客戶聊天或慣用稱呼。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">類型</label>
+        <select id="crm-f-type" class="form-control">
+          <option value="個人">個人</option>
+          <option value="公司">公司</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">名稱</label>
+        <input type="text" id="crm-f-clientname" class="form-control" placeholder="請填寫個人全名或公司抬頭與統編。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">窗口</label>
+        <input type="text" id="crm-f-contact" class="form-control" placeholder="請填寫主要聯絡人姓名。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">電話</label>
+        <input type="tel" id="crm-f-phone" class="form-control" placeholder="請輸入聯絡電話號碼。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">信箱</label>
+        <input type="email" id="crm-f-email" class="form-control" placeholder="請填寫可收件之電子信箱。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">帳號</label>
+        <input type="text" id="crm-f-uid" class="form-control" placeholder="請填寫系統對應之用戶識別碼。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">單位</label>
+        <input type="text" id="crm-f-org" class="form-control" placeholder="請填寫客戶所屬公司或組織單位。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">職稱</label>
+        <input type="text" id="crm-f-title" class="form-control" placeholder="請填寫聯絡人職務名稱。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">地址</label>
+        <input type="text" id="crm-f-address" class="form-control" placeholder="請填寫完整通訊或營業地址。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">來源</label>
+        <input type="text" id="crm-f-source" class="form-control" placeholder="請填寫客戶得知管道或轉介紹人。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">進度</label>
+        <textarea id="crm-f-new-progress" class="form-control" placeholder="請輸入本次要新增追加的專案或服務進度摘要。"></textarea>
+      </div>
+      <div id="crm-history-section" class="form-field" style="display:none;">
+        <label class="form-label-2char">紀錄</label>
+        <div id="crm-f-history-box" class="readonly-log-box"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" id="crm-save-btn" class="line-icon-action-btn primary" onclick="submitCrmForm()" title="儲存客戶資料" aria-label="儲存客戶資料">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<div id="ledger-modal" class="modal-backdrop" onclick="if(event.target===this) closeLedgerModal()">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span id="ledger-modal-title" class="modal-title">帳目紀錄</span>
+      <button type="button" class="line-icon-action-btn" onclick="closeLedgerModal()" title="關閉" aria-label="關閉">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field">
+        <label class="form-label-2char">性質</label>
+        <select id="led-f-type" class="form-control">
+          <option value="收入">收入</option>
+          <option value="支出">支出</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">類別</label>
+        <input type="text" id="led-f-category" class="form-control" placeholder="請填寫收支分類名稱（如課程收入或場地費）。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">標題</label>
+        <input type="text" id="led-f-title" class="form-control" placeholder="請輸入簡潔明確的款項項目名稱。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">金額</label>
+        <input type="number" id="led-f-amount" class="form-control" placeholder="請輸入半形阿拉伯數字金額。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">明細</label>
+        <textarea id="led-f-detail" class="form-control" placeholder="請輸入數量、匯款後五碼或單據內容說明。"></textarea>
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">付方</label>
+        <input type="text" id="led-f-payer" class="form-control" placeholder="請填寫實際付款之個人或單位名稱。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">收方</label>
+        <input type="text" id="led-f-payee" class="form-control" placeholder="請填寫實際收款之個人或單位名稱。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">備註</label>
+        <input type="text" id="led-f-note" class="form-control" placeholder="請輸入額外補充備註事項。">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" id="ledger-save-btn" class="line-icon-action-btn primary" onclick="submitLedgerForm()" title="儲存帳目" aria-label="儲存帳目">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<div id="budget-modal" class="modal-backdrop" onclick="if(event.target===this) closeBudgetModal()">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span id="budget-modal-title" class="modal-title">收支目標</span>
+      <button type="button" class="line-icon-action-btn" onclick="closeBudgetModal()" title="關閉" aria-label="關閉">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field">
+        <label class="form-label-2char">進項</label>
+        <input type="text" id="bdg-f-inc-cat" class="form-control" placeholder="請填寫欲設定目標之收入類別名稱。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">目標</label>
+        <input type="number" id="bdg-f-inc-goal" class="form-control" placeholder="請輸入半形阿拉伯數字收入目標金額。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">銷項</label>
+        <input type="text" id="bdg-f-exp-cat" class="form-control" placeholder="請填寫欲控管預算之支出類別名稱。">
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">預算</label>
+        <input type="number" id="bdg-f-exp-budget" class="form-control" placeholder="請輸入半形阿拉伯數字支出預算上限。">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" id="budget-save-btn" class="line-icon-action-btn primary" onclick="submitBudgetForm()" title="儲存目標" aria-label="儲存目標">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<div id="gx-toast" class="gx-toast" role="status" aria-live="polite"></div>
+
 <div id="media-lightbox" class="media-lightbox" onclick="closeMediaLightbox()">
   <button type="button" class="lightbox-close-btn" onclick="closeMediaLightbox()" aria-label="關閉預覽">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1030,7 +1735,7 @@
 
 <script>
   
-  const GAS_WEB_URL = "https://script.google.com/macros/s/AKfycbySnz7p7mZ7sdL25cDVXDURYS7-X1VfWptWWcU343arJ8aPuLtbqLY-pPLV1YsDiip6Zw/exec";
+  const GAS_WEB_URL = "https://script.google.com/macros/s/AKfycbyieBtcO8MwZbh3BfgNvlorPGuOvOLKaEdZ5I50seVXb-9t66VZ_VPk3uSveaVoGUnO9Q/exec";
   const GAS_URL = GAS_WEB_URL;
 
 
@@ -1824,7 +2529,38 @@ function loadWarRoomHistory() {
   .catch(err => console.error("戰情室歷史載入失敗", err));
 }
 
-function switchTab(tabId) {
+let crmCache = { clients: [], summary: {} };
+  let editingCrmPositionIndex = null;
+
+  let financeCache = { ledger: [], incomeTargets: [], expenseBudgets: [], summary: {} };
+  let editingLedgerRowId = null;
+  let editingBudgetRowId = null;
+  let pendingDeleteConfirmKey = "";
+  let toastTimer = null;
+
+  function showGxToast(msg) {
+    const el = document.getElementById('gx-toast');
+    if (!el) return;
+    el.innerText = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function escapeHtmlText(str) {
+    return String(str || '')
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
+  }
+
+  function formatCurrencyTwd(num) {
+    const n = Number(num) || 0;
+    return 'NT$ ' + n.toLocaleString('zh-TW');
+  }
+
+  function switchTab(tabId) {
     document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
     document.querySelectorAll('.drawer-nav-btn').forEach(btn => btn.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach(view => view.classList.remove('active-tab'));
@@ -1838,8 +2574,537 @@ function switchTab(tabId) {
     const targetView = document.getElementById('view-' + tabId);
     if (targetView) targetView.classList.add('active-tab');
 
+    if (tabId === 'crm') {
+      loadCrmData(false);
+    } else if (tabId === 'finance') {
+      loadFinanceData(false);
+    }
+
     toggleMobileNav(false);
     syncAppViewport();
+  }
+
+  
+  
+  
+  function loadCrmData(showNotice) {
+    requestBackend({ action: 'get_crm_data' })
+      .then(data => {
+        if (!data) return;
+        crmCache = data;
+        const sum = data.summary || {};
+        document.getElementById('crm-kpi-clients').innerText = (sum.totalClients || 0).toLocaleString('zh-TW');
+        document.getElementById('crm-kpi-revenue').innerText = formatCurrencyTwd(sum.totalRevenue || 0);
+        document.getElementById('crm-kpi-orders').innerText = (sum.totalOrders || 0).toLocaleString('zh-TW');
+        document.getElementById('crm-kpi-bookings').innerText = (sum.totalBookings || 0).toLocaleString('zh-TW');
+        renderCrmList();
+        if (showNotice) showGxToast('已同步最新客戶管理資料');
+      })
+      .catch(err => {
+        console.error('CRM 載入失敗:', err);
+        showGxToast('讀取客戶資料異常');
+      });
+  }
+
+  let isCrmAiSyncing = false;
+
+  function triggerAiFullCrmSync() {
+    if (isCrmAiSyncing) {
+      showGxToast('AI 正在輪調金鑰同步客戶資料中，請稍候');
+      return;
+    }
+
+    const syncBtn = document.getElementById('crm-ai-sync-btn');
+    isCrmAiSyncing = true;
+    if (syncBtn) {
+      syncBtn.disabled = true;
+      syncBtn.style.opacity = '0.5';
+    }
+    showGxToast('AI 開始依序輪調金鑰分析互動紀錄與老闆戰情...');
+
+    requestBackend({ action: 'ai_full_sync_crm' })
+      .then(res => {
+        isCrmAiSyncing = false;
+        if (syncBtn) {
+          syncBtn.disabled = false;
+          syncBtn.style.opacity = '1';
+        }
+        showGxToast((res && res.msg) ? res.msg : 'AI 客戶管理同步完成');
+        loadCrmData(false);
+      })
+      .catch(err => {
+        isCrmAiSyncing = false;
+        if (syncBtn) {
+          syncBtn.disabled = false;
+          syncBtn.style.opacity = '1';
+        }
+        console.error('AI 全量同步 CRM 失敗:', err);
+        showGxToast('AI 同步異常，請檢查網路或金鑰狀態');
+      });
+  }
+
+  function renderCrmList() {
+    const listEl = document.getElementById('crm-card-list');
+    if (!listEl) return;
+    const kw = (document.getElementById('crm-search-input').value || '').trim().toLowerCase();
+    const clients = crmCache.clients || [];
+
+    if (clients.length === 0) {
+      listEl.innerHTML = '<div style="padding: 36px 20px; text-align: center; color: #999; font-size: 15px;">沒有資訊顯示</div>';
+      return;
+    }
+
+    const filtered = clients.filter(c => {
+      if (!kw) return true;
+      const f = c.fields || {};
+      return Object.values(f).some(v => String(v || '').toLowerCase().includes(kw));
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div style="padding: 36px 20px; text-align: center; color: #999; font-size: 15px;">沒有資訊顯示</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(c => {
+      const f = c.fields || {};
+      const displayName = f['客戶名'] || f['聊天稱呼'] || f['聯絡人姓名'] || f['Email / Line ID'] || f['進線ID'] || '沒有資訊顯示';
+      const subText = [f['聯絡人所屬單位'], f['聯絡人職稱'], f['聯繫人電話'], f['聯繫人Email'] || f['Email / Line ID']]
+        .filter(Boolean)
+        .join(' · ');
+      const spent = Number(String(f['消費總金額'] || '0').replace(/[^\d.-]/g, '')) || 0;
+      const orders = f['總下單次數'] || '0';
+      const bookings = f['總預約次數'] || '0';
+      const turns = f['訊息互動總次數'] || '0';
+      const source = f['如何得知我們？'] || '';
+      const clientType = f['客戶類型'] || '個人';
+
+      return `
+        <div class="data-card">
+          <div class="data-card-header">
+            <div class="data-card-title-group">
+              <div class="data-card-title">${escapeHtmlText(displayName)}</div>
+              <div class="data-card-sub">${escapeHtmlText(subText || '尚未建立聯絡方式')}</div>
+            </div>
+            <div class="data-card-actions">
+              <button type="button" class="line-icon-action-btn" onclick="openCrmModal(${c.positionIndex})" title="檢視與編輯" aria-label="檢視與編輯">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div class="tag-pill-row">
+            <span class="tag-pill">${escapeHtmlText(clientType)}</span>
+            <span class="tag-pill income">消費 ${formatCurrencyTwd(spent)}</span>
+            <span class="tag-pill">下單 ${escapeHtmlText(orders)} 次</span>
+            <span class="tag-pill">預約 ${escapeHtmlText(bookings)} 次</span>
+            <span class="tag-pill">互動 ${escapeHtmlText(turns)} 次</span>
+            ${source ? `<span class="tag-pill">來源：${escapeHtmlText(source)}</span>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openCrmModal(positionIndex) {
+    editingCrmPositionIndex = positionIndex || null;
+    const modal = document.getElementById('crm-modal');
+    const historySection = document.getElementById('crm-history-section');
+    const historyBox = document.getElementById('crm-f-history-box');
+
+    if (editingCrmPositionIndex) {
+      const target = (crmCache.clients || []).find(c => c.positionIndex === editingCrmPositionIndex);
+      const f = target ? (target.fields || {}) : {};
+      document.getElementById('crm-modal-title').innerText = '編輯客戶檔案';
+      document.getElementById('crm-f-nickname').value = f['聊天稱呼'] || '';
+      document.getElementById('crm-f-type').value = f['客戶類型'] || '個人';
+      document.getElementById('crm-f-clientname').value = f['客戶名'] || '';
+      document.getElementById('crm-f-contact').value = f['聯絡人姓名'] || '';
+      document.getElementById('crm-f-phone').value = f['聯繫人電話'] || '';
+      document.getElementById('crm-f-email').value = f['聯繫人Email'] || '';
+      document.getElementById('crm-f-uid').value = f['Email / Line ID'] || '';
+      document.getElementById('crm-f-org').value = f['聯絡人所屬單位'] || '';
+      document.getElementById('crm-f-title').value = f['聯絡人職稱'] || '';
+      document.getElementById('crm-f-address').value = f['通訊地址'] || '';
+      document.getElementById('crm-f-source').value = f['如何得知我們？'] || '';
+      document.getElementById('crm-f-new-progress').value = '';
+
+      const logs = [
+        f['預約紀錄'] ? `【預約紀錄】\n${f['預約紀錄']}` : '',
+        f['訂單紀錄'] ? `【訂單紀錄】\n${f['訂單紀錄']}` : '',
+        f['服務紀錄'] ? `【服務紀錄】\n${f['服務紀錄']}` : '',
+        f['客戶/專案進度更新紀錄'] ? `【專案進度】\n${f['客戶/專案進度更新紀錄']}` : ''
+      ].filter(Boolean).join('\n\n--------------------\n\n');
+
+      if (logs) {
+        historySection.style.display = 'flex';
+        historyBox.innerText = logs;
+      } else {
+        historySection.style.display = 'none';
+        historyBox.innerText = '';
+      }
+    } else {
+      document.getElementById('crm-modal-title').innerText = '新增客戶建檔';
+      ['crm-f-nickname', 'crm-f-clientname', 'crm-f-contact', 'crm-f-phone', 'crm-f-email', 'crm-f-uid', 'crm-f-org', 'crm-f-title', 'crm-f-address', 'crm-f-source', 'crm-f-new-progress'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('crm-f-type').value = '個人';
+      historySection.style.display = 'none';
+      historyBox.innerText = '';
+    }
+
+    modal.classList.add('open');
+  }
+
+  function closeCrmModal() {
+    document.getElementById('crm-modal').classList.remove('open');
+    editingCrmPositionIndex = null;
+  }
+
+  function submitCrmForm() {
+    const saveBtn = document.getElementById('crm-save-btn');
+    saveBtn.disabled = true;
+
+    const updates = {
+      '聊天稱呼': document.getElementById('crm-f-nickname').value.trim(),
+      '客戶類型': document.getElementById('crm-f-type').value,
+      '客戶名': document.getElementById('crm-f-clientname').value.trim(),
+      '聯絡人姓名': document.getElementById('crm-f-contact').value.trim(),
+      '聯繫人電話': document.getElementById('crm-f-phone').value.trim(),
+      '聯繫人Email': document.getElementById('crm-f-email').value.trim(),
+      'Email / Line ID': document.getElementById('crm-f-uid').value.trim(),
+      '聯絡人所屬單位': document.getElementById('crm-f-org').value.trim(),
+      '聯絡人職稱': document.getElementById('crm-f-title').value.trim(),
+      '通訊地址': document.getElementById('crm-f-address').value.trim(),
+      '如何得知我們？': document.getElementById('crm-f-source').value.trim()
+    };
+
+    const newProgress = document.getElementById('crm-f-new-progress').value.trim();
+    if (newProgress) {
+      const now = new Date();
+      const stamp = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} - ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+      updates['客戶/專案進度更新紀錄'] = `（${stamp}）\n${newProgress}`;
+    }
+
+    requestBackend({
+      action: 'update_crm_record',
+      positionIndex: editingCrmPositionIndex,
+      userId: updates['Email / Line ID'],
+      appendMode: true,
+      updates: updates
+    })
+      .then(res => {
+        saveBtn.disabled = false;
+        closeCrmModal();
+        showGxToast((res && res.msg) ? res.msg : '客戶檔案已同步儲存');
+        loadCrmData(false);
+      })
+      .catch(err => {
+        saveBtn.disabled = false;
+        console.error('儲存 CRM 失敗:', err);
+        showGxToast('儲存客戶資料失敗');
+      });
+  }
+
+  // ==========================================
+  // 帳戶（收支明細 + 收支目標）前後端連動
+  // ==========================================
+  function loadFinanceData(showNotice) {
+    requestBackend({ action: 'get_finance_data' })
+      .then(data => {
+        if (!data) return;
+        financeCache = data;
+        const sum = data.summary || {};
+        document.getElementById('fin-kpi-income').innerText = formatCurrencyTwd(sum.totalIncome || 0);
+        document.getElementById('fin-kpi-expense').innerText = formatCurrencyTwd(sum.totalExpense || 0);
+        document.getElementById('fin-kpi-net').innerText = formatCurrencyTwd(sum.netProfit || 0);
+        document.getElementById('fin-kpi-rate').innerText = (sum.incomeAchievementRate || 0) + '%';
+
+        renderBudgetList();
+        renderLedgerList();
+        if (showNotice) showGxToast('已同步最新帳戶與目標數據');
+      })
+      .catch(err => {
+        console.error('帳戶資料載入失敗:', err);
+        showGxToast('讀取帳戶資料異常');
+      });
+  }
+
+  function renderBudgetList() {
+    const listEl = document.getElementById('finance-budget-list');
+    if (!listEl) return;
+    const incList = financeCache.incomeTargets || [];
+    const expList = financeCache.expenseBudgets || [];
+
+    if (incList.length === 0 && expList.length === 0) {
+      listEl.innerHTML = '<div style="padding: 16px; text-align: center; color: #888;">尚未設定任何收入目標或支出預算</div>';
+      return;
+    }
+
+    let html = '';
+    incList.forEach(item => {
+      const pct = Math.min(100, Math.max(0, Number(item.rate) || 0));
+      html += `
+        <div class="data-card">
+          <div class="data-card-header">
+            <div class="data-card-title-group">
+              <div class="data-card-title">${escapeHtmlText(item.category)}</div>
+              <div class="data-card-sub">實際收入 ${formatCurrencyTwd(item.actual)} / 目標 ${formatCurrencyTwd(item.target)}（達成 ${item.rate}%）</div>
+            </div>
+            <div class="data-card-actions">
+              <button type="button" class="line-icon-action-btn" onclick="openBudgetModal(${item._rowId})" title="編輯目標" aria-label="編輯目標">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+              <button type="button" class="line-icon-action-btn danger" onclick="confirmDeleteBudget(${item._rowId})" title="刪除目標" aria-label="刪除目標">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill green" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    });
+
+    expList.forEach(item => {
+      const pct = Math.min(100, Math.max(0, Number(item.rate) || 0));
+      const isOver = item.actual > item.budget && item.budget > 0;
+      html += `
+        <div class="data-card">
+          <div class="data-card-header">
+            <div class="data-card-title-group">
+              <div class="data-card-title">${escapeHtmlText(item.category)}</div>
+              <div class="data-card-sub">已支 ${formatCurrencyTwd(item.actual)} / 預算 ${formatCurrencyTwd(item.budget)}（剩餘 ${formatCurrencyTwd(item.remaining)}）</div>
+            </div>
+            <div class="data-card-actions">
+              <button type="button" class="line-icon-action-btn" onclick="openBudgetModal(${item._rowId})" title="編輯預算" aria-label="編輯預算">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+              <button type="button" class="line-icon-action-btn danger" onclick="confirmDeleteBudget(${item._rowId})" title="刪除預算" aria-label="刪除預算">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill ${isOver ? 'red' : ''}" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    });
+
+    listEl.innerHTML = html;
+  }
+
+  function renderLedgerList() {
+    const listEl = document.getElementById('finance-ledger-list');
+    if (!listEl) return;
+    const kw = (document.getElementById('ledger-search-input').value || '').trim().toLowerCase();
+    const items = financeCache.ledger || [];
+
+    const filtered = items.filter(it => {
+      if (!kw) return true;
+      return [it.title, it.category, it.detail, it.payer, it.payee, it.note]
+        .some(v => String(v || '').toLowerCase().includes(kw));
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div style="padding: 16px; text-align: center; color: #888;">目前尚無符合條件的收支明細紀錄</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(it => {
+      const isIncome = it.type === '收入';
+      const sign = isIncome ? '+' : '-';
+      const cleanNote = String(it.note || '').replace(/\[REF:[^\]]+\]/g, '').trim();
+      return `
+        <div class="data-card">
+          <div class="data-card-header">
+            <div class="data-card-title-group">
+              <div class="data-card-title">${escapeHtmlText(it.title || it.category)}</div>
+              <div class="data-card-sub">${escapeHtmlText(it.timestamp)} · ${escapeHtmlText(it.payer || '未填付方')} → ${escapeHtmlText(it.payee || '未填收方')}</div>
+            </div>
+            <div class="data-card-actions">
+              <button type="button" class="line-icon-action-btn" onclick="openLedgerModal(${it._rowId})" title="編輯帳目" aria-label="編輯帳目">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+              <button type="button" class="line-icon-action-btn danger" onclick="confirmDeleteLedger(${it._rowId})" title="刪除帳目" aria-label="刪除帳目">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div class="tag-pill-row">
+            <span class="tag-pill ${isIncome ? 'income' : 'expense'}">${escapeHtmlText(it.type)} ${sign}${formatCurrencyTwd(it.amount)}</span>
+            <span class="tag-pill">${escapeHtmlText(it.category)}</span>
+            ${it.recorder ? `<span class="tag-pill">${escapeHtmlText(it.recorder)}</span>` : ''}
+          </div>
+          ${(it.detail || cleanNote) ? `<div class="data-card-sub">${escapeHtmlText([it.detail, cleanNote].filter(Boolean).join(' ｜ '))}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openLedgerModal(rowId) {
+    editingLedgerRowId = rowId || null;
+    if (editingLedgerRowId) {
+      const it = (financeCache.ledger || []).find(x => x._rowId === editingLedgerRowId);
+      document.getElementById('ledger-modal-title').innerText = '編輯收支帳目';
+      document.getElementById('led-f-type').value = (it && it.type) ? it.type : '收入';
+      document.getElementById('led-f-category').value = it ? (it.category || '') : '';
+      document.getElementById('led-f-title').value = it ? (it.title || '') : '';
+      document.getElementById('led-f-amount').value = it ? (it.amount || '') : '';
+      document.getElementById('led-f-detail').value = it ? (it.detail || '') : '';
+      document.getElementById('led-f-payer').value = it ? (it.payer || '') : '';
+      document.getElementById('led-f-payee').value = it ? (it.payee || '') : '';
+      document.getElementById('led-f-note').value = it ? (it.note || '') : '';
+    } else {
+      document.getElementById('ledger-modal-title').innerText = '新增收支帳目';
+      document.getElementById('led-f-type').value = '收入';
+      ['led-f-category', 'led-f-title', 'led-f-amount', 'led-f-detail', 'led-f-payer', 'led-f-payee', 'led-f-note'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+    }
+    document.getElementById('ledger-modal').classList.add('open');
+  }
+
+  function closeLedgerModal() {
+    document.getElementById('ledger-modal').classList.remove('open');
+    editingLedgerRowId = null;
+  }
+
+  function submitLedgerForm() {
+    const title = document.getElementById('led-f-title').value.trim();
+    const amount = document.getElementById('led-f-amount').value.trim();
+    if (!title || !amount) {
+      showGxToast('請完整填寫標題與金額');
+      return;
+    }
+
+    const btn = document.getElementById('ledger-save-btn');
+    btn.disabled = true;
+
+    const existing = editingLedgerRowId ? (financeCache.ledger || []).find(x => x._rowId === editingLedgerRowId) : null;
+    const item = {
+      _rowId: editingLedgerRowId,
+      timestamp: existing ? existing.timestamp : '',
+      type: document.getElementById('led-f-type').value,
+      category: document.getElementById('led-f-category').value.trim() || '未分類',
+      title: title,
+      amount: Number(amount) || 0,
+      detail: document.getElementById('led-f-detail').value.trim(),
+      payer: document.getElementById('led-f-payer').value.trim(),
+      payee: document.getElementById('led-f-payee').value.trim(),
+      note: document.getElementById('led-f-note').value.trim(),
+      recorder: existing ? existing.recorder : '老闆戰情台手動記帳'
+    };
+
+    requestBackend({ action: 'save_ledger_item', item: item })
+      .then(res => {
+        btn.disabled = false;
+        closeLedgerModal();
+        showGxToast((res && res.msg) ? res.msg : '帳目已儲存');
+        loadFinanceData(false);
+      })
+      .catch(err => {
+        btn.disabled = false;
+        console.error('儲存帳目失敗:', err);
+        showGxToast('儲存帳目失敗');
+      });
+  }
+
+  function confirmDeleteLedger(rowId) {
+    const key = 'LED_' + rowId;
+    if (pendingDeleteConfirmKey !== key) {
+      pendingDeleteConfirmKey = key;
+      showGxToast('請再次點擊刪除圖示以確認移除此筆帳目');
+      setTimeout(() => { if (pendingDeleteConfirmKey === key) pendingDeleteConfirmKey = ''; }, 3500);
+      return;
+    }
+    pendingDeleteConfirmKey = '';
+    requestBackend({ action: 'delete_ledger_item', _rowId: rowId })
+      .then(res => {
+        showGxToast((res && res.msg) ? res.msg : '帳目已刪除');
+        loadFinanceData(false);
+      })
+      .catch(err => {
+        console.error('刪除帳目失敗:', err);
+        showGxToast('刪除帳目失敗');
+      });
+  }
+
+  function openBudgetModal(rowId) {
+    editingBudgetRowId = rowId || null;
+    if (editingBudgetRowId) {
+      const inc = (financeCache.incomeTargets || []).find(x => x._rowId === editingBudgetRowId);
+      const exp = (financeCache.expenseBudgets || []).find(x => x._rowId === editingBudgetRowId);
+      document.getElementById('budget-modal-title').innerText = '編輯收支目標';
+      document.getElementById('bdg-f-inc-cat').value = inc ? (inc.category || '') : '';
+      document.getElementById('bdg-f-inc-goal').value = inc ? (inc.target || '') : '';
+      document.getElementById('bdg-f-exp-cat').value = exp ? (exp.category || '') : '';
+      document.getElementById('bdg-f-exp-budget').value = exp ? (exp.budget || '') : '';
+    } else {
+      document.getElementById('budget-modal-title').innerText = '新增收支目標';
+      ['bdg-f-inc-cat', 'bdg-f-inc-goal', 'bdg-f-exp-cat', 'bdg-f-exp-budget'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+    }
+    document.getElementById('budget-modal').classList.add('open');
+  }
+
+  function closeBudgetModal() {
+    document.getElementById('budget-modal').classList.remove('open');
+    editingBudgetRowId = null;
+  }
+
+  function submitBudgetForm() {
+    const incCat = document.getElementById('bdg-f-inc-cat').value.trim();
+    const incGoal = document.getElementById('bdg-f-inc-goal').value.trim();
+    const expCat = document.getElementById('bdg-f-exp-cat').value.trim();
+    const expBudget = document.getElementById('bdg-f-exp-budget').value.trim();
+
+    if (!incCat && !expCat) {
+      showGxToast('請至少填寫一項進項或銷項類別');
+      return;
+    }
+
+    const btn = document.getElementById('budget-save-btn');
+    btn.disabled = true;
+
+    requestBackend({
+      action: 'save_budget_item',
+      item: {
+        _rowId: editingBudgetRowId,
+        incomeCategory: incCat,
+        incomeGoal: incGoal,
+        expenseCategory: expCat,
+        expenseBudget: expBudget
+      }
+    })
+      .then(res => {
+        btn.disabled = false;
+        closeBudgetModal();
+        showGxToast((res && res.msg) ? res.msg : '收支目標已儲存');
+        loadFinanceData(false);
+      })
+      .catch(err => {
+        btn.disabled = false;
+        console.error('儲存目標失敗:', err);
+        showGxToast('儲存收支目標失敗');
+      });
+  }
+
+  function confirmDeleteBudget(rowId) {
+    const key = 'BDG_' + rowId;
+    if (pendingDeleteConfirmKey !== key) {
+      pendingDeleteConfirmKey = key;
+      showGxToast('請再次點擊刪除圖示以確認移除此目標');
+      setTimeout(() => { if (pendingDeleteConfirmKey === key) pendingDeleteConfirmKey = ''; }, 3500);
+      return;
+    }
+    pendingDeleteConfirmKey = '';
+    requestBackend({ action: 'delete_budget_item', _rowId: rowId })
+      .then(res => {
+        showGxToast((res && res.msg) ? res.msg : '收支目標已刪除');
+        loadFinanceData(false);
+      })
+      .catch(err => {
+        console.error('刪除目標失敗:', err);
+        showGxToast('刪除收支目標失敗');
+      });
   }
 
 
