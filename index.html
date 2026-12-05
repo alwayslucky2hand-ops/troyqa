@@ -838,6 +838,32 @@
     width: 100%;
   }
 
+  .kpi-grid-6 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+  }
+
+  .month-stepper-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .month-stepper-row .form-control {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+  }
+
+  @media (max-width: 768px) {
+    .kpi-grid-6 {
+      grid-template-columns: 1fr;
+    }
+  }
+
   .kpi-card {
     background: #ffffff;
     border: 1px solid var(--border-light);
@@ -1212,8 +1238,443 @@
     transform: translateX(-50%) translateY(0);
   }
 
+   
+  .crm-sync-monitor {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    transition: border-color 0.2s ease;
+  }
+
+  .crm-sync-monitor.expanded {
+    border-color: var(--gx-blue);
+  }
+
+  .crm-sync-top {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+    background-color: #ffffff;
+    transition: background-color 0.2s ease;
+  }
+
+  .crm-sync-top:hover {
+    background-color: #fafafa;
+  }
+
+  .crm-sync-top-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .crm-sync-monitor.expanded .crm-sync-chevron {
+    transform: rotate(180deg);
+    color: var(--gx-blue);
+  }
+
+  .crm-sync-collapsible-body {
+    display: none;
+    padding: 0 16px 16px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .crm-sync-monitor.expanded .crm-sync-collapsible-body {
+    display: flex;
+  }
+
+  .crm-sync-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .crm-sync-phase {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-dark);
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .crm-sync-counter {
+    font-size: 13px;
+    color: #666;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .crm-sync-percent {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--gx-blue);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .crm-sync-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .crm-sync-step-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .crm-sync-step-label {
+    font-weight: 600;
+    color: #555;
+  }
+
+  .crm-sync-step-val {
+    color: var(--text-dark);
+  }
+
+  .crm-sync-log-list {
+    max-height: 150px;
+    overflow-y: auto;
+    border-top: 1px solid var(--border-light);
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    color: #666;
+  }
+
+  .crm-sync-log-item {
+    line-height: 1.45;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+   
+  .finance-filter-panel {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+  }
+
+  .filter-capsule-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .filter-capsule-btn {
+    min-height: 40px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--border-light);
+    background-color: #ffffff;
+    color: #666;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .filter-capsule-btn:hover {
+    border-color: var(--gx-blue);
+    color: var(--gx-blue);
+    background-color: #f7fbff;
+  }
+
+  .filter-capsule-btn.active {
+    background-color: var(--gx-blue);
+    border-color: var(--gx-blue);
+    color: #ffffff;
+  }
+
+  .finance-date-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+  }
+
+   
+  .budget-accordion-card {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    overflow: hidden;
+    width: 100%;
+    transition: border-color 0.2s ease;
+  }
+
+  .budget-accordion-card.expanded {
+    border-color: var(--gx-blue);
+  }
+
+  .budget-accordion-header {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+    background-color: #ffffff;
+    transition: background-color 0.2s ease;
+  }
+
+  .budget-accordion-header:hover {
+    background-color: #fafafa;
+  }
+
+  .budget-accordion-title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .budget-accordion-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-dark);
+  }
+
+  .budget-accordion-sub {
+    font-size: 13px;
+    color: #888;
+  }
+
+  .budget-accordion-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .budget-chevron {
+    color: #888;
+    transition: transform 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .budget-accordion-card.expanded .budget-chevron {
+    transform: rotate(180deg);
+    color: var(--gx-blue);
+  }
+
+  .budget-accordion-body {
+    display: none;
+    padding: 14px 16px 16px;
+    border-top: 1px solid var(--border-light);
+    background-color: #ffffff;
+  }
+
+  .budget-accordion-card.expanded .budget-accordion-body {
+    display: block;
+  }
+
+   
+  .field-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .mini-clear-icon-btn {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    background-color: #ffffff;
+    color: #888;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.2s ease;
+  }
+
+  .mini-clear-icon-btn:hover {
+    border-color: #d32f2f;
+    color: #d32f2f;
+    background-color: #fff8f8;
+  }
+
+  .form-control[readonly] {
+    background-color: #f4f6f8;
+    color: #666;
+    cursor: default;
+  }
+
+   
+  .bc-tags-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .bc-recipient-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #cfe2f5;
+    background-color: #f4f9ff;
+    color: var(--gx-blue);
+    font-size: 13px;
+    max-width: 100%;
+    word-break: break-word;
+  }
+
+  .bc-chip-remove {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--gx-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .bc-chip-remove:hover {
+    background-color: rgba(58, 124, 184, 0.15);
+  }
+
+  .bc-selector-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .bc-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    max-height: 210px;
+    overflow-y: auto;
+    background-color: #ffffff;
+    border: 1px solid var(--gx-blue);
+    border-radius: 12px;
+    z-index: 260;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .bc-dropdown-menu.open {
+    display: block;
+  }
+
+  .bc-dropdown-item {
+    padding: 11px 14px;
+    font-size: 14px;
+    color: var(--text-dark);
+    border-bottom: 1px solid var(--border-light);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .bc-dropdown-item:last-child {
+    border-bottom: none;
+  }
+
+  .bc-dropdown-item:hover {
+    background-color: #f7fbff;
+    color: var(--gx-blue);
+  }
+
+   
+  .sync-log-accordion {
+    border-top: 1px solid var(--border-light);
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sync-log-toggle-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background-color: #fafafa;
+    border: 1px solid var(--border-light);
+    cursor: pointer;
+    user-select: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: #555;
+  }
+
+  .sync-log-toggle-bar:hover {
+    border-color: var(--gx-blue);
+    color: var(--gx-blue);
+  }
+
+  .sync-log-accordion .crm-sync-log-list {
+    display: none;
+    border-top: none;
+    padding-top: 2px;
+  }
+
+  .sync-log-accordion.expanded .crm-sync-log-list {
+    display: flex;
+  }
+
+  .sync-log-accordion.expanded .budget-chevron {
+    transform: rotate(180deg);
+    color: var(--gx-blue);
+  }
+
   @media (max-width: 768px) {
     .kpi-grid {
+      grid-template-columns: 1fr;
+    }
+    .finance-date-grid {
       grid-template-columns: 1fr;
     }
     .toolbar-row {
@@ -1276,9 +1737,9 @@
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
     <span>CRM</span>
   </button>
-  <button id="drawer-btn-finance" class="drawer-nav-btn" onclick="switchTab('finance')" title="帳戶" aria-label="帳戶">
+  <button id="drawer-btn-finance" class="drawer-nav-btn" onclick="switchTab('finance')" title="帳務" aria-label="帳務">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
-    <span>帳戶</span>
+    <span>帳務</span>
   </button>
   <button id="drawer-btn-logout" class="drawer-nav-btn danger" onclick="logout()" title="登出" aria-label="登出">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
@@ -1304,9 +1765,9 @@
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
     <span>CRM</span>
   </button>
-  <button id="btn-finance" class="tab-btn" onclick="switchTab('finance')" title="帳戶" aria-label="帳戶">
+  <button id="btn-finance" class="tab-btn" onclick="switchTab('finance')" title="帳務" aria-label="帳務">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
-    <span>帳戶</span>
+    <span>帳務</span>
   </button>
   <button id="btn-logout" class="tab-btn" onclick="logout()" style="flex: 0.7; color: #d32f2f;" title="登出" aria-label="登出">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
@@ -1456,30 +1917,71 @@
   </div>
   <div class="module-scroll-body">
     <div class="module-container">
-      <div class="kpi-grid">
+      <div class="finance-filter-panel">
+        <div class="filter-capsule-row">
+          <button type="button" id="crm-cap-all" class="filter-capsule-btn active" onclick="setCrmDatePreset('all')">全部</button>
+          <button type="button" id="crm-cap-this" class="filter-capsule-btn" onclick="setCrmDatePreset('this_month')">本月</button>
+          <button type="button" id="crm-cap-last" class="filter-capsule-btn" onclick="setCrmDatePreset('last_month')">上月</button>
+        </div>
+        <div class="finance-date-grid">
+          <div class="form-field">
+            <label class="form-label-2char">年月</label>
+            <div class="month-stepper-row">
+              <button type="button" class="line-icon-action-btn" onclick="stepCrmMonth(-1)" title="上一個月" aria-label="上一個月">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <input type="month" id="crm-filter-month" class="form-control" onchange="onCrmMonthChange(this.value)">
+              <button type="button" class="line-icon-action-btn" onclick="stepCrmMonth(1)" title="下一個月" aria-label="下一個月">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-field">
+            <label class="form-label-2char">起日</label>
+            <input type="date" id="crm-filter-start" class="form-control" onchange="onCrmCustomDateChange()">
+          </div>
+          <div class="form-field">
+            <label class="form-label-2char">迄日</label>
+            <input type="date" id="crm-filter-end" class="form-control" onchange="onCrmCustomDateChange()">
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid-6">
         <div class="kpi-card">
-          <div class="kpi-title">客戶總數</div>
-          <div id="crm-kpi-clients" class="kpi-value blue">0</div>
+          <div class="kpi-title">總好友數</div>
+          <div id="crm-kpi-total-friends" class="kpi-value blue">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-title">累計消費</div>
-          <div id="crm-kpi-revenue" class="kpi-value green">NT$ 0</div>
+          <div class="kpi-title">增友數</div>
+          <div id="crm-kpi-new-friends" class="kpi-value green">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-title">累計下單</div>
+          <div class="kpi-title">退友數</div>
+          <div id="crm-kpi-unfollow-friends" class="kpi-value red">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">預約數</div>
+          <div id="crm-kpi-bookings" class="kpi-value purple">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">下單數</div>
           <div id="crm-kpi-orders" class="kpi-value">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-title">累計預約</div>
-          <div id="crm-kpi-bookings" class="kpi-value purple">0</div>
+          <div class="kpi-title">消費額</div>
+          <div id="crm-kpi-revenue" class="kpi-value green">NT$ 0</div>
         </div>
       </div>
 
       <div class="toolbar-row">
         <input type="text" id="crm-search-input" class="search-line-input" placeholder="請輸入客戶姓名、單位或來源關鍵字篩選。" oninput="renderCrmList()">
         <div class="toolbar-actions-group" style="display:flex; gap:10px;">
-          <button type="button" id="crm-ai-sync-btn" class="line-icon-action-btn" onclick="triggerAiFullCrmSync()" title="AI 自動同步寫入客戶管理" aria-label="AI 自動同步寫入客戶管理">
+          <button type="button" id="crm-ai-sync-btn" class="line-icon-action-btn" onclick="triggerAiFullCrmSync()" title="啟動或續跑 AI 解析寫入" aria-label="啟動或續跑 AI 解析寫入">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"></path></svg>
+          </button>
+          <button type="button" id="crm-ai-stop-btn" class="line-icon-action-btn danger" onclick="stopAiFullCrmSync()" style="display: none;" title="停止解析與寫入" aria-label="停止解析與寫入">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
           </button>
           <button type="button" class="line-icon-action-btn" onclick="loadCrmData(true)" title="重新整理" aria-label="重新整理">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
@@ -1487,6 +1989,148 @@
           <button type="button" class="line-icon-action-btn primary" onclick="openCrmModal(null)" title="新增客戶" aria-label="新增客戶">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           </button>
+        </div>
+      </div>
+
+      <div id="crm-sync-monitor" class="crm-sync-monitor" style="display: none;">
+        <div class="crm-sync-top" onclick="toggleCrmSyncMonitor(event)">
+          <div class="crm-sync-heading">
+            <div id="crm-sync-phase" class="crm-sync-phase">準備盤點待解析資料</div>
+            <div id="crm-sync-counter" class="crm-sync-counter">總計 0 個項目 ｜ 已完成 0 個（點擊展開明細）</div>
+          </div>
+          <div class="crm-sync-top-right">
+            <div id="crm-sync-percent" class="crm-sync-percent">0%</div>
+            <span class="budget-chevron crm-sync-chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+        </div>
+        <div class="crm-sync-collapsible-body">
+          <div class="crm-sync-metrics">
+            <div class="crm-sync-step-row">
+              <span class="crm-sync-step-label">金鑰調用狀況</span>
+              <span id="crm-sync-key-status" class="crm-sync-step-val">等待啟動輪調引擎</span>
+            </div>
+            <div class="crm-sync-step-row">
+              <span class="crm-sync-step-label">AI 讀判狀況</span>
+              <span id="crm-sync-judge-status" class="crm-sync-step-val">等待讀取互動紀錄與老闆戰情</span>
+            </div>
+            <div class="crm-sync-step-row">
+              <span class="crm-sync-step-label">寫入客戶管理狀況</span>
+              <span id="crm-sync-write-status" class="crm-sync-step-val">尚未寫入資料列</span>
+            </div>
+          </div>
+          <div class="crm-sync-metrics">
+            <div class="crm-sync-step-label">執行日誌明細</div>
+            <div id="crm-sync-log-list" class="crm-sync-log-list" style="display: flex; border-top: none; padding-top: 0;"></div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div id="crm-broadcast-box" class="budget-accordion-card">
+        <div class="budget-accordion-header" onclick="toggleBroadcastAccordion(event)">
+          <div class="budget-accordion-title-wrap">
+            <div class="budget-accordion-title">群發訊息</div>
+            <div id="crm-bc-summary" class="budget-accordion-sub">點擊展開設定發送對象與純文字群發訊息</div>
+          </div>
+          <div class="budget-accordion-right">
+            <span class="budget-chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+        </div>
+        <div class="budget-accordion-body">
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div class="form-field">
+              <div class="field-header-bar">
+                <label class="form-label-2char">時間</label>
+                <button type="button" class="mini-clear-icon-btn" onclick="clearBroadcastField('time')" title="重設為當下時間" aria-label="重設為當下時間">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </div>
+              <input type="text" id="crm-bc-time" class="form-control" readonly placeholder="系統自動動態更新當下日期與時間。">
+            </div>
+
+            <div class="form-field">
+              <div class="field-header-bar">
+                <label class="form-label-2char">主旨</label>
+                <button type="button" class="mini-clear-icon-btn" onclick="clearBroadcastField('subject', event)" title="清空主旨標題" aria-label="清空主旨標題">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </div>
+              <input type="text" id="crm-bc-subject" class="form-control" placeholder="請填寫信件主旨與本次群發主題標題。">
+            </div>
+
+            <div class="form-field">
+              <div class="field-header-bar">
+                <label class="form-label-2char">內容</label>
+                <button type="button" class="mini-clear-icon-btn" onclick="clearBroadcastField('content', event)" title="清空發送內容" aria-label="清空發送內容">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </div>
+              <textarea id="crm-bc-content" class="form-control" placeholder="請輸入要發送給客戶的訊息內文。"></textarea>
+            </div>
+
+            <div class="form-field">
+              <div class="field-header-bar">
+                <label class="form-label-2char">附件</label>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <button type="button" class="mini-clear-icon-btn" onclick="event.stopPropagation(); document.getElementById('crm-bc-file-input').click();" title="選擇多個多媒體或Office檔案" aria-label="選擇多個多媒體或Office檔案" style="color: var(--gx-blue);">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                  </button>
+                  <button type="button" class="mini-clear-icon-btn" onclick="clearBroadcastField('files', event)" title="清空所有夾帶檔案" aria-label="清空所有夾帶檔案">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  </button>
+                </div>
+              </div>
+              <input type="file" id="crm-bc-file-input" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" style="display: none;" onchange="handleBroadcastFilesSelect(event)">
+              <div id="crm-bc-files-list" class="bc-tags-box"></div>
+            </div>
+
+            <div class="form-field">
+              <div class="field-header-bar">
+                <label class="form-label-2char">對象</label>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                  <button type="button" class="mini-clear-icon-btn" onclick="selectAllBroadcastRecipients(event)" title="全選全部客戶名單" aria-label="全選全部客戶名單" style="color: var(--gx-blue);">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
+                  </button>
+                  <button type="button" class="mini-clear-icon-btn" onclick="clearBroadcastField('recipients', event)" title="清空所有發送對象" aria-label="清空所有發送對象">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  </button>
+                </div>
+              </div>
+              <div id="crm-bc-selected-tags" class="bc-tags-box"></div>
+              <div id="crm-bc-selector-wrap" class="bc-selector-wrap">
+                <input type="text" id="crm-bc-recipient-input" class="form-control" placeholder="請輸入關鍵字篩選客戶或點擊上方全選圖示。" onfocus="openBroadcastDropdown()" oninput="filterBroadcastDropdown()">
+                <div id="crm-bc-dropdown" class="bc-dropdown-menu"></div>
+              </div>
+            </div>
+
+            <div id="crm-bc-progress-card" class="crm-sync-metrics" style="display: none;">
+              <div class="crm-sync-top" style="padding: 4px 0; cursor: default;">
+                <div class="crm-sync-heading">
+                  <div id="crm-bc-prog-phase" class="crm-sync-phase">準備建立雲端硬碟資料夾</div>
+                  <div id="crm-bc-prog-counter" class="crm-sync-counter">總計 0 位對象 ｜ 已完成 0 位</div>
+                </div>
+                <div id="crm-bc-prog-percent" class="crm-sync-percent">0%</div>
+              </div>
+              <div class="crm-sync-step-row">
+                <span class="crm-sync-step-label">雲端硬碟建檔狀況</span>
+                <span id="crm-bc-prog-drive" class="crm-sync-step-val">等待啟動上傳</span>
+              </div>
+              <div class="crm-sync-step-row">
+                <span class="crm-sync-step-label">多通道群發狀況</span>
+                <span id="crm-bc-prog-send" class="crm-sync-step-val">等待逐位派送</span>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; padding-top: 4px;">
+              <button type="button" id="crm-bc-send-btn" class="line-icon-action-btn primary" onclick="submitCrmBroadcast(event)" title="送出群發訊息" aria-label="送出群發訊息">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1500,10 +2144,40 @@
 
 <div id="view-finance" class="tab-content">
   <div class="chat-header">
-    <span>帳戶收支與目標總覽</span>
+    <span>帳務收支與目標總覽</span>
   </div>
   <div class="module-scroll-body">
     <div class="module-container">
+      <div class="finance-filter-panel">
+        <div class="filter-capsule-row">
+          <button type="button" id="fin-cap-all" class="filter-capsule-btn active" onclick="setFinanceDatePreset('all')">全部</button>
+          <button type="button" id="fin-cap-this" class="filter-capsule-btn" onclick="setFinanceDatePreset('this_month')">本月</button>
+          <button type="button" id="fin-cap-last" class="filter-capsule-btn" onclick="setFinanceDatePreset('last_month')">上月</button>
+        </div>
+        <div class="finance-date-grid">
+          <div class="form-field">
+            <label class="form-label-2char">年月</label>
+            <div class="month-stepper-row">
+              <button type="button" class="line-icon-action-btn" onclick="stepFinanceMonth(-1)" title="上一個月" aria-label="上一個月">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <input type="month" id="fin-filter-month" class="form-control" onchange="onFinanceMonthChange(this.value)">
+              <button type="button" class="line-icon-action-btn" onclick="stepFinanceMonth(1)" title="下一個月" aria-label="下一個月">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+          </div>
+          <div class="form-field">
+            <label class="form-label-2char">起日</label>
+            <input type="date" id="fin-filter-start" class="form-control" onchange="onFinanceCustomDateChange()">
+          </div>
+          <div class="form-field">
+            <label class="form-label-2char">迄日</label>
+            <input type="date" id="fin-filter-end" class="form-control" onchange="onFinanceCustomDateChange()">
+          </div>
+        </div>
+      </div>
+
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-title">累計收入</div>
@@ -1523,32 +2197,46 @@
         </div>
       </div>
 
-      <div class="section-bar">
-        <span class="section-bar-title">收支目標與預算追蹤</span>
+      
+      <div id="budget-accordion-box" class="budget-accordion-card">
+        <div class="budget-accordion-header" onclick="toggleBudgetAccordion(event)">
+          <div class="budget-accordion-title-wrap">
+            <div class="budget-accordion-title">預算與目標設定</div>
+            <div id="budget-accordion-summary" class="budget-accordion-sub">點擊展開檢視或管理收入目標與支出預算</div>
+          </div>
+          <div class="budget-accordion-right">
+            <button type="button" class="line-icon-action-btn primary" onclick="event.stopPropagation(); expandBudgetAccordion(); openBudgetModal(null);" title="新增目標" aria-label="新增目標">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <span class="budget-chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </span>
+          </div>
+        </div>
+        <div class="budget-accordion-body">
+          <div id="finance-budget-list" class="card-list">
+            <div style="padding: 16px; text-align: center; color: #888;">沒有資訊顯示</div>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="section-bar" style="margin-top: 4px;">
+        <span class="section-bar-title">收支明細</span>
         <div style="display:flex; gap:8px;">
           <button type="button" class="line-icon-action-btn" onclick="loadFinanceData(true)" title="重新整理" aria-label="重新整理">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
           </button>
-          <button type="button" class="line-icon-action-btn primary" onclick="openBudgetModal(null)" title="新增目標" aria-label="新增目標">
+          <button type="button" class="line-icon-action-btn primary" onclick="openLedgerModal(null)" title="新增帳目" aria-label="新增帳目">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           </button>
         </div>
-      </div>
-      <div id="finance-budget-list" class="card-list">
-        <div style="padding: 16px; text-align: center; color: #888;">正在載入收支目標...</div>
-      </div>
-
-      <div class="section-bar" style="margin-top: 8px;">
-        <span class="section-bar-title">收支明細流水帳</span>
-        <button type="button" class="line-icon-action-btn primary" onclick="openLedgerModal(null)" title="新增帳目" aria-label="新增帳目">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-        </button>
       </div>
       <div class="toolbar-row">
         <input type="text" id="ledger-search-input" class="search-line-input" placeholder="請輸入標題、類別或對象關鍵字搜尋帳目。" oninput="renderLedgerList()">
       </div>
       <div id="finance-ledger-list" class="card-list">
-        <div style="padding: 16px; text-align: center; color: #888;">正在載入收支明細...</div>
+        <div style="padding: 16px; text-align: center; color: #888;">沒有資訊顯示</div>
       </div>
     </div>
   </div>
@@ -1592,7 +2280,7 @@
         <input type="email" id="crm-f-email" class="form-control" placeholder="請填寫可收件之電子信箱。">
       </div>
       <div class="form-field">
-        <label class="form-label-2char">帳號</label>
+        <label class="form-label-2char">Email/LineID</label>
         <input type="text" id="crm-f-uid" class="form-control" placeholder="請填寫系統對應之用戶識別碼。">
       </div>
       <div class="form-field">
@@ -2062,15 +2750,22 @@
     if (!url) return "";
     const cleanUrl = url.replace(/[)"'<>]+$/g, "");
     const driveId = extractDriveFileId(cleanUrl);
-    const isAudioHint = /\.(mp3|wav|m4a|ogg|aac)/i.test(rawText || "") ||
+    const escapedRaw = String(rawText || "");
+    const fileLabelMatch = escapedRaw.match(new RegExp(`夾帶檔案\\(([^)]+)\\)\\]\\s*網址：${cleanUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+    const displayFileName = fileLabelMatch && fileLabelMatch[1] ? fileLabelMatch[1] : "開啟雲端檔案";
+    const isAudioHint = /\.(mp3|wav|m4a|ogg|aac)/i.test(displayFileName + " " + escapedRaw) ||
       (msgObj && msgObj.mimeType && String(msgObj.mimeType).startsWith("audio/"));
+    const isDocHint = /\.(pdf|doc|docx|xls|xlsx|ppt|pptx|txt|csv|zip|rar)$/i.test(displayFileName);
 
     if (driveId) {
       if (isAudioHint) {
         return buildVoicePlayerHtml(`https://drive.google.com/uc?export=download&id=${driveId}`, cleanUrl);
       }
+      if (isDocHint) {
+        return `<div class="chat-media-wrap"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card">↗ ${escapeHtmlText(displayFileName)}</a></div>`;
+      }
       const thumbUrl = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`;
-      return `<div class="chat-media-wrap"><img src="${thumbUrl}" alt="檔案預覽" class="chat-media-img" onclick="openMediaLightbox(this.src)" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display:none;">↗ 開啟雲端檔案</a></div>`;
+      return `<div class="chat-media-wrap"><img src="${thumbUrl}" alt="${escapeHtmlText(displayFileName)}" class="chat-media-img" onclick="openMediaLightbox(this.src)" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display:none;">↗ ${escapeHtmlText(displayFileName)}</a></div>`;
     }
     if (/^data:image\/|\.(jpg|jpeg|png|gif|webp|bmp)(\?.*)?$/i.test(cleanUrl) || cleanUrl.includes("lh3.googleusercontent.com")) {
       return `<div class="chat-media-wrap"><img src="${cleanUrl}" alt="圖片預覽" class="chat-media-img" onclick="openMediaLightbox(this.src)"></div>`;
@@ -2446,6 +3141,9 @@
         }
        
         history.forEach(msg => {
+            if (msg.text && (msg.text.includes('[系統提示：CRM系統發送群發訊息]') || msg.text.includes('[系統提示：真人主動介入聯繫]'))) {
+                return;
+            }
             const timeData = processMessageContent(msg.text);
             if (timeData.date !== lastClientDate) {
                 const dateDiv = document.createElement('div');
@@ -2457,7 +3155,7 @@
 
 
             const wrapper = document.createElement('div');
-            const isRight = (msg.sender === 'ai');
+            const isRight = (msg.sender === 'ai' || msg.sender === 'admin');
             wrapper.className = 'msg-wrapper ' + (isRight ? 'right' : 'left');
 
 
@@ -2468,7 +3166,7 @@
             } else {
                 bubble.classList.add('msg-ai');
             }
-            bubble.innerHTML = formatMessageWithPreview(timeData.text, msg).replace(/\[真人客服\]/g, '');
+            bubble.innerHTML = formatMessageWithPreview(timeData.text, msg).replace(/\[真人客服\]|\[CRM系統發送\]/g, '');
            
             const timeDiv = document.createElement('div');
             timeDiv.className = 'msg-time';
@@ -2576,6 +3274,7 @@ let crmCache = { clients: [], summary: {} };
 
     if (tabId === 'crm') {
       loadCrmData(false);
+      syncCrmBackgroundStatus(false);
     } else if (tabId === 'finance') {
       loadFinanceData(false);
     }
@@ -2587,17 +3286,243 @@ let crmCache = { clients: [], summary: {} };
   
   
   
+  let crmFilterState = {
+    preset: 'all',
+    month: '',
+    startDate: '',
+    endDate: ''
+  };
+
+  function updateCrmCapsuleActiveUI(presetName) {
+    ['all', 'this_month', 'last_month'].forEach(key => {
+      const btnId = key === 'all' ? 'crm-cap-all' : (key === 'this_month' ? 'crm-cap-this' : 'crm-cap-last');
+      const btn = document.getElementById(btnId);
+      if (btn) btn.classList.toggle('active', key === presetName);
+    });
+  }
+
+  function setCrmDatePreset(preset) {
+    crmFilterState.preset = preset;
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth() + 1;
+
+    if (preset === 'all') {
+      crmFilterState.month = '';
+      crmFilterState.startDate = '';
+      crmFilterState.endDate = '';
+    } else if (preset === 'this_month') {
+      const bounds = getMonthRangeBounds(curYear, curMonth);
+      crmFilterState.month = bounds.monthStr;
+      crmFilterState.startDate = bounds.startStr;
+      crmFilterState.endDate = bounds.endStr;
+    } else if (preset === 'last_month') {
+      const prevYear = curMonth === 1 ? curYear - 1 : curYear;
+      const prevMonth = curMonth === 1 ? 12 : curMonth - 1;
+      const bounds = getMonthRangeBounds(prevYear, prevMonth);
+      crmFilterState.month = bounds.monthStr;
+      crmFilterState.startDate = bounds.startStr;
+      crmFilterState.endDate = bounds.endStr;
+    }
+
+    const mEl = document.getElementById('crm-filter-month');
+    const sEl = document.getElementById('crm-filter-start');
+    const eEl = document.getElementById('crm-filter-end');
+    if (mEl) mEl.value = crmFilterState.month;
+    if (sEl) sEl.value = crmFilterState.startDate;
+    if (eEl) eEl.value = crmFilterState.endDate;
+
+    updateCrmCapsuleActiveUI(preset);
+    refreshCrmViewByFilter();
+  }
+
+  function stepCrmMonth(delta) {
+    const mEl = document.getElementById('crm-filter-month');
+    let baseYear, baseMonth;
+    if (mEl && mEl.value && mEl.value.includes('-')) {
+      const parts = mEl.value.split('-');
+      baseYear = parseInt(parts[0], 10);
+      baseMonth = parseInt(parts[1], 10);
+    } else {
+      const now = new Date();
+      baseYear = now.getFullYear();
+      baseMonth = now.getMonth() + 1;
+    }
+
+    let nextMonth = baseMonth + delta;
+    let nextYear = baseYear;
+    while (nextMonth < 1) {
+      nextMonth += 12;
+      nextYear -= 1;
+    }
+    while (nextMonth > 12) {
+      nextMonth -= 12;
+      nextYear += 1;
+    }
+
+    const newMonthStr = `${nextYear}-${padTwoDigits(nextMonth)}`;
+    if (mEl) mEl.value = newMonthStr;
+    onCrmMonthChange(newMonthStr);
+  }
+
+  function onCrmMonthChange(monthVal) {
+    if (!monthVal) {
+      setCrmDatePreset('all');
+      return;
+    }
+    const parts = monthVal.split('-');
+    const y = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
+    if (!y || !m) return;
+
+    const bounds = getMonthRangeBounds(y, m);
+    crmFilterState.month = bounds.monthStr;
+    crmFilterState.startDate = bounds.startStr;
+    crmFilterState.endDate = bounds.endStr;
+
+    const now = new Date();
+    const thisBounds = getMonthRangeBounds(now.getFullYear(), now.getMonth() + 1);
+    const prevY = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+    const prevM = now.getMonth() === 0 ? 12 : now.getMonth();
+    const lastBounds = getMonthRangeBounds(prevY, prevM);
+
+    let matchedPreset = 'custom';
+    if (bounds.monthStr === thisBounds.monthStr) matchedPreset = 'this_month';
+    else if (bounds.monthStr === lastBounds.monthStr) matchedPreset = 'last_month';
+
+    crmFilterState.preset = matchedPreset;
+    document.getElementById('crm-filter-start').value = bounds.startStr;
+    document.getElementById('crm-filter-end').value = bounds.endStr;
+    updateCrmCapsuleActiveUI(matchedPreset);
+    refreshCrmViewByFilter();
+  }
+
+  function onCrmCustomDateChange() {
+    const startVal = document.getElementById('crm-filter-start').value || '';
+    const endVal = document.getElementById('crm-filter-end').value || '';
+    crmFilterState.startDate = startVal;
+    crmFilterState.endDate = endVal;
+
+    if (!startVal && !endVal) {
+      crmFilterState.preset = 'all';
+      crmFilterState.month = '';
+      document.getElementById('crm-filter-month').value = '';
+      updateCrmCapsuleActiveUI('all');
+    } else {
+      crmFilterState.preset = 'custom';
+      crmFilterState.month = '';
+      document.getElementById('crm-filter-month').value = '';
+      updateCrmCapsuleActiveUI('custom');
+    }
+    refreshCrmViewByFilter();
+  }
+
+  function isDateStrInRange(dStr, startDate, endDate) {
+    if (!startDate && !endDate) return true;
+    if (!dStr) return false;
+    if (startDate && dStr < startDate) return false;
+    if (endDate && dStr > endDate) return false;
+    return true;
+  }
+
+  function extractAllDatesFromText(rawText) {
+    const matches = String(rawText || '').match(/\d{4}[-\/]\d{1,2}[-\/]\d{1,2}/g) || [];
+    return matches.map(s => {
+      const p = s.split(/[-\/]/);
+      return `${p[0]}-${padTwoDigits(p[1])}-${padTwoDigits(p[2])}`;
+    });
+  }
+
+  function refreshCrmViewByFilter() {
+    const clients = crmCache.clients || [];
+    const { startDate, endDate } = crmFilterState;
+    const isAllRange = !startDate && !endDate;
+
+    let totalFriends = clients.length;
+    let newFriendsCount = 0;
+    let unfollowCount = 0;
+    let bookingCount = 0;
+    let orderCount = 0;
+    let revenueTotal = 0;
+
+    clients.forEach(c => {
+      const f = c.fields || {};
+      const firstDate = extractNormalizedDateStr(f['首次進線時間'] || '');
+      if (isAllRange || isDateStrInRange(firstDate, startDate, endDate)) {
+        newFriendsCount++;
+      }
+
+      
+      const progText = String(f['客戶/專案進度更新紀錄'] || '');
+      if (progText.includes('退友紀錄')) {
+        const blocks = progText.split(/\n-{3,}\n/);
+        const unfollowBlocks = blocks.filter(b => b.includes('退友紀錄'));
+        if (isAllRange) {
+          unfollowCount += unfollowBlocks.length;
+        } else {
+          unfollowBlocks.forEach(b => {
+            const dates = extractAllDatesFromText(b);
+            if (dates.some(d => isDateStrInRange(d, startDate, endDate))) {
+              unfollowCount++;
+            }
+          });
+        }
+      }
+
+      
+      const bookingText = String(f['預約紀錄'] || '').trim();
+      const rawBookingNum = Number(String(f['總預約次數'] || '0').replace(/[^\d.-]/g, '')) || 0;
+      if (isAllRange) {
+        bookingCount += Math.max(rawBookingNum, bookingText ? bookingText.split(/\n-{3,}\n/).filter(Boolean).length : 0);
+      } else if (bookingText) {
+        const bBlocks = bookingText.split(/\n-{3,}\n/).filter(Boolean);
+        bBlocks.forEach(b => {
+          const dates = extractAllDatesFromText(b);
+          if (dates.some(d => isDateStrInRange(d, startDate, endDate))) {
+            bookingCount++;
+          }
+        });
+      }
+
+      
+      const orderText = String(f['訂單紀錄'] || '').trim();
+      const rawOrderNum = Number(String(f['總下單次數'] || '0').replace(/[^\d.-]/g, '')) || 0;
+      const rawSpent = Number(String(f['消費總金額'] || '0').replace(/[^\d.-]/g, '')) || 0;
+
+      if (isAllRange) {
+        orderCount += Math.max(rawOrderNum, orderText ? orderText.split(/\n-{3,}\n/).filter(Boolean).length : 0);
+        revenueTotal += rawSpent;
+      } else if (orderText) {
+        const oBlocks = orderText.split(/\n-{3,}\n/).filter(Boolean);
+        oBlocks.forEach(b => {
+          const dates = extractAllDatesFromText(b);
+          if (dates.some(d => isDateStrInRange(d, startDate, endDate))) {
+            orderCount++;
+            const amtMatch = b.match(/(?:付款金額|總消費金額|金額)[：:\s]*NT\$?\s*([\d,]+)/i);
+            if (amtMatch && amtMatch[1]) {
+              revenueTotal += (Number(amtMatch[1].replace(/,/g, '')) || 0);
+            }
+          }
+        });
+      }
+    });
+
+    document.getElementById('crm-kpi-total-friends').innerText = totalFriends.toLocaleString('zh-TW');
+    document.getElementById('crm-kpi-new-friends').innerText = newFriendsCount.toLocaleString('zh-TW');
+    document.getElementById('crm-kpi-unfollow-friends').innerText = unfollowCount.toLocaleString('zh-TW');
+    document.getElementById('crm-kpi-bookings').innerText = bookingCount.toLocaleString('zh-TW');
+    document.getElementById('crm-kpi-orders').innerText = orderCount.toLocaleString('zh-TW');
+    document.getElementById('crm-kpi-revenue').innerText = formatCurrencyTwd(revenueTotal);
+
+    renderCrmList();
+  }
+
   function loadCrmData(showNotice) {
     requestBackend({ action: 'get_crm_data' })
       .then(data => {
         if (!data) return;
         crmCache = data;
-        const sum = data.summary || {};
-        document.getElementById('crm-kpi-clients').innerText = (sum.totalClients || 0).toLocaleString('zh-TW');
-        document.getElementById('crm-kpi-revenue').innerText = formatCurrencyTwd(sum.totalRevenue || 0);
-        document.getElementById('crm-kpi-orders').innerText = (sum.totalOrders || 0).toLocaleString('zh-TW');
-        document.getElementById('crm-kpi-bookings').innerText = (sum.totalBookings || 0).toLocaleString('zh-TW');
-        renderCrmList();
+        refreshCrmViewByFilter();
         if (showNotice) showGxToast('已同步最新客戶管理資料');
       })
       .catch(err => {
@@ -2607,40 +3532,262 @@ let crmCache = { clients: [], summary: {} };
   }
 
   let isCrmAiSyncing = false;
+  let isCrmStopRequested = false;
+  let crmBgPollTimer = null;
 
-  function triggerAiFullCrmSync() {
+  function setCrmSyncButtonsState(running) {
+    const syncBtn = document.getElementById('crm-ai-sync-btn');
+    const stopBtn = document.getElementById('crm-ai-stop-btn');
+    if (syncBtn) {
+      syncBtn.disabled = running;
+      syncBtn.style.opacity = running ? '0.45' : '1';
+    }
+    if (stopBtn) {
+      stopBtn.style.display = running ? 'inline-flex' : 'none';
+    }
+  }
+
+  function appendCrmSyncLog(lineText) {
+    const logBox = document.getElementById('crm-sync-log-list');
+    if (!logBox) return;
+    const item = document.createElement('div');
+    item.className = 'crm-sync-log-item';
+    const now = new Date();
+    const tStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    item.innerText = `[${tStr}] ${lineText}`;
+    logBox.insertBefore(item, logBox.firstChild);
+  }
+
+  function updateCrmSyncMonitorUI(params) {
+    const monitorEl = document.getElementById('crm-sync-monitor');
+    if (!monitorEl) return;
+    monitorEl.style.display = 'flex';
+
+    if (params.phase !== undefined) {
+      document.getElementById('crm-sync-phase').innerText = params.phase;
+    }
+    if (params.total !== undefined && params.completed !== undefined) {
+      const total = Number(params.total) || 0;
+      const done = Number(params.completed) || 0;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 100;
+      document.getElementById('crm-sync-counter').innerText = `總計 ${total} 個項目 ｜ 已完成 ${done} 個`;
+      document.getElementById('crm-sync-percent').innerText = `${pct}%`;
+    }
+    if (params.keyStatus !== undefined) {
+      document.getElementById('crm-sync-key-status').innerText = params.keyStatus;
+    }
+    if (params.judgeStatus !== undefined) {
+      document.getElementById('crm-sync-judge-status').innerText = params.judgeStatus;
+    }
+    if (params.writeStatus !== undefined) {
+      document.getElementById('crm-sync-write-status').innerText = params.writeStatus;
+    }
+    if (Array.isArray(params.logs) && params.logs.length > 0) {
+      const logBox = document.getElementById('crm-sync-log-list');
+      if (logBox) {
+        logBox.innerHTML = params.logs.map(line => `<div class="crm-sync-log-item">${escapeHtmlText(line)}</div>`).join('');
+      }
+    }
+  }
+
+  function startCrmBgStatusPolling() {
+    if (crmBgPollTimer) clearInterval(crmBgPollTimer);
+    crmBgPollTimer = setInterval(() => {
+      syncCrmBackgroundStatus(true);
+    }, 4500);
+  }
+
+  function stopCrmBgStatusPolling() {
+    if (crmBgPollTimer) {
+      clearInterval(crmBgPollTimer);
+      crmBgPollTimer = null;
+    }
+  }
+
+  function syncCrmBackgroundStatus(fromPolling) {
+    requestBackend({ action: 'get_crm_sync_status' })
+      .then(st => {
+        if (!st || st.status === 'IDLE') return;
+        // 若前端正在主動逐筆推進，則由前景迴圈主導畫面更新
+        if (isCrmAiSyncing) return;
+
+        if (st.isRunning && st.status === 'RUNNING') {
+          setCrmSyncButtonsState(true);
+          updateCrmSyncMonitorUI(st);
+          loadCrmData(false);
+          if (!crmBgPollTimer) startCrmBgStatusPolling();
+        } else {
+          stopCrmBgStatusPolling();
+          setCrmSyncButtonsState(false);
+          if (st.status === 'STOPPED' || st.status === 'COMPLETED' || fromPolling) {
+            updateCrmSyncMonitorUI(st);
+            loadCrmData(false);
+          }
+        }
+      })
+      .catch(err => console.error('讀取 CRM 背景狀態異常:', err));
+  }
+
+  async function stopAiFullCrmSync() {
+    isCrmStopRequested = true;
+    stopCrmBgStatusPolling();
+    showGxToast('正在安全停止解析與寫入...');
+
+    try {
+      const pausedRes = await requestBackend({ action: 'stop_bg_crm_sync' });
+      isCrmAiSyncing = false;
+      setCrmSyncButtonsState(false);
+      if (pausedRes) {
+        updateCrmSyncMonitorUI(pausedRes);
+      }
+      loadCrmData(false);
+      showGxToast('已停止解析，下次點擊將從未完成項目繼續');
+    } catch (err) {
+      console.error('停止 CRM 同步異常:', err);
+      isCrmAiSyncing = false;
+      setCrmSyncButtonsState(false);
+      showGxToast('已發出停止指令');
+    }
+  }
+
+  async function triggerAiFullCrmSync() {
     if (isCrmAiSyncing) {
-      showGxToast('AI 正在輪調金鑰同步客戶資料中，請稍候');
+      showGxToast('AI 正在逐筆解析與寫入中，可隨時點擊停止圖示暫停');
       return;
     }
 
-    const syncBtn = document.getElementById('crm-ai-sync-btn');
+    isCrmStopRequested = false;
     isCrmAiSyncing = true;
-    if (syncBtn) {
-      syncBtn.disabled = true;
-      syncBtn.style.opacity = '0.5';
-    }
-    showGxToast('AI 開始依序輪調金鑰分析互動紀錄與老闆戰情...');
+    setCrmSyncButtonsState(true);
 
-    requestBackend({ action: 'ai_full_sync_crm' })
-      .then(res => {
+    const logBox = document.getElementById('crm-sync-log-list');
+    if (logBox) logBox.innerHTML = '';
+
+    updateCrmSyncMonitorUI({
+      phase: '正在檢查斷點進度並啟動雲端背景接力保護...',
+      total: 0,
+      completed: 0,
+      keyStatus: '讀取參數設定金鑰池中',
+      judgeStatus: '比對已完成指紋與待解析資料列中',
+      writeStatus: '準備從斷點續跑寫入客戶管理'
+    });
+
+    try {
+      
+      const bgStartRes = await requestBackend({ action: 'start_bg_crm_sync' });
+      if (bgStartRes && bgStartRes.status === 'COMPLETED') {
+        updateCrmSyncMonitorUI(bgStartRes);
         isCrmAiSyncing = false;
-        if (syncBtn) {
-          syncBtn.disabled = false;
-          syncBtn.style.opacity = '1';
-        }
-        showGxToast((res && res.msg) ? res.msg : 'AI 客戶管理同步完成');
+        setCrmSyncButtonsState(false);
         loadCrmData(false);
-      })
-      .catch(err => {
+        showGxToast('所有客戶皆已解析完成，無需重複執行');
+        return;
+      }
+
+      
+      const queueRes = await requestBackend({ action: 'prepare_crm_sync_queue' });
+      if (!queueRes || queueRes.status === 'error') {
+        throw new Error((queueRes && queueRes.msg) ? queueRes.msg : '佇列盤點失敗');
+      }
+
+      const tasks = queueRes.tasks || [];
+      const grandTotal = queueRes.grandTotal || tasks.length;
+      const skippedCount = queueRes.skippedCount || 0;
+
+      if (tasks.length === 0) {
+        await requestBackend({ action: 'stop_bg_crm_sync' });
+        updateCrmSyncMonitorUI({
+          phase: `全部完成（共 ${grandTotal} 個皆已同步至最新）`,
+          total: grandTotal,
+          completed: grandTotal,
+          keyStatus: `可用金鑰池共 ${queueRes.keyPoolCount || 0} 組（免調用）`,
+          judgeStatus: '所有項目皆已完成過最新判讀',
+          writeStatus: '客戶管理無需異動'
+        });
         isCrmAiSyncing = false;
-        if (syncBtn) {
-          syncBtn.disabled = false;
-          syncBtn.style.opacity = '1';
+        setCrmSyncButtonsState(false);
+        loadCrmData(false);
+        return;
+      }
+
+      appendCrmSyncLog(`斷點盤點完成：總計 ${grandTotal} 個，已跳過 ${skippedCount} 個完成項，本次接續處理 ${tasks.length} 個（雲端背景接力已同步開啟）`);
+
+      let completedCount = skippedCount;
+      for (let idx = 0; idx < tasks.length; idx++) {
+        if (isCrmStopRequested) {
+          break;
         }
-        console.error('AI 全量同步 CRM 失敗:', err);
-        showGxToast('AI 同步異常，請檢查網路或金鑰狀態');
+
+        const task = tasks[idx];
+        const seqLabel = `${completedCount + 1} / ${grandTotal}`;
+
+        updateCrmSyncMonitorUI({
+          phase: `正在解析（${seqLabel}）：${task.targetName}`,
+          total: grandTotal,
+          completed: completedCount,
+          keyStatus: '正在輪調下一把 Gemini API Key...',
+          judgeStatus: task.taskType === 'warroom'
+            ? '正在比對老闆戰情指令與現有客戶名錄...'
+            : `正在讀取互動紀錄第 ${task.rowIndex} 列對話與訂單線索...`,
+          writeStatus: '等待判讀完成後寫入客戶管理...'
+        });
+
+        const stepRes = await requestBackend({
+          action: 'process_single_crm_sync_task',
+          fromFrontend: true,
+          taskType: task.taskType,
+          rowIndex: task.rowIndex,
+          userId: task.userId
+        });
+
+        if (isCrmStopRequested) {
+          break;
+        }
+
+        completedCount++;
+        const kStat = (stepRes && stepRes.keyStatus) ? stepRes.keyStatus : '輪調完成';
+        const jStat = (stepRes && stepRes.judgeStatus) ? stepRes.judgeStatus : '判讀完成';
+        const wStat = (stepRes && stepRes.writeStatus) ? stepRes.writeStatus : '已完成寫入';
+
+        updateCrmSyncMonitorUI({
+          phase: completedCount >= grandTotal
+            ? `全部解析與寫入完成（共 ${grandTotal} 個）`
+            : `已完成（${completedCount} / ${grandTotal}）：${task.targetName}`,
+          total: grandTotal,
+          completed: completedCount,
+          keyStatus: kStat,
+          judgeStatus: jStat,
+          writeStatus: wStat
+        });
+
+        appendCrmSyncLog(`(${completedCount}/${grandTotal}) ${task.targetName}｜${kStat}｜${jStat}｜${wStat}`);
+
+        // 每完成一筆即時載入最新客戶列表到前端顯示
+        loadCrmData(false);
+      }
+
+      if (!isCrmStopRequested && completedCount >= grandTotal) {
+        
+        await requestBackend({ action: 'start_bg_crm_sync' });
+        showGxToast(`AI 同步全部完成（共處理 ${grandTotal} 個項目）`);
+      }
+    } catch (err) {
+      console.error('AI 逐筆同步 CRM 異常:', err);
+      updateCrmSyncMonitorUI({
+        phase: '同步流程暫時中斷（雲端背景接力仍會在 1 分鐘內自動接手）',
+        keyStatus: '前端連線中斷，雲端背景排程接手中',
+        judgeStatus: err.message || '網路波動',
+        writeStatus: '已完成的資料皆已安全保存'
       });
+      appendCrmSyncLog(`前景連線波動：${err.message || '雲端背景排程將於 1 分鐘內自動接續處理'}`);
+    } finally {
+      isCrmAiSyncing = false;
+      if (!isCrmStopRequested) {
+        syncCrmBackgroundStatus(false);
+      } else {
+        setCrmSyncButtonsState(false);
+      }
+    }
   }
 
   function renderCrmList() {
@@ -2805,49 +3952,686 @@ let crmCache = { clients: [], summary: {} };
   }
 
   // ==========================================
-  // 帳戶（收支明細 + 收支目標）前後端連動
+  // 帳務（收支明細 + 收支目標）前後端連動與時間篩選引擎
   // ==========================================
+  let financeFilterState = {
+    preset: 'all',
+    month: '',
+    startDate: '',
+    endDate: ''
+  };
+
+  function padTwoDigits(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function getMonthRangeBounds(year, month1Based) {
+    const startStr = `${year}-${padTwoDigits(month1Based)}-01`;
+    const lastDay = new Date(year, month1Based, 0).getDate();
+    const endStr = `${year}-${padTwoDigits(month1Based)}-${padTwoDigits(lastDay)}`;
+    return {
+      monthStr: `${year}-${padTwoDigits(month1Based)}`,
+      startStr: startStr,
+      endStr: endStr
+    };
+  }
+
+  function updateFinanceCapsuleActiveUI(presetName) {
+    ['all', 'this_month', 'last_month'].forEach(key => {
+      const btnId = key === 'all' ? 'fin-cap-all' : (key === 'this_month' ? 'fin-cap-this' : 'fin-cap-last');
+      const btn = document.getElementById(btnId);
+      if (btn) btn.classList.toggle('active', key === presetName);
+    });
+  }
+
+  function setFinanceDatePreset(preset) {
+    financeFilterState.preset = preset;
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth() + 1;
+
+    if (preset === 'all') {
+      financeFilterState.month = '';
+      financeFilterState.startDate = '';
+      financeFilterState.endDate = '';
+    } else if (preset === 'this_month') {
+      const bounds = getMonthRangeBounds(curYear, curMonth);
+      financeFilterState.month = bounds.monthStr;
+      financeFilterState.startDate = bounds.startStr;
+      financeFilterState.endDate = bounds.endStr;
+    } else if (preset === 'last_month') {
+      const prevYear = curMonth === 1 ? curYear - 1 : curYear;
+      const prevMonth = curMonth === 1 ? 12 : curMonth - 1;
+      const bounds = getMonthRangeBounds(prevYear, prevMonth);
+      financeFilterState.month = bounds.monthStr;
+      financeFilterState.startDate = bounds.startStr;
+      financeFilterState.endDate = bounds.endStr;
+    }
+
+    const monthInput = document.getElementById('fin-filter-month');
+    const startInput = document.getElementById('fin-filter-start');
+    const endInput = document.getElementById('fin-filter-end');
+    if (monthInput) monthInput.value = financeFilterState.month;
+    if (startInput) startInput.value = financeFilterState.startDate;
+    if (endInput) endInput.value = financeFilterState.endDate;
+
+    updateFinanceCapsuleActiveUI(preset);
+    refreshFinanceViewByFilter();
+  }
+
+  function stepFinanceMonth(delta) {
+    const mEl = document.getElementById('fin-filter-month');
+    let baseYear, baseMonth;
+    if (mEl && mEl.value && mEl.value.includes('-')) {
+      const parts = mEl.value.split('-');
+      baseYear = parseInt(parts[0], 10);
+      baseMonth = parseInt(parts[1], 10);
+    } else {
+      const now = new Date();
+      baseYear = now.getFullYear();
+      baseMonth = now.getMonth() + 1;
+    }
+
+    let nextMonth = baseMonth + delta;
+    let nextYear = baseYear;
+    while (nextMonth < 1) {
+      nextMonth += 12;
+      nextYear -= 1;
+    }
+    while (nextMonth > 12) {
+      nextMonth -= 12;
+      nextYear += 1;
+    }
+
+    const newMonthStr = `${nextYear}-${padTwoDigits(nextMonth)}`;
+    if (mEl) mEl.value = newMonthStr;
+    onFinanceMonthChange(newMonthStr);
+  }
+
+  function onFinanceMonthChange(monthVal) {
+    if (!monthVal) {
+      setFinanceDatePreset('all');
+      return;
+    }
+    const parts = monthVal.split('-');
+    const y = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
+    if (!y || !m) return;
+
+    const bounds = getMonthRangeBounds(y, m);
+    financeFilterState.month = bounds.monthStr;
+    financeFilterState.startDate = bounds.startStr;
+    financeFilterState.endDate = bounds.endStr;
+
+    const now = new Date();
+    const thisBounds = getMonthRangeBounds(now.getFullYear(), now.getMonth() + 1);
+    const prevY = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+    const prevM = now.getMonth() === 0 ? 12 : now.getMonth();
+    const lastBounds = getMonthRangeBounds(prevY, prevM);
+
+    let matchedPreset = 'custom';
+    if (bounds.monthStr === thisBounds.monthStr) matchedPreset = 'this_month';
+    else if (bounds.monthStr === lastBounds.monthStr) matchedPreset = 'last_month';
+
+    financeFilterState.preset = matchedPreset;
+    document.getElementById('fin-filter-start').value = bounds.startStr;
+    document.getElementById('fin-filter-end').value = bounds.endStr;
+    updateFinanceCapsuleActiveUI(matchedPreset);
+    refreshFinanceViewByFilter();
+  }
+
+  function onFinanceCustomDateChange() {
+    const startVal = document.getElementById('fin-filter-start').value || '';
+    const endVal = document.getElementById('fin-filter-end').value || '';
+    financeFilterState.startDate = startVal;
+    financeFilterState.endDate = endVal;
+
+    if (!startVal && !endVal) {
+      financeFilterState.preset = 'all';
+      financeFilterState.month = '';
+      document.getElementById('fin-filter-month').value = '';
+      updateFinanceCapsuleActiveUI('all');
+    } else {
+      financeFilterState.preset = 'custom';
+      financeFilterState.month = '';
+      document.getElementById('fin-filter-month').value = '';
+      updateFinanceCapsuleActiveUI('custom');
+    }
+    refreshFinanceViewByFilter();
+  }
+
+  function extractNormalizedDateStr(ts) {
+    const m = String(ts || '').match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    if (!m) return '';
+    return `${m[1]}-${padTwoDigits(m[2])}-${padTwoDigits(m[3])}`;
+  }
+
+  function getDateFilteredLedgerItems() {
+    const allItems = financeCache.ledger || [];
+    const { startDate, endDate } = financeFilterState;
+    if (!startDate && !endDate) return allItems;
+
+    return allItems.filter(it => {
+      const dStr = extractNormalizedDateStr(it.timestamp);
+      if (!dStr) return false;
+      if (startDate && dStr < startDate) return false;
+      if (endDate && dStr > endDate) return false;
+      return true;
+    });
+  }
+
+  function refreshFinanceViewByFilter() {
+    const filteredByDate = getDateFilteredLedgerItems();
+    let totalIncome = 0;
+    let totalExpense = 0;
+    const incomeByCat = {};
+    const expenseByCat = {};
+
+    filteredByDate.forEach(it => {
+      const amt = Number(it.amount) || 0;
+      const cat = it.category || '未分類';
+      if (it.type === '收入') {
+        totalIncome += amt;
+        incomeByCat[cat] = (incomeByCat[cat] || 0) + amt;
+      } else if (it.type === '支出') {
+        totalExpense += amt;
+        expenseByCat[cat] = (expenseByCat[cat] || 0) + amt;
+      }
+    });
+
+    // 即時動態重算「收入目標總額」（支援樂觀 UI 新增/編輯/刪除後秒級重算達成率）
+    const incTargets = financeCache.incomeTargets || [];
+    const totalIncomeGoal = incTargets.reduce((acc, item) => acc + (Number(item.target) || 0), 0);
+    const achievementRate = totalIncomeGoal > 0 ? Math.round((totalIncome / totalIncomeGoal) * 1000) / 10 : 0;
+
+    document.getElementById('fin-kpi-income').innerText = formatCurrencyTwd(totalIncome);
+    document.getElementById('fin-kpi-expense').innerText = formatCurrencyTwd(totalExpense);
+    document.getElementById('fin-kpi-net').innerText = formatCurrencyTwd(totalIncome - totalExpense);
+    document.getElementById('fin-kpi-rate').innerText = achievementRate + '%';
+
+    const summaryEl = document.getElementById('budget-accordion-summary');
+    if (summaryEl) {
+      const expCount = (financeCache.expenseBudgets || []).length;
+      if (incTargets.length === 0 && expCount === 0) {
+        summaryEl.innerText = '尚未設定目標，點擊展開新增';
+      } else {
+        summaryEl.innerText = `共 ${incTargets.length} 項收入目標、${expCount} 項支出預算（點擊展開）`;
+      }
+    }
+
+    renderBudgetList(incomeByCat, expenseByCat);
+    renderLedgerList(filteredByDate);
+  }
+
+  // 第一區摺疊控制：預設收合、點一下展開、點別處自動收合
+  function toggleBudgetAccordion(event) {
+    if (event) event.stopPropagation();
+    const box = document.getElementById('budget-accordion-box');
+    if (box) box.classList.toggle('expanded');
+  }
+
+  function expandBudgetAccordion() {
+    const box = document.getElementById('budget-accordion-box');
+    if (box) box.classList.add('expanded');
+  }
+
+  function collapseBudgetAccordion() {
+    const box = document.getElementById('budget-accordion-box');
+    if (box && box.classList.contains('expanded')) {
+      box.classList.remove('expanded');
+    }
+  }
+
+  // ==========================================
+  // CRM 群發訊息與 AI 日誌摺疊控制引擎
+  // ==========================================
+  let broadcastRecipients = [];
+  let broadcastClockTimer = null;
+
+  function formatLiveBroadcastClock() {
+    const d = new Date();
+    return `${d.getFullYear()}/${padTwoDigits(d.getMonth() + 1)}/${padTwoDigits(d.getDate())}-${padTwoDigits(d.getHours())}:${padTwoDigits(d.getMinutes())}:${padTwoDigits(d.getSeconds())}`;
+  }
+
+  function startBroadcastLiveClock() {
+    const timeEl = document.getElementById('crm-bc-time');
+    if (timeEl) timeEl.value = formatLiveBroadcastClock();
+    if (broadcastClockTimer) clearInterval(broadcastClockTimer);
+    broadcastClockTimer = setInterval(() => {
+      const el = document.getElementById('crm-bc-time');
+      if (el) el.value = formatLiveBroadcastClock();
+    }, 1000);
+  }
+
+  function toggleBroadcastAccordion(event) {
+    if (event) event.stopPropagation();
+    const box = document.getElementById('crm-broadcast-box');
+    if (!box) return;
+    const willOpen = !box.classList.contains('expanded');
+    box.classList.toggle('expanded', willOpen);
+    if (willOpen) {
+      startBroadcastLiveClock();
+    } else {
+      closeBroadcastDropdown();
+    }
+  }
+
+  function collapseBroadcastAccordion() {
+    const box = document.getElementById('crm-broadcast-box');
+    if (box && box.classList.contains('expanded')) {
+      box.classList.remove('expanded');
+    }
+    closeBroadcastDropdown();
+  }
+
+  function toggleCrmSyncMonitor(event) {
+    if (event) event.stopPropagation();
+    const monitor = document.getElementById('crm-sync-monitor');
+    if (monitor) monitor.classList.toggle('expanded');
+  }
+
+  function collapseCrmSyncMonitor() {
+    const monitor = document.getElementById('crm-sync-monitor');
+    if (monitor && monitor.classList.contains('expanded')) {
+      monitor.classList.remove('expanded');
+    }
+  }
+
+  function getBroadcastCandidateList() {
+    const clients = crmCache.clients || [];
+    const list = [];
+    const seen = new Set();
+    clients.forEach(c => {
+      const f = c.fields || {};
+      const uid = String(f['Email / Line ID'] || f['聯繫人Email'] || '').trim();
+      if (!uid || seen.has(uid)) return;
+      seen.add(uid);
+      const colB = String(f['聊天稱呼'] || '').trim();
+      const colC = String(f['客戶名'] || f['聯絡人姓名'] || '').trim();
+      const bcLabel = [colB, colC].filter(Boolean).join('｜') || uid;
+      list.push({
+        userId: uid,
+        displayName: colB || colC || uid,
+        bcLabel: bcLabel
+      });
+    });
+    return list;
+  }
+
+  function renderBroadcastSelectedTags() {
+    const box = document.getElementById('crm-bc-selected-tags');
+    const summaryEl = document.getElementById('crm-bc-summary');
+    if (summaryEl) {
+      summaryEl.innerText = broadcastRecipients.length > 0
+        ? `已選取 ${broadcastRecipients.length} 位發送對象（點擊展開編輯）`
+        : '點擊展開設定發送對象與純文字群發訊息';
+    }
+    if (!box) return;
+    box.innerHTML = broadcastRecipients.map(r => `
+      <span class="bc-recipient-chip">
+        <span>${escapeHtmlText(r.bcLabel)}</span>
+        <button type="button" class="bc-chip-remove" onclick="removeBroadcastRecipient('${escapeHtmlText(r.userId)}', event)" title="移除此對象" aria-label="移除此對象">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </span>
+    `).join('');
+  }
+
+  function openBroadcastDropdown() {
+    filterBroadcastDropdown();
+    const menu = document.getElementById('crm-bc-dropdown');
+    if (menu) menu.classList.add('open');
+  }
+
+  function closeBroadcastDropdown() {
+    const menu = document.getElementById('crm-bc-dropdown');
+    if (menu) menu.classList.remove('open');
+  }
+
+  function filterBroadcastDropdown() {
+    const menu = document.getElementById('crm-bc-dropdown');
+    const input = document.getElementById('crm-bc-recipient-input');
+    if (!menu) return;
+    const kw = (input ? input.value : '').trim().toLowerCase();
+    const candidates = getBroadcastCandidateList();
+    const selectedIds = new Set(broadcastRecipients.map(r => r.userId));
+
+    const filtered = candidates.filter(c => {
+      if (selectedIds.has(c.userId)) return false;
+      if (!kw) return true;
+      return c.bcLabel.toLowerCase().includes(kw) || c.userId.toLowerCase().includes(kw);
+    });
+
+    if (filtered.length === 0) {
+      menu.innerHTML = '<div onclick="event.stopPropagation()" style="padding: 12px 14px; font-size: 13px; color: #999; text-align: center;">沒有可選取的符合客戶名單</div>';
+    } else {
+      menu.innerHTML = filtered.map(c => `
+        <div class="bc-dropdown-item" onclick="addBroadcastRecipient('${escapeHtmlText(c.userId)}', event)">
+          <span>${escapeHtmlText(c.bcLabel)}</span>
+          <span style="font-size: 12px; color: #999;">${escapeHtmlText(c.userId.substring(0, 14))}</span>
+        </div>
+      `).join('');
+    }
+    menu.classList.add('open');
+  }
+
+  function addBroadcastRecipient(userId, event) {
+    if (event) event.stopPropagation();
+    const candidates = getBroadcastCandidateList();
+    const found = candidates.find(c => c.userId === userId);
+    if (!found) return;
+    if (!broadcastRecipients.some(r => r.userId === userId)) {
+      broadcastRecipients.push(found);
+      renderBroadcastSelectedTags();
+    }
+    const input = document.getElementById('crm-bc-recipient-input');
+    if (input) input.value = '';
+    filterBroadcastDropdown();
+  }
+
+  function removeBroadcastRecipient(userId, event) {
+    if (event) event.stopPropagation();
+    broadcastRecipients = broadcastRecipients.filter(r => r.userId !== userId);
+    renderBroadcastSelectedTags();
+    const menu = document.getElementById('crm-bc-dropdown');
+    if (menu && menu.classList.contains('open')) {
+      filterBroadcastDropdown();
+    }
+  }
+
+  function selectAllBroadcastRecipients(event) {
+    if (event) event.stopPropagation();
+    const candidates = getBroadcastCandidateList();
+    if (candidates.length === 0) {
+      showGxToast('目前客戶管理尚無可帶入的客戶名單');
+      return;
+    }
+    broadcastRecipients = candidates.slice();
+    renderBroadcastSelectedTags();
+    closeBroadcastDropdown();
+    showGxToast(`已全選帶入 ${broadcastRecipients.length} 位客戶名單`);
+  }
+
+  let broadcastPendingFiles = [];
+
+  function handleBroadcastFilesSelect(event) {
+    if (event) event.stopPropagation();
+    const fileList = event.target.files;
+    if (!fileList || fileList.length === 0) return;
+
+    Array.from(fileList).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const base64Str = String(ev.target.result || '').split(',')[1] || '';
+        if (!base64Str) return;
+        broadcastPendingFiles.push({
+          id: 'bcf_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+          fileName: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          sizeKb: Math.max(1, Math.round(file.size / 1024)),
+          base64: base64Str
+        });
+        renderBroadcastFilesList();
+      };
+      reader.readAsDataURL(file);
+    });
+    event.target.value = '';
+  }
+
+  function removeBroadcastFile(fileId, event) {
+    if (event) event.stopPropagation();
+    broadcastPendingFiles = broadcastPendingFiles.filter(f => f.id !== fileId);
+    renderBroadcastFilesList();
+  }
+
+  function renderBroadcastFilesList() {
+    const box = document.getElementById('crm-bc-files-list');
+    if (!box) return;
+    box.innerHTML = broadcastPendingFiles.map(f => `
+      <span class="bc-recipient-chip">
+        <span>${escapeHtmlText(f.fileName)} (${f.sizeKb} KB)</span>
+        <button type="button" class="bc-chip-remove" onclick="removeBroadcastFile('${escapeHtmlText(f.id)}', event)" title="移除此檔案" aria-label="移除此檔案">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </span>
+    `).join('');
+  }
+
+  function updateBroadcastProgressUI(params) {
+    const card = document.getElementById('crm-bc-progress-card');
+    if (!card) return;
+    card.style.display = 'flex';
+    if (params.phase !== undefined) document.getElementById('crm-bc-prog-phase').innerText = params.phase;
+    if (params.total !== undefined && params.completed !== undefined) {
+      const t = Number(params.total) || 0;
+      const d = Number(params.completed) || 0;
+      const pct = t > 0 ? Math.round((d / t) * 100) : 100;
+      document.getElementById('crm-bc-prog-counter').innerText = `總計 ${t} 位對象 ｜ 已完成 ${d} 位`;
+      document.getElementById('crm-bc-prog-percent').innerText = `${pct}%`;
+    }
+    if (params.driveStatus !== undefined) document.getElementById('crm-bc-prog-drive').innerText = params.driveStatus;
+    if (params.sendStatus !== undefined) document.getElementById('crm-bc-prog-send').innerText = params.sendStatus;
+  }
+
+  function clearBroadcastField(fieldKey, event) {
+    if (event) event.stopPropagation();
+    if (fieldKey === 'time') {
+      startBroadcastLiveClock();
+      showGxToast('已重設為當下最新時間');
+    } else if (fieldKey === 'subject') {
+      const subEl = document.getElementById('crm-bc-subject');
+      if (subEl) subEl.value = '';
+      showGxToast('已清空主旨標題');
+    } else if (fieldKey === 'content') {
+      const el = document.getElementById('crm-bc-content');
+      if (el) el.value = '';
+      showGxToast('已清空發送訊息內容');
+    } else if (fieldKey === 'files') {
+      broadcastPendingFiles = [];
+      const fInput = document.getElementById('crm-bc-file-input');
+      if (fInput) fInput.value = '';
+      renderBroadcastFilesList();
+      showGxToast('已清空所有夾帶檔案');
+    } else if (fieldKey === 'recipients') {
+      broadcastRecipients = [];
+      const input = document.getElementById('crm-bc-recipient-input');
+      if (input) input.value = '';
+      renderBroadcastSelectedTags();
+      closeBroadcastDropdown();
+      showGxToast('已清空所有發送對象');
+    }
+  }
+
+  async function submitCrmBroadcast(event) {
+    if (event) event.stopPropagation();
+    const subjectEl = document.getElementById('crm-bc-subject');
+    const contentEl = document.getElementById('crm-bc-content');
+    const subjectText = subjectEl ? subjectEl.value.trim() : '';
+    const messageText = contentEl ? contentEl.value.trim() : '';
+
+    if (!subjectText) {
+      showGxToast('請先填寫主旨標題');
+      return;
+    }
+    if (!messageText && broadcastPendingFiles.length === 0) {
+      showGxToast('請填寫訊息內容或夾帶至少一個檔案');
+      return;
+    }
+    if (broadcastRecipients.length === 0) {
+      showGxToast('請至少選取一位發送對象');
+      return;
+    }
+
+    const sendBtn = document.getElementById('crm-bc-send-btn');
+    if (sendBtn) sendBtn.disabled = true;
+
+    const totalTargets = broadcastRecipients.length;
+    const filesPayload = broadcastPendingFiles.map(f => ({
+      fileName: f.fileName,
+      mimeType: f.mimeType,
+      base64: f.base64
+    }));
+
+    updateBroadcastProgressUI({
+      phase: filesPayload.length > 0 ? '正在建立雲端硬碟專屬資料夾並上傳檔案...' : '準備開始全通路派送...',
+      total: totalTargets,
+      completed: 0,
+      driveStatus: filesPayload.length > 0 ? `正在上傳 ${filesPayload.length} 個檔案並設定公開檢視權限...` : '本次無夾帶檔案（免建資料夾）',
+      sendStatus: '等待雲端檔案建檔完成後開始派送'
+    });
+
+    try {
+      
+      const prepRes = await requestBackend({
+        action: 'prepare_crm_broadcast',
+        subject: subjectText,
+        files: filesPayload
+      });
+
+      if (!prepRes || prepRes.status === 'error') {
+        throw new Error((prepRes && prepRes.msg) ? prepRes.msg : '雲端硬碟建檔失敗');
+      }
+
+      const uploadedFiles = prepRes.uploadedFiles || [];
+      updateBroadcastProgressUI({
+        phase: `開始逐位發送（0 / ${totalTargets}）`,
+        total: totalTargets,
+        completed: 0,
+        driveStatus: uploadedFiles.length > 0
+          ? `已建立資料夾「${prepRes.folderName}」並完成 ${uploadedFiles.length} 個檔案公開權限設定`
+          : '無夾帶檔案',
+        sendStatus: '準備依序發送至 LINE / Email 與試算表...'
+      });
+
+      
+      let doneCount = 0;
+      for (let i = 0; i < totalTargets; i++) {
+        const rec = broadcastRecipients[i];
+        updateBroadcastProgressUI({
+          phase: `正在發送（${i + 1} / ${totalTargets}）：${rec.bcLabel}`,
+          total: totalTargets,
+          completed: doneCount,
+          sendStatus: `正在推播至 ${rec.bcLabel}（LINE 原生訊息/檔案 ＋ Email 內嵌圖檔附件）...`
+        });
+
+        const stepRes = await requestBackend({
+          action: 'send_single_crm_broadcast',
+          subject: subjectText,
+          message: messageText,
+          uploadedFiles: uploadedFiles,
+          recipient: {
+            userId: rec.userId,
+            displayName: rec.displayName
+          }
+        });
+
+        doneCount++;
+        const detailMsg = (stepRes && stepRes.detail) ? stepRes.detail : '已完成發送與紀錄寫入';
+        updateBroadcastProgressUI({
+          phase: doneCount >= totalTargets
+            ? `全通路群發全部完成（共 ${totalTargets} 位）`
+            : `已完成（${doneCount} / ${totalTargets}）：${rec.bcLabel}`,
+          total: totalTargets,
+          completed: doneCount,
+          sendStatus: `${rec.bcLabel}：${detailMsg}`
+        });
+      }
+
+      if (subjectEl) subjectEl.value = '';
+      if (contentEl) contentEl.value = '';
+      broadcastPendingFiles = [];
+      renderBroadcastFilesList();
+      broadcastRecipients = [];
+      renderBroadcastSelectedTags();
+
+      showGxToast(`群發全部完成（共送達並記錄 ${doneCount} 位客戶）`);
+      loadCrmData(false);
+    } catch (err) {
+      console.error('CRM 全通路群發異常:', err);
+      updateBroadcastProgressUI({
+        phase: '群發流程中斷',
+        sendStatus: err.message || '發送過程發生異常'
+      });
+      showGxToast(err.message || '群發異常，請檢視上方狀態明細');
+    } finally {
+      if (sendBtn) sendBtn.disabled = false;
+    }
+  }
+
+  // 全域點擊監聽：僅當點擊「目前仍在畫面上」且位於摺疊區塊外部的元素時，才收合展開中的區塊
+  document.addEventListener('click', function(e) {
+    const target = e.target;
+    if (!target || !document.body.contains(target)) return;
+
+    const box = document.getElementById('budget-accordion-box');
+    const bdgModal = document.getElementById('budget-modal');
+    if (box && box.classList.contains('expanded')) {
+      if (!box.contains(target) && (!bdgModal || !bdgModal.contains(target))) {
+        collapseBudgetAccordion();
+      }
+    }
+
+    const bcBox = document.getElementById('crm-broadcast-box');
+    if (bcBox && bcBox.classList.contains('expanded')) {
+      if (!bcBox.contains(target)) {
+        collapseBroadcastAccordion();
+      } else {
+        const selWrap = document.getElementById('crm-bc-selector-wrap');
+        if (selWrap && !selWrap.contains(target)) {
+          closeBroadcastDropdown();
+        }
+      }
+    }
+
+    const syncMonitor = document.getElementById('crm-sync-monitor');
+    const syncStartBtn = document.getElementById('crm-ai-sync-btn');
+    const syncStopBtn = document.getElementById('crm-ai-stop-btn');
+    if (syncMonitor && syncMonitor.classList.contains('expanded')) {
+      const clickedMonitor = syncMonitor.contains(target);
+      const clickedSyncCtrl = (syncStartBtn && syncStartBtn.contains(target)) || (syncStopBtn && syncStopBtn.contains(target));
+      if (!clickedMonitor && !clickedSyncCtrl) {
+        collapseCrmSyncMonitor();
+      }
+    }
+  });
+
   function loadFinanceData(showNotice) {
     requestBackend({ action: 'get_finance_data' })
       .then(data => {
         if (!data) return;
         financeCache = data;
-        const sum = data.summary || {};
-        document.getElementById('fin-kpi-income').innerText = formatCurrencyTwd(sum.totalIncome || 0);
-        document.getElementById('fin-kpi-expense').innerText = formatCurrencyTwd(sum.totalExpense || 0);
-        document.getElementById('fin-kpi-net').innerText = formatCurrencyTwd(sum.netProfit || 0);
-        document.getElementById('fin-kpi-rate').innerText = (sum.incomeAchievementRate || 0) + '%';
-
-        renderBudgetList();
-        renderLedgerList();
-        if (showNotice) showGxToast('已同步最新帳戶與目標數據');
+        refreshFinanceViewByFilter();
+        if (showNotice) showGxToast('已同步最新帳務與目標數據');
       })
       .catch(err => {
-        console.error('帳戶資料載入失敗:', err);
-        showGxToast('讀取帳戶資料異常');
+        console.error('帳務資料載入失敗:', err);
+        showGxToast('讀取帳務資料異常');
       });
   }
 
-  function renderBudgetList() {
+  function renderBudgetList(incomeByCatMap, expenseByCatMap) {
     const listEl = document.getElementById('finance-budget-list');
     if (!listEl) return;
     const incList = financeCache.incomeTargets || [];
     const expList = financeCache.expenseBudgets || [];
 
     if (incList.length === 0 && expList.length === 0) {
-      listEl.innerHTML = '<div style="padding: 16px; text-align: center; color: #888;">尚未設定任何收入目標或支出預算</div>';
+      listEl.innerHTML = '<div style="padding: 16px; text-align: center; color: #999;">沒有資訊顯示</div>';
       return;
     }
 
     let html = '';
     incList.forEach(item => {
-      const pct = Math.min(100, Math.max(0, Number(item.rate) || 0));
+      const actualVal = incomeByCatMap ? (incomeByCatMap[item.category] || 0) : (Number(item.actual) || 0);
+      const targetVal = Number(item.target) || 0;
+      const rateVal = targetVal > 0 ? Math.round((actualVal / targetVal) * 1000) / 10 : 0;
+      const pct = Math.min(100, Math.max(0, rateVal));
       html += `
         <div class="data-card">
           <div class="data-card-header">
             <div class="data-card-title-group">
               <div class="data-card-title">${escapeHtmlText(item.category)}</div>
-              <div class="data-card-sub">實際收入 ${formatCurrencyTwd(item.actual)} / 目標 ${formatCurrencyTwd(item.target)}（達成 ${item.rate}%）</div>
+              <div class="data-card-sub">實際收入 ${formatCurrencyTwd(actualVal)} / 目標 ${formatCurrencyTwd(targetVal)}（達成 ${rateVal}%）</div>
             </div>
             <div class="data-card-actions">
               <button type="button" class="line-icon-action-btn" onclick="openBudgetModal(${item._rowId})" title="編輯目標" aria-label="編輯目標">
@@ -2864,14 +4648,18 @@ let crmCache = { clients: [], summary: {} };
     });
 
     expList.forEach(item => {
-      const pct = Math.min(100, Math.max(0, Number(item.rate) || 0));
-      const isOver = item.actual > item.budget && item.budget > 0;
+      const actualVal = expenseByCatMap ? (expenseByCatMap[item.category] || 0) : (Number(item.actual) || 0);
+      const budgetVal = Number(item.budget) || 0;
+      const remainingVal = budgetVal - actualVal;
+      const rateVal = budgetVal > 0 ? Math.round((actualVal / budgetVal) * 1000) / 10 : 0;
+      const pct = Math.min(100, Math.max(0, rateVal));
+      const isOver = actualVal > budgetVal && budgetVal > 0;
       html += `
         <div class="data-card">
           <div class="data-card-header">
             <div class="data-card-title-group">
               <div class="data-card-title">${escapeHtmlText(item.category)}</div>
-              <div class="data-card-sub">已支 ${formatCurrencyTwd(item.actual)} / 預算 ${formatCurrencyTwd(item.budget)}（剩餘 ${formatCurrencyTwd(item.remaining)}）</div>
+              <div class="data-card-sub">已支 ${formatCurrencyTwd(actualVal)} / 預算 ${formatCurrencyTwd(budgetVal)}（剩餘 ${formatCurrencyTwd(remainingVal)}）</div>
             </div>
             <div class="data-card-actions">
               <button type="button" class="line-icon-action-btn" onclick="openBudgetModal(${item._rowId})" title="編輯預算" aria-label="編輯預算">
@@ -2890,11 +4678,11 @@ let crmCache = { clients: [], summary: {} };
     listEl.innerHTML = html;
   }
 
-  function renderLedgerList() {
+  function renderLedgerList(dateFilteredItems) {
     const listEl = document.getElementById('finance-ledger-list');
     if (!listEl) return;
     const kw = (document.getElementById('ledger-search-input').value || '').trim().toLowerCase();
-    const items = financeCache.ledger || [];
+    const items = Array.isArray(dateFilteredItems) ? dateFilteredItems : getDateFilteredLedgerItems();
 
     const filtered = items.filter(it => {
       if (!kw) return true;
@@ -2966,6 +4754,11 @@ let crmCache = { clients: [], summary: {} };
     editingLedgerRowId = null;
   }
 
+  function getLocalTimestampStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${padTwoDigits(d.getMonth() + 1)}-${padTwoDigits(d.getDate())} ${padTwoDigits(d.getHours())}:${padTwoDigits(d.getMinutes())}:${padTwoDigits(d.getSeconds())}`;
+  }
+
   function submitLedgerForm() {
     const title = document.getElementById('led-f-title').value.trim();
     const amount = document.getElementById('led-f-amount').value.trim();
@@ -2974,13 +4767,13 @@ let crmCache = { clients: [], summary: {} };
       return;
     }
 
-    const btn = document.getElementById('ledger-save-btn');
-    btn.disabled = true;
+    const targetRowId = editingLedgerRowId;
+    const existing = targetRowId ? (financeCache.ledger || []).find(x => x._rowId === targetRowId) : null;
+    const tempRowId = targetRowId || -Date.now();
 
-    const existing = editingLedgerRowId ? (financeCache.ledger || []).find(x => x._rowId === editingLedgerRowId) : null;
-    const item = {
-      _rowId: editingLedgerRowId,
-      timestamp: existing ? existing.timestamp : '',
+    const optimisticItem = {
+      _rowId: tempRowId,
+      timestamp: existing ? existing.timestamp : getLocalTimestampStr(),
       type: document.getElementById('led-f-type').value,
       category: document.getElementById('led-f-category').value.trim() || '未分類',
       title: title,
@@ -2992,17 +4785,34 @@ let crmCache = { clients: [], summary: {} };
       recorder: existing ? existing.recorder : '老闆戰情台手動記帳'
     };
 
-    requestBackend({ action: 'save_ledger_item', item: item })
+    // 1. 樂觀 UI 立即更新快取與畫面（0 延遲秒跳更新）
+    const backupLedger = JSON.parse(JSON.stringify(financeCache.ledger || []));
+    if (!financeCache.ledger) financeCache.ledger = [];
+    if (targetRowId) {
+      const idx = financeCache.ledger.findIndex(x => x._rowId === targetRowId);
+      if (idx !== -1) financeCache.ledger[idx] = optimisticItem;
+    } else {
+      financeCache.ledger.unshift(optimisticItem);
+    }
+
+    closeLedgerModal();
+    refreshFinanceViewByFilter();
+    showGxToast(targetRowId ? '帳目已更新，雲端同步中' : '帳目已新增，雲端同步中');
+
+    // 2. 背景非同步寫入試算表並校準實際列號
+    const payloadItem = { ...optimisticItem, _rowId: targetRowId };
+    requestBackend({ action: 'save_ledger_item', item: payloadItem })
       .then(res => {
-        btn.disabled = false;
-        closeLedgerModal();
-        showGxToast((res && res.msg) ? res.msg : '帳目已儲存');
+        if (res && res.status === 'error') {
+          throw new Error(res.msg || '寫入失敗');
+        }
         loadFinanceData(false);
       })
       .catch(err => {
-        btn.disabled = false;
-        console.error('儲存帳目失敗:', err);
-        showGxToast('儲存帳目失敗');
+        console.error('儲存帳目失敗，回滾樂觀更新:', err);
+        financeCache.ledger = backupLedger;
+        refreshFinanceViewByFilter();
+        showGxToast('雲端寫入異常，已還原先前狀態');
       });
   }
 
@@ -3015,14 +4825,26 @@ let crmCache = { clients: [], summary: {} };
       return;
     }
     pendingDeleteConfirmKey = '';
+
+    // 1. 樂觀 UI 立即移除卡片並重算金額
+    const backupLedger = JSON.parse(JSON.stringify(financeCache.ledger || []));
+    financeCache.ledger = (financeCache.ledger || []).filter(x => x._rowId !== rowId);
+    refreshFinanceViewByFilter();
+    showGxToast('帳目已移除，雲端同步中');
+
+    // 2. 背景同步刪除試算表列
     requestBackend({ action: 'delete_ledger_item', _rowId: rowId })
       .then(res => {
-        showGxToast((res && res.msg) ? res.msg : '帳目已刪除');
+        if (res && res.status === 'error') {
+          throw new Error(res.msg || '刪除失敗');
+        }
         loadFinanceData(false);
       })
       .catch(err => {
-        console.error('刪除帳目失敗:', err);
-        showGxToast('刪除帳目失敗');
+        console.error('刪除帳目失敗，回滾狀態:', err);
+        financeCache.ledger = backupLedger;
+        refreshFinanceViewByFilter();
+        showGxToast('雲端刪除異常，已還原帳目');
       });
   }
 
@@ -3061,13 +4883,58 @@ let crmCache = { clients: [], summary: {} };
       return;
     }
 
-    const btn = document.getElementById('budget-save-btn');
-    btn.disabled = true;
+    const targetRowId = editingBudgetRowId;
+    const tempRowId = targetRowId || -Date.now();
+    const backupInc = JSON.parse(JSON.stringify(financeCache.incomeTargets || []));
+    const backupExp = JSON.parse(JSON.stringify(financeCache.expenseBudgets || []));
 
+    if (!financeCache.incomeTargets) financeCache.incomeTargets = [];
+    if (!financeCache.expenseBudgets) financeCache.expenseBudgets = [];
+
+    // 1. 樂觀 UI 立即更新目標列表與進度條
+    if (targetRowId) {
+      const incIdx = financeCache.incomeTargets.findIndex(x => x._rowId === targetRowId);
+      if (incCat) {
+        if (incIdx !== -1) {
+          financeCache.incomeTargets[incIdx].category = incCat;
+          financeCache.incomeTargets[incIdx].target = Number(incGoal) || 0;
+        } else {
+          financeCache.incomeTargets.push({ _rowId: targetRowId, category: incCat, target: Number(incGoal) || 0, actual: 0, rate: 0 });
+        }
+      } else if (incIdx !== -1) {
+        financeCache.incomeTargets.splice(incIdx, 1);
+      }
+
+      const expIdx = financeCache.expenseBudgets.findIndex(x => x._rowId === targetRowId);
+      if (expCat) {
+        if (expIdx !== -1) {
+          financeCache.expenseBudgets[expIdx].category = expCat;
+          financeCache.expenseBudgets[expIdx].budget = Number(expBudget) || 0;
+        } else {
+          financeCache.expenseBudgets.push({ _rowId: targetRowId, category: expCat, budget: Number(expBudget) || 0, actual: 0, remaining: Number(expBudget) || 0, rate: 0 });
+        }
+      } else if (expIdx !== -1) {
+        financeCache.expenseBudgets.splice(expIdx, 1);
+      }
+    } else {
+      if (incCat) {
+        financeCache.incomeTargets.push({ _rowId: tempRowId, category: incCat, target: Number(incGoal) || 0, actual: 0, rate: 0 });
+      }
+      if (expCat) {
+        financeCache.expenseBudgets.push({ _rowId: tempRowId, category: expCat, budget: Number(expBudget) || 0, actual: 0, remaining: Number(expBudget) || 0, rate: 0 });
+      }
+    }
+
+    closeBudgetModal();
+    refreshFinanceViewByFilter();
+    expandBudgetAccordion();
+    showGxToast(targetRowId ? '目標已更新，雲端同步中' : '目標已新增，雲端同步中');
+
+    // 2. 背景同步寫入試算表
     requestBackend({
       action: 'save_budget_item',
       item: {
-        _rowId: editingBudgetRowId,
+        _rowId: targetRowId,
         incomeCategory: incCat,
         incomeGoal: incGoal,
         expenseCategory: expCat,
@@ -3075,15 +4942,17 @@ let crmCache = { clients: [], summary: {} };
       }
     })
       .then(res => {
-        btn.disabled = false;
-        closeBudgetModal();
-        showGxToast((res && res.msg) ? res.msg : '收支目標已儲存');
+        if (res && res.status === 'error') {
+          throw new Error(res.msg || '寫入失敗');
+        }
         loadFinanceData(false);
       })
       .catch(err => {
-        btn.disabled = false;
-        console.error('儲存目標失敗:', err);
-        showGxToast('儲存收支目標失敗');
+        console.error('儲存目標失敗，回滾樂觀更新:', err);
+        financeCache.incomeTargets = backupInc;
+        financeCache.expenseBudgets = backupExp;
+        refreshFinanceViewByFilter();
+        showGxToast('雲端儲存異常，已還原先前目標');
       });
   }
 
@@ -3096,14 +4965,29 @@ let crmCache = { clients: [], summary: {} };
       return;
     }
     pendingDeleteConfirmKey = '';
+
+    // 1. 樂觀 UI 立即移除並重算達成率
+    const backupInc = JSON.parse(JSON.stringify(financeCache.incomeTargets || []));
+    const backupExp = JSON.parse(JSON.stringify(financeCache.expenseBudgets || []));
+    financeCache.incomeTargets = (financeCache.incomeTargets || []).filter(x => x._rowId !== rowId);
+    financeCache.expenseBudgets = (financeCache.expenseBudgets || []).filter(x => x._rowId !== rowId);
+    refreshFinanceViewByFilter();
+    showGxToast('目標已移除，雲端同步中');
+
+    // 2. 背景同步刪除試算表列
     requestBackend({ action: 'delete_budget_item', _rowId: rowId })
       .then(res => {
-        showGxToast((res && res.msg) ? res.msg : '收支目標已刪除');
+        if (res && res.status === 'error') {
+          throw new Error(res.msg || '刪除失敗');
+        }
         loadFinanceData(false);
       })
       .catch(err => {
-        console.error('刪除目標失敗:', err);
-        showGxToast('刪除收支目標失敗');
+        console.error('刪除目標失敗，回滾狀態:', err);
+        financeCache.incomeTargets = backupInc;
+        financeCache.expenseBudgets = backupExp;
+        refreshFinanceViewByFilter();
+        showGxToast('雲端刪除異常，已還原目標');
       });
   }
 
