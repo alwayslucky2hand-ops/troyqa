@@ -508,33 +508,181 @@
   .send-btn svg { width: 18px; height: 18px; fill: none; stroke: var(--gx-blue); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: all 0.3s; }
 
   .file-preview-area {
-    display: none; padding: 8px 15px; background: #e8f5e9; font-size: 13px; color: #2b5a10;
-    border-top: 1px solid #ddd;
+    display: none;
+    padding: 10px 14px;
+    background: #fafafa;
+    border-top: 1px solid var(--border-light);
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    flex-shrink: 0;
   }
- 
+
+  .file-preview-area.active {
+    display: flex;
+  }
+
+  .pending-preview-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .pending-preview-summary {
+    font-size: 13px;
+    color: #555;
+    font-weight: 500;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .pending-preview-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .pending-mini-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border-light);
+    background-color: #ffffff;
+    color: var(--gx-blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.2s ease;
+  }
+
+  .pending-mini-btn:hover {
+    border-color: var(--gx-blue);
+    background-color: #f4f9ff;
+  }
+
+  .pending-mini-btn.danger {
+    color: #d32f2f;
+  }
+
+  .pending-mini-btn.danger:hover {
+    border-color: #ffcdd2;
+    background-color: #fff5f5;
+  }
+
+  .pending-media-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-height: 168px;
+    overflow-y: auto;
+    width: 100%;
+  }
+
+  .pending-media-card {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+    background-color: #ffffff;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pending-media-card.wide-card {
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+    min-height: 54px;
+    padding: 8px 68px 8px 10px;
+    justify-content: flex-start;
+  }
+
+  .pending-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: zoom-in;
+    display: block;
+  }
+
+  .pending-slot-badge {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.92);
+    color: var(--text-dark);
+    font-size: 10px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  .pending-slot-btn {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background-color: rgba(45, 45, 45, 0.75);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.2s ease;
+  }
+
+  .pending-slot-btn:hover {
+    background-color: var(--gx-blue);
+  }
+
+  .pending-slot-btn.del {
+    top: 4px;
+    right: 4px;
+  }
+
+  .pending-slot-btn.del:hover {
+    background-color: #d32f2f;
+  }
+
+  .pending-slot-btn.replace {
+    bottom: 4px;
+    right: 4px;
+  }
+
+  .pending-file-label {
+    font-size: 12px;
+    color: var(--text-dark);
+    line-height: 1.35;
+    padding: 6px;
+    text-align: center;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
   .inline-error-msg {
     text-align: center;
     color: #d32f2f;
     font-size: 12px;
     margin: 10px 0;
     font-weight: bold;
-  }
-
-
-  .pending-thumb-box {
-    margin-top: 8px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .pending-thumb-img {
-    width: 56px;
-    height: 56px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid var(--border-light);
-    cursor: zoom-in;
   }
 
   .chat-media-wrap {
@@ -1751,6 +1899,112 @@
     color: var(--gx-blue);
   }
 
+   
+  .voucher-uploader-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    background-color: #fafafa;
+    width: 100%;
+  }
+
+  .voucher-action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .voucher-hint-text {
+    font-size: 13px;
+    color: #777;
+    line-height: 1.45;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .voucher-btn-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .voucher-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+
+  .voucher-thumb-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
+    border: 1px solid var(--border-light);
+    background-color: #ffffff;
+    overflow: hidden;
+  }
+
+  .voucher-thumb-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    cursor: zoom-in;
+  }
+
+  .voucher-slot-btn {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background-color: rgba(45, 45, 45, 0.72);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.2s ease;
+  }
+
+  .voucher-slot-btn:hover {
+    background-color: var(--gx-blue);
+  }
+
+  .voucher-slot-btn.del {
+    top: 6px;
+    right: 6px;
+  }
+
+  .voucher-slot-btn.del:hover {
+    background-color: #d32f2f;
+  }
+
+  .voucher-slot-btn.replace {
+    bottom: 6px;
+    right: 6px;
+  }
+
+  .voucher-slot-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.9);
+    color: var(--text-dark);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
   @media (max-width: 768px) {
     .kpi-grid {
       grid-template-columns: 1fr;
@@ -1880,20 +2134,17 @@
       </div>
 
 
-      <div id="admin-file-preview" class="file-preview-area">
-        📎 準備上傳檔案：<span class="file-name-display" style="font-weight: bold;"></span>
-        <span onclick="clearSelectedFile()" style="margin-left: 15px; cursor: pointer; color: #d32f2f;">✖ 移除</span>
-      </div>
+      <div id="admin-file-preview" class="file-preview-area"></div>
 
 
       <div class="chat-input-area">
-        <button class="icon-btn" onclick="document.getElementById('global-file-upload').click()" title="多媒體">
+        <button class="icon-btn" onclick="triggerAddGlobalFiles('image/*,video/*')" title="批量或分次上傳圖片與影音" aria-label="批量或分次上傳圖片與影音">
           <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
         </button>
-        <button class="icon-btn" onclick="document.getElementById('global-file-upload').click()" title="文件">
+        <button class="icon-btn" onclick="triggerAddGlobalFiles('image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip')" title="批量或分次上傳檔案" aria-label="批量或分次上傳檔案">
           <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
         </button>
-        <button id="mic-btn" class="icon-btn" onclick="toggleVoiceRecording(this)" title="語音">
+        <button id="mic-btn" class="icon-btn" onclick="toggleVoiceRecording(this)" title="語音" aria-label="語音">
           <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
         </button>
 
@@ -1923,20 +2174,17 @@
     </div>
 
 
-    <div id="client-file-preview" class="file-preview-area">
-      📎 準備上傳檔案：<span class="file-name-display" style="font-weight: bold;"></span>
-      <span onclick="clearSelectedFile()" style="margin-left: 15px; cursor: pointer; color: #d32f2f;">✖ 移除</span>
-    </div>
+    <div id="client-file-preview" class="file-preview-area"></div>
 
 
     <div class="chat-input-area">
-      <button class="icon-btn" onclick="document.getElementById('global-file-upload').click()" title="多媒體">
+      <button class="icon-btn" onclick="triggerAddGlobalFiles('image/*,video/*')" title="批量或分次上傳圖片與影音" aria-label="批量或分次上傳圖片與影音">
         <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
       </button>
-      <button class="icon-btn" onclick="document.getElementById('global-file-upload').click()" title="文件">
+      <button class="icon-btn" onclick="triggerAddGlobalFiles('image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip')" title="批量或分次上傳檔案" aria-label="批量或分次上傳檔案">
         <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
       </button>
-      <button class="icon-btn" onclick="toggleVoiceRecording(this)" title="語音">
+      <button class="icon-btn" onclick="toggleVoiceRecording(this)" title="語音" aria-label="語音">
         <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
       </button>
 
@@ -1964,20 +2212,17 @@
     </div>
 
 
-    <div id="warroom-file-preview" class="file-preview-area">
-      📎 準備上傳檔案：<span class="file-name-display" style="font-weight: bold;"></span>
-      <span onclick="clearSelectedFile()" style="margin-left: 15px; cursor: pointer; color: #d32f2f;">✖ 移除</span>
-    </div>
+    <div id="warroom-file-preview" class="file-preview-area"></div>
 
 
     <div class="chat-input-area">
-      <button class="icon-btn" onclick="document.getElementById('global-file-upload').click()" title="多媒體">
+      <button class="icon-btn" onclick="triggerAddGlobalFiles('image/*,video/*')" title="批量或分次上傳圖片與影音" aria-label="批量或分次上傳圖片與影音">
         <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
       </button>
-      <button class="icon-btn" onclick="document.getElementById('global-file-upload').click()" title="文件">
+      <button class="icon-btn" onclick="triggerAddGlobalFiles('image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip')" title="批量或分次上傳檔案" aria-label="批量或分次上傳檔案">
         <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
       </button>
-      <button class="icon-btn" onclick="document.getElementById('global-file-upload').click()" title="語音">
+      <button class="icon-btn" onclick="toggleVoiceRecording(this)" title="語音" aria-label="語音">
         <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
       </button>
 
@@ -2413,10 +2658,36 @@
     </div>
     <div class="modal-body">
       <div class="form-field">
+        <label class="form-label-2char">憑證</label>
+        <div class="voucher-uploader-panel">
+          <div class="voucher-action-bar">
+            <span id="led-voucher-hint" class="voucher-hint-text">請批量上傳最多 3 張憑證照片並點擊解析自動填表。</span>
+            <div class="voucher-btn-group">
+              <button type="button" id="led-voucher-add-btn" class="line-icon-action-btn" onclick="triggerLedgerVoucherSelect(-1)" title="批量上傳憑證照片（最多3張）" aria-label="批量上傳憑證照片">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              </button>
+              <button type="button" id="led-voucher-parse-btn" class="line-icon-action-btn primary" onclick="parseLedgerVoucherImages()" style="display: none;" title="AI 解析所有憑證並自動填表" aria-label="AI 解析所有憑證並自動填表">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div id="led-voucher-grid" class="voucher-preview-grid" style="display: none;"></div>
+        </div>
+        <input type="file" id="led-voucher-file-input" accept="image/*" multiple style="display: none;" onchange="handleLedgerVoucherFiles(event)">
+      </div>
+      <div class="form-field">
         <label class="form-label-2char">性質</label>
         <select id="led-f-type" class="form-control">
           <option value="收入">收入</option>
           <option value="支出">支出</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label-2char">類型</label>
+        <select id="led-f-vouchertype" class="form-control">
+          <option value="發票">發票</option>
+          <option value="截圖">截圖</option>
+          <option value="收據">收據</option>
         </select>
       </div>
       <div class="form-field">
@@ -2449,7 +2720,7 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button type="button" id="ledger-save-btn" class="line-icon-action-btn primary" onclick="submitLedgerForm()" title="儲存帳目" aria-label="儲存帳目">
+      <button type="button" id="ledger-save-btn" class="line-icon-action-btn primary" onclick="submitLedgerForm()" title="確認儲存帳目與憑證" aria-label="確認儲存帳目與憑證">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
       </button>
     </div>
@@ -2503,7 +2774,8 @@
   <img id="lightbox-img" src="" alt="放大預覽">
 </div>
 
-<input type="file" id="global-file-upload" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt" style="display: none;" onchange="handleFileUpload(event)">
+<input type="file" id="global-file-upload" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" style="display: none;" onchange="handleFileUpload(event)">
+<input type="file" id="global-file-replace" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" style="display: none;" onchange="handleReplaceFileUpload(event)">
 
 
 <script>
@@ -2550,7 +2822,8 @@
 
   // 全局變數
   let systemBotName = "智能客服";
-  let pendingFileObj = null;
+  let pendingFileObjs = [];
+  let pendingReplaceIndex = -1;
   let lastClientDate = "";
   let lastAdminDate = "";
   let lastWarRoomDate = "";
@@ -2639,9 +2912,12 @@
           currentUserRole = savedRole;
           document.getElementById('login-overlay').style.display = 'none';
 
-          if(currentUserRole === 'boss') {
+          if(currentUserRole === 'boss' || currentUserRole === 'assistant') {
             document.body.classList.add('has-mobile-nav');
             document.getElementById('tab-navbar').style.display = 'flex';
+            document.getElementById('warroom-chat-title').innerText = currentUserRole === 'assistant'
+              ? '助理戰情室 - 麥肯錫高階戰略顧問'
+              : '老闆戰情室 - 麥肯錫高階戰略顧問';
             switchTab('admin');
             fetchDataBundle(false);
             loadWarRoomHistory();
@@ -2689,8 +2965,6 @@
                .replace(/`/g, '')
                .replace(/\n/g, '<br>');
   }
-
-  let pendingFilePreviewUrl = "";
 
   function openMediaLightbox(src) {
     if (!src) return;
@@ -2906,11 +3180,14 @@
     
     if (hasMultimedia) {
       const cleanedText = rawStr
-        .replace(/\[系統通知：[^\]]*\][\s\S]*?(?=【老闆文字訊息】|$)/g, '')
-        .replace(/【老闆上傳之檔案】：[^\n]*/g, '')
-        .replace(/【老闆上傳之檔案解析】：[\s\S]*?(?=【老闆文字訊息】|$)/g, '')
-        .replace(/\[老闆上傳之檔案解析\]：[\s\S]*?(?=【老闆文字訊息】|$)/g, '')
-        .replace(/【老闆文字訊息】：\s*/g, '')
+        .replace(/\[系統通知：[^\]]*\][\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
+        .replace(/\[貼圖解析紀錄\]：[\s\S]*/g, '')
+        .replace(/【(?:老闆|助理)上傳之檔案】：[^\n]*/g, '')
+        .replace(/【(?:老闆|助理)上傳之檔案解析】：[\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
+        .replace(/\[(?:老闆|助理)上傳之檔案解析\]：[\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
+        .replace(/【(?:老闆|助理)傳送之貼圖】：[^\n]*/g, '')
+        .replace(/【(?:老闆|助理)傳送之貼圖解析】：[\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
+        .replace(/【(?:老闆|助理)文字訊息】：\s*/g, '')
         .replace(/https?:\/\/[^\s<>"']+/g, '')
         .trim();
       return (cleanedText ? stripMarkdown(cleanedText) + '<br>' : '') + mediaHtml;
@@ -2920,50 +3197,167 @@
   }
 
 
-  function handleFileUpload(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-
-    document.querySelectorAll('.file-preview-area').forEach(el => el.style.display = 'block');
-    document.querySelectorAll('.file-name-display').forEach(el => el.innerText = file.name);
-
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      pendingFilePreviewUrl = e.target.result;
-      pendingFileObj = {
-        fileName: file.name,
-        mimeType: file.type,
-        base64: e.target.result.split(',')[1]
-      };
-      document.querySelectorAll('.file-preview-area').forEach(area => {
-        let thumbBox = area.querySelector('.pending-thumb-box');
-        if (!thumbBox) {
-          thumbBox = document.createElement('div');
-          thumbBox.className = 'pending-thumb-box';
-          area.appendChild(thumbBox);
-        }
-        if (file.type && file.type.startsWith('image/')) {
-          thumbBox.innerHTML = `<img src="${pendingFilePreviewUrl}" alt="${file.name}" class="pending-thumb-img" onclick="openMediaLightbox(this.src)">`;
-        } else if ((file.type && file.type.startsWith('audio/')) || /\.(mp3|wav|m4a|ogg|aac)$/i.test(file.name)) {
-          thumbBox.innerHTML = buildVoicePlayerHtml(pendingFilePreviewUrl, "");
-        } else {
-          thumbBox.innerHTML = '';
-        }
-      });
-    };
-    reader.readAsDataURL(file);
+  function triggerAddGlobalFiles(acceptFilter) {
+    const inputEl = document.getElementById('global-file-upload');
+    if (!inputEl) return;
+    if (acceptFilter) inputEl.setAttribute('accept', acceptFilter);
+    inputEl.value = '';
+    inputEl.click();
   }
 
+  function triggerReplacePendingFile(idx) {
+    if (idx < 0 || idx >= pendingFileObjs.length) return;
+    pendingReplaceIndex = idx;
+    const replaceInput = document.getElementById('global-file-replace');
+    if (!replaceInput) return;
+    const targetItem = pendingFileObjs[idx];
+    const isImageTarget = targetItem && targetItem.mimeType && targetItem.mimeType.startsWith('image/');
+    replaceInput.setAttribute(
+      'accept',
+      isImageTarget ? 'image/*' : 'image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip'
+    );
+    replaceInput.value = '';
+    replaceInput.click();
+  }
+
+  function readSelectedFileAsObj(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = String(e.target.result || '');
+        resolve({
+          fileName: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          previewUrl: dataUrl,
+          base64: dataUrl.split(',')[1] || ''
+        });
+      };
+      reader.onerror = err => reject(err);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleFileUpload(event) {
+    const fileList = event.target.files;
+    if (!fileList || fileList.length === 0) return;
+    const filesArr = Array.from(fileList);
+
+    for (let i = 0; i < filesArr.length; i++) {
+      try {
+        const itemObj = await readSelectedFileAsObj(filesArr[i]);
+        if (itemObj.base64) {
+          pendingFileObjs.push(itemObj);
+        }
+      } catch (e) {
+        console.error('讀取上傳檔案失敗:', e);
+      }
+    }
+    event.target.value = '';
+    renderAllFilePreviews();
+    showGxToast(`已加入 ${filesArr.length} 項，目前待傳送共 ${pendingFileObjs.length} 項`);
+  }
+
+  async function handleReplaceFileUpload(event) {
+    const fileList = event.target.files;
+    const idx = pendingReplaceIndex;
+    pendingReplaceIndex = -1;
+    if (!fileList || fileList.length === 0 || idx < 0 || idx >= pendingFileObjs.length) return;
+
+    try {
+      const itemObj = await readSelectedFileAsObj(fileList[0]);
+      if (itemObj.base64) {
+        pendingFileObjs[idx] = itemObj;
+        renderAllFilePreviews();
+        showGxToast(`已替換第 ${idx + 1} 項附件`);
+      }
+    } catch (e) {
+      console.error('替換檔案失敗:', e);
+      showGxToast('替換檔案失敗');
+    }
+    event.target.value = '';
+  }
+
+  function removePendingFile(idx) {
+    if (idx < 0 || idx >= pendingFileObjs.length) return;
+    pendingFileObjs.splice(idx, 1);
+    renderAllFilePreviews();
+    showGxToast(pendingFileObjs.length > 0 ? `已移除，尚餘 ${pendingFileObjs.length} 項` : '已移除附件');
+  }
 
   function clearSelectedFile() {
-    pendingFileObj = null;
-    pendingFilePreviewUrl = "";
-    document.getElementById('global-file-upload').value = "";
-    document.querySelectorAll('.file-preview-area').forEach(el => {
-      el.style.display = 'none';
-      const thumbBox = el.querySelector('.pending-thumb-box');
-      if (thumbBox) thumbBox.remove();
+    pendingFileObjs = [];
+    pendingReplaceIndex = -1;
+    const upEl = document.getElementById('global-file-upload');
+    const repEl = document.getElementById('global-file-replace');
+    if (upEl) upEl.value = '';
+    if (repEl) repEl.value = '';
+    renderAllFilePreviews();
+  }
+
+  function renderAllFilePreviews() {
+    const areas = document.querySelectorAll('.file-preview-area');
+    if (!pendingFileObjs || pendingFileObjs.length === 0) {
+      areas.forEach(area => {
+        area.classList.remove('active');
+        area.innerHTML = '';
+      });
+      return;
+    }
+
+    const totalCount = pendingFileObjs.length;
+    const cardsHtml = pendingFileObjs.map((item, idx) => {
+      const mime = item.mimeType || '';
+      const safeName = escapeHtmlText(item.fileName || `附件_${idx + 1}`);
+      const isImg = mime.startsWith('image/') && item.previewUrl;
+      const isAudio = (mime.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|aac)$/i.test(item.fileName || '')) && item.previewUrl;
+
+      let innerHtml = '';
+      if (isImg) {
+        innerHtml = `<img src="${item.previewUrl}" alt="${safeName}" class="pending-thumb-img" onclick="openMediaLightbox(this.src)">`;
+      } else if (isAudio) {
+        innerHtml = buildVoicePlayerHtml(item.previewUrl, '');
+      } else {
+        innerHtml = `<div class="pending-file-label">${safeName}</div>`;
+      }
+
+      return `
+        <div class="pending-media-card ${isAudio ? 'wide-card' : ''}">
+          ${isAudio ? '' : `<span class="pending-slot-badge">${idx + 1}</span>`}
+          ${innerHtml}
+          <button type="button" class="pending-slot-btn del" onclick="removePendingFile(${idx})" title="刪除此項" aria-label="刪除此項">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+          <button type="button" class="pending-slot-btn replace" onclick="triggerReplacePendingFile(${idx})" title="替換修改此項" aria-label="替換修改此項">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    const html = `
+      <div class="pending-preview-toolbar">
+        <span class="pending-preview-summary">待傳送共 ${totalCount} 項（支援繼續追加、單項替換或刪除）</span>
+        <div class="pending-preview-tools">
+          <button type="button" class="pending-mini-btn" onclick="triggerAddGlobalFiles('image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip')" title="繼續新增圖片或檔案" aria-label="繼續新增圖片或檔案">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </button>
+          <button type="button" class="pending-mini-btn danger" onclick="clearSelectedFile()" title="全部清空" aria-label="全部清空">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+          </button>
+        </div>
+      </div>
+      <div class="pending-media-grid">${cardsHtml}</div>
+    `;
+
+    areas.forEach(area => {
+      area.classList.add('active');
+      area.innerHTML = html;
     });
+  }
+
+  function buildLocalFilesPreviewHtml(filesArr) {
+    if (!Array.isArray(filesArr) || filesArr.length === 0) return '';
+    return filesArr.map(f => buildLocalFilePreviewHtml(f, f.previewUrl)).join('');
   }
 
   let mediaRecorder = null;
@@ -2986,7 +3380,7 @@
       return;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      alert("您的瀏覽器或目前環境不支援麥克風錄音功能。");
+      showGxToast("您的瀏覽器或目前環境不支援麥克風錄音功能。");
       return;
     }
 
@@ -3024,24 +3418,15 @@
 
           const reader = new FileReader();
           reader.onload = function(ev) {
-            pendingFilePreviewUrl = ev.target.result;
-            pendingFileObj = {
+            const dataUrl = String(ev.target.result || '');
+            pendingFileObjs.push({
               fileName: fileName,
               mimeType: cleanMime,
-              base64: ev.target.result.split(',')[1]
-            };
-            document.querySelectorAll('.file-preview-area').forEach(area => {
-              area.style.display = 'block';
-              const nameEl = area.querySelector('.file-name-display');
-              if (nameEl) nameEl.innerText = fileName;
-              let thumbBox = area.querySelector('.pending-thumb-box');
-              if (!thumbBox) {
-                thumbBox = document.createElement('div');
-                thumbBox.className = 'pending-thumb-box';
-                area.appendChild(thumbBox);
-              }
-              thumbBox.innerHTML = buildVoicePlayerHtml(pendingFilePreviewUrl, "");
+              previewUrl: dataUrl,
+              base64: dataUrl.split(',')[1] || ''
             });
+            renderAllFilePreviews();
+            showGxToast(`語音已加入待傳送清單（共 ${pendingFileObjs.length} 項）`);
           };
           reader.readAsDataURL(blob);
         };
@@ -3185,9 +3570,12 @@
 
       document.getElementById('login-overlay').style.display = 'none';
 
-      if(currentUserRole === 'boss') {
+      if(currentUserRole === 'boss' || currentUserRole === 'assistant') {
         document.body.classList.add('has-mobile-nav');
         document.getElementById('tab-navbar').style.display = 'flex';
+        document.getElementById('warroom-chat-title').innerText = currentUserRole === 'assistant'
+          ? '助理戰情室 - 麥肯錫高階戰略顧問'
+          : '老闆戰情室 - 麥肯錫高階戰略顧問';
         switchTab('admin');
         fetchDataBundle(false);
         loadWarRoomHistory();
@@ -3268,7 +3656,7 @@
 }
 
 function loadWarRoomHistory() {
-  requestBackend({ action: 'get_warroom_history' })
+  requestBackend({ action: 'get_warroom_history', role: currentUserRole, email: currentUserEmail })
   .then(history => {
     const msgContainer = document.getElementById('warroom-chat-messages');
     msgContainer.innerHTML = '';
@@ -3368,9 +3756,9 @@ let crmCache = { clients: [], summary: {} };
     syncAppViewport();
   }
 
-  
-  
-  
+  // ==========================================
+  // CRM 客戶管理模組前後端連動與區間過篩統計引擎
+  // ==========================================
   let crmFilterState = {
     preset: 'all',
     month: '',
@@ -3537,7 +3925,7 @@ let crmCache = { clients: [], summary: {} };
         newFriendsCount++;
       }
 
-      
+      // 退友數：檢查進度紀錄中的【退友紀錄】時間戳記
       const progText = String(f['客戶/專案進度更新紀錄'] || '');
       if (progText.includes('退友紀錄')) {
         const blocks = progText.split(/\n-{3,}\n/);
@@ -3554,7 +3942,7 @@ let crmCache = { clients: [], summary: {} };
         }
       }
 
-      
+      // 預約數（區間過篩）
       const bookingText = String(f['預約紀錄'] || '').trim();
       const rawBookingNum = Number(String(f['總預約次數'] || '0').replace(/[^\d.-]/g, '')) || 0;
       if (isAllRange) {
@@ -3569,7 +3957,7 @@ let crmCache = { clients: [], summary: {} };
         });
       }
 
-      
+      // 下單數與消費額（區間過篩）
       const orderText = String(f['訂單紀錄'] || '').trim();
       const rawOrderNum = Number(String(f['總下單次數'] || '0').replace(/[^\d.-]/g, '')) || 0;
       const rawSpent = Number(String(f['消費總金額'] || '0').replace(/[^\d.-]/g, '')) || 0;
@@ -3758,7 +4146,7 @@ let crmCache = { clients: [], summary: {} };
     });
 
     try {
-      
+      // 1. 先在雲端掛載背景接力保護（確保關閉瀏覽器後雲端仍會接續跑完）
       const bgStartRes = await requestBackend({ action: 'start_bg_crm_sync' });
       if (bgStartRes && bgStartRes.status === 'COMPLETED') {
         updateCrmSyncMonitorUI(bgStartRes);
@@ -3769,7 +4157,7 @@ let crmCache = { clients: [], summary: {} };
         return;
       }
 
-      
+      // 2. 取得尚未完成的剩餘任務佇列（斷點續跑）
       const queueRes = await requestBackend({ action: 'prepare_crm_sync_queue' });
       if (!queueRes || queueRes.status === 'error') {
         throw new Error((queueRes && queueRes.msg) ? queueRes.msg : '佇列盤點失敗');
@@ -3852,7 +4240,7 @@ let crmCache = { clients: [], summary: {} };
       }
 
       if (!isCrmStopRequested && completedCount >= grandTotal) {
-        
+        // 全部跑完後關閉背景接力排程並記錄完成狀態
         await requestBackend({ action: 'start_bg_crm_sync' });
         showGxToast(`AI 同步全部完成（共處理 ${grandTotal} 個項目）`);
       }
@@ -4830,12 +5218,256 @@ let crmCache = { clients: [], summary: {} };
     }).join('');
   }
 
+  let ledgerVoucherImages = [];
+  let ledgerReplaceSlotIndex = -1;
+  let isParsingLedgerVouchers = false;
+
+  function triggerLedgerVoucherSelect(replaceIdx) {
+    ledgerReplaceSlotIndex = (typeof replaceIdx === 'number') ? replaceIdx : -1;
+    const input = document.getElementById('led-voucher-file-input');
+    if (!input) return;
+    input.multiple = (ledgerReplaceSlotIndex === -1);
+    input.value = '';
+    input.click();
+  }
+
+  function compressVoucherImageToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 1600;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          resolve({
+            fileName: (file.name || 'voucher.jpg').replace(/\.[^.]+$/, '.jpg'),
+            mimeType: 'image/jpeg',
+            previewUrl: dataUrl,
+            base64: dataUrl.split(',')[1]
+          });
+        };
+        img.onerror = function() {
+          const rawUrl = String(ev.target.result || '');
+          resolve({
+            fileName: file.name || 'voucher.jpg',
+            mimeType: file.type || 'image/jpeg',
+            previewUrl: rawUrl,
+            base64: rawUrl.split(',')[1] || ''
+          });
+        };
+        img.src = ev.target.result;
+      };
+      reader.onerror = err => reject(err);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleLedgerVoucherFiles(event) {
+    const fileList = event.target.files;
+    if (!fileList || fileList.length === 0) return;
+    const filesArr = Array.from(fileList);
+
+    if (ledgerReplaceSlotIndex >= 0 && ledgerReplaceSlotIndex < ledgerVoucherImages.length) {
+      const targetIdx = ledgerReplaceSlotIndex;
+      ledgerReplaceSlotIndex = -1;
+      try {
+        const processed = await compressVoucherImageToBase64(filesArr[0]);
+        ledgerVoucherImages[targetIdx] = processed;
+        renderLedgerVoucherGrid();
+        showGxToast(`已替換第 ${targetIdx + 1} 張憑證照片`);
+      } catch (e) {
+        showGxToast('讀取替換照片失敗');
+      }
+      return;
+    }
+
+    const remainingSlots = 3 - ledgerVoucherImages.length;
+    if (remainingSlots <= 0) {
+      showGxToast('最多僅支援上傳 3 張憑證照片');
+      return;
+    }
+
+    const acceptedFiles = filesArr.slice(0, remainingSlots);
+    if (filesArr.length > remainingSlots) {
+      showGxToast(`已達 3 張上限，僅載入前 ${remainingSlots} 張照片`);
+    }
+
+    for (let i = 0; i < acceptedFiles.length; i++) {
+      try {
+        const processed = await compressVoucherImageToBase64(acceptedFiles[i]);
+        ledgerVoucherImages.push(processed);
+      } catch (e) {
+        console.error('憑證圖片處理失敗:', e);
+      }
+    }
+    renderLedgerVoucherGrid();
+  }
+
+  function removeLedgerVoucherImage(idx, event) {
+    if (event) event.stopPropagation();
+    ledgerVoucherImages.splice(idx, 1);
+    renderLedgerVoucherGrid();
+    showGxToast('已移除該張憑證照片');
+  }
+
+  function renderLedgerVoucherGrid() {
+    const gridEl = document.getElementById('led-voucher-grid');
+    const addBtn = document.getElementById('led-voucher-add-btn');
+    const parseBtn = document.getElementById('led-voucher-parse-btn');
+    const hintEl = document.getElementById('led-voucher-hint');
+    if (!gridEl) return;
+
+    const count = ledgerVoucherImages.length;
+    if (addBtn) {
+      addBtn.disabled = count >= 3 || isParsingLedgerVouchers;
+      addBtn.style.opacity = (count >= 3) ? '0.4' : '1';
+    }
+
+    if (count === 0) {
+      gridEl.style.display = 'none';
+      gridEl.innerHTML = '';
+      if (parseBtn) parseBtn.style.display = 'none';
+      if (hintEl) hintEl.innerText = '請批量上傳最多 3 張憑證照片並點擊解析自動填表。';
+      return;
+    }
+
+    if (parseBtn) {
+      parseBtn.style.display = 'inline-flex';
+      parseBtn.disabled = isParsingLedgerVouchers;
+    }
+    if (hintEl && !isParsingLedgerVouchers) {
+      hintEl.innerText = `已選取 ${count} / 3 張憑證，點擊右側星芒圖示即可綜合解析填表。`;
+    }
+
+    gridEl.style.display = 'grid';
+    gridEl.innerHTML = ledgerVoucherImages.map((img, idx) => `
+      <div class="voucher-thumb-card">
+        <span class="voucher-slot-badge">${idx + 1}</span>
+        <img src="${img.previewUrl}" alt="憑證預覽 ${idx + 1}" onclick="openMediaLightbox(this.src)">
+        <button type="button" class="voucher-slot-btn del" onclick="removeLedgerVoucherImage(${idx}, event)" title="刪除此張照片" aria-label="刪除此張照片">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+        <button type="button" class="voucher-slot-btn replace" onclick="event.stopPropagation(); triggerLedgerVoucherSelect(${idx});" title="替換修改此張照片" aria-label="替換修改此張照片">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+        </button>
+      </div>
+    `).join('');
+  }
+
+  async function urlToBase64ImageObj(url, idx) {
+    const driveId = extractDriveFileId(url);
+    const fetchUrl = driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200` : url;
+    const resp = await fetch(fetchUrl);
+    const blob = await resp.blob();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const dataUrl = String(ev.target.result || '');
+        resolve({
+          fileName: `voucher_${idx + 1}.jpg`,
+          mimeType: blob.type || 'image/jpeg',
+          previewUrl: dataUrl,
+          base64: dataUrl.split(',')[1] || '',
+          existingUrl: url
+        });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function parseLedgerVoucherImages() {
+    if (isParsingLedgerVouchers) return;
+    if (ledgerVoucherImages.length === 0) {
+      showGxToast('請先上傳至少 1 張憑證照片');
+      return;
+    }
+
+    isParsingLedgerVouchers = true;
+    renderLedgerVoucherGrid();
+    const hintEl = document.getElementById('led-voucher-hint');
+    if (hintEl) hintEl.innerText = `AI 正在綜合解析 ${ledgerVoucherImages.length} 張憑證照片並彙整欄位...`;
+
+    try {
+      const imagesPayload = [];
+      for (let i = 0; i < ledgerVoucherImages.length; i++) {
+        let item = ledgerVoucherImages[i];
+        if (!item.base64 && item.existingUrl) {
+          item = await urlToBase64ImageObj(item.existingUrl, i);
+          ledgerVoucherImages[i] = item;
+        }
+        if (item.base64) {
+          imagesPayload.push({
+            fileName: item.fileName,
+            mimeType: item.mimeType,
+            base64: item.base64
+          });
+        }
+      }
+
+      const res = await requestBackend({
+        action: 'analyze_finance_images',
+        images: imagesPayload
+      });
+
+      if (!res || res.status === 'error' || !res.parsed) {
+        throw new Error((res && res.msg) ? res.msg : '憑證解析失敗');
+      }
+
+      const p = res.parsed;
+      if (p.type === '收入' || p.type === '支出') {
+        document.getElementById('led-f-type').value = p.type;
+      }
+      if (p.voucherType && ['發票', '截圖', '收據'].includes(p.voucherType)) {
+        document.getElementById('led-f-vouchertype').value = p.voucherType;
+      }
+      if (p.category) document.getElementById('led-f-category').value = p.category;
+      if (p.title) document.getElementById('led-f-title').value = p.title;
+      if (p.amount !== undefined && p.amount !== null) document.getElementById('led-f-amount').value = p.amount;
+      if (p.detail) document.getElementById('led-f-detail').value = p.detail;
+      if (p.payer) document.getElementById('led-f-payer').value = p.payer;
+      if (p.payee) document.getElementById('led-f-payee').value = p.payee;
+      if (p.note) document.getElementById('led-f-note').value = p.note;
+
+      if (hintEl) hintEl.innerText = 'AI 解析完成並已自動填表，請核對後點擊右下角確認儲存。';
+      showGxToast('已完成多圖彙整解析並自動填表');
+    } catch (err) {
+      console.error('憑證多圖解析失敗:', err);
+      if (hintEl) hintEl.innerText = '解析發生異常，請確認照片清晰度後重試。';
+      showGxToast(err.message || '憑證解析異常');
+    } finally {
+      isParsingLedgerVouchers = false;
+      renderLedgerVoucherGrid();
+    }
+  }
+
   function openLedgerModal(rowId) {
     editingLedgerRowId = rowId || null;
+    ledgerVoucherImages = [];
+    ledgerReplaceSlotIndex = -1;
+    isParsingLedgerVouchers = false;
+
     if (editingLedgerRowId) {
       const it = (financeCache.ledger || []).find(x => x._rowId === editingLedgerRowId);
       document.getElementById('ledger-modal-title').innerText = '編輯收支帳目';
       document.getElementById('led-f-type').value = (it && it.type) ? it.type : '收入';
+      document.getElementById('led-f-vouchertype').value = (it && it.voucherType && ['發票', '截圖', '收據'].includes(it.voucherType)) ? it.voucherType : '發票';
       document.getElementById('led-f-category').value = it ? (it.category || '') : '';
       document.getElementById('led-f-title').value = it ? (it.title || '') : '';
       document.getElementById('led-f-amount').value = it ? (it.amount || '') : '';
@@ -4843,19 +5475,36 @@ let crmCache = { clients: [], summary: {} };
       document.getElementById('led-f-payer').value = it ? (it.payer || '') : '';
       document.getElementById('led-f-payee').value = it ? (it.payee || '') : '';
       document.getElementById('led-f-note').value = it ? (it.note || '') : '';
+
+      if (it && Array.isArray(it.imageUrls)) {
+        ledgerVoucherImages = it.imageUrls.slice(0, 3).map((u, idx) => {
+          const driveId = extractDriveFileId(u);
+          const previewSrc = driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w800` : u;
+          return {
+            fileName: `voucher_${idx + 1}.jpg`,
+            mimeType: 'image/jpeg',
+            previewUrl: previewSrc,
+            base64: '',
+            existingUrl: u
+          };
+        });
+      }
     } else {
       document.getElementById('ledger-modal-title').innerText = '新增收支帳目';
       document.getElementById('led-f-type').value = '收入';
+      document.getElementById('led-f-vouchertype').value = '發票';
       ['led-f-category', 'led-f-title', 'led-f-amount', 'led-f-detail', 'led-f-payer', 'led-f-payee', 'led-f-note'].forEach(id => {
         document.getElementById(id).value = '';
       });
     }
+    renderLedgerVoucherGrid();
     document.getElementById('ledger-modal').classList.add('open');
   }
 
   function closeLedgerModal() {
     document.getElementById('ledger-modal').classList.remove('open');
     editingLedgerRowId = null;
+    ledgerVoucherImages = [];
   }
 
   function getLocalTimestampStr() {
@@ -4874,11 +5523,19 @@ let crmCache = { clients: [], summary: {} };
     const targetRowId = editingLedgerRowId;
     const existing = targetRowId ? (financeCache.ledger || []).find(x => x._rowId === targetRowId) : null;
     const tempRowId = targetRowId || -Date.now();
+    const imagesToSave = ledgerVoucherImages.map(img => ({
+      fileName: img.fileName,
+      mimeType: img.mimeType,
+      base64: img.base64 || '',
+      existingUrl: img.existingUrl || ''
+    }));
+    const optimisticUrls = ledgerVoucherImages.map(img => img.existingUrl || img.previewUrl).filter(Boolean);
 
     const optimisticItem = {
       _rowId: tempRowId,
       timestamp: existing ? existing.timestamp : getLocalTimestampStr(),
       type: document.getElementById('led-f-type').value,
+      voucherType: document.getElementById('led-f-vouchertype').value,
       category: document.getElementById('led-f-category').value.trim() || '未分類',
       title: title,
       amount: Number(amount) || 0,
@@ -4886,7 +5543,8 @@ let crmCache = { clients: [], summary: {} };
       payer: document.getElementById('led-f-payer').value.trim(),
       payee: document.getElementById('led-f-payee').value.trim(),
       note: document.getElementById('led-f-note').value.trim(),
-      recorder: existing ? existing.recorder : '老闆戰情台手動記帳'
+      recorder: existing ? existing.recorder : '老闆戰情台手動記帳',
+      imageUrls: optimisticUrls
     };
 
     // 1. 樂觀 UI 立即更新快取與畫面（0 延遲秒跳更新）
@@ -4901,16 +5559,19 @@ let crmCache = { clients: [], summary: {} };
 
     closeLedgerModal();
     refreshFinanceViewByFilter();
-    showGxToast(targetRowId ? '帳目已更新，雲端同步中' : '帳目已新增，雲端同步中');
+    showGxToast(imagesToSave.length > 0 ? '帳目已建立，正在上傳憑證並同步試算表' : (targetRowId ? '帳目已更新，雲端同步中' : '帳目已新增，雲端同步中'));
 
-    // 2. 背景非同步寫入試算表並校準實際列號
-    const payloadItem = { ...optimisticItem, _rowId: targetRowId };
+    // 2. 背景非同步上傳憑證至 Google Drive 並寫入試算表
+    const payloadItem = { ...optimisticItem, _rowId: targetRowId, images: imagesToSave };
     requestBackend({ action: 'save_ledger_item', item: payloadItem })
       .then(res => {
         if (res && res.status === 'error') {
           throw new Error(res.msg || '寫入失敗');
         }
         loadFinanceData(false);
+        if (imagesToSave.length > 0) {
+          showGxToast('憑證照片與收支明細已完整存入雲端');
+        }
       })
       .catch(err => {
         console.error('儲存帳目失敗，回滾樂觀更新:', err);
@@ -5411,8 +6072,13 @@ let crmCache = { clients: [], summary: {} };
 
     const inputEl = document.getElementById('chat-input');
     const text = inputEl.value.trim();
+    const filesToSend = pendingFileObjs.map(f => ({
+      fileName: f.fileName,
+      mimeType: f.mimeType,
+      base64: f.base64
+    }));
    
-    if (!text && !pendingFileObj) return;
+    if (!text && filesToSend.length === 0) return;
 
 
     const msgContainer = document.getElementById('chat-messages');
@@ -5435,12 +6101,9 @@ let crmCache = { clients: [], summary: {} };
     bubble.classList.add('msg-bubble', 'msg-admin');
    
     let displayMsg = text;
-    let localPreview = "";
-    if (pendingFileObj) {
-      localPreview = buildLocalFilePreviewHtml(pendingFileObj, pendingFilePreviewUrl);
-    }
+    let localPreview = buildLocalFilesPreviewHtml(pendingFileObjs);
 
-    bubble.innerHTML = `<strong>${adminIcon}真人接管回覆：</strong><br>` + (displayMsg ? stripMarkdown(displayMsg) : "") + localPreview;
+    bubble.innerHTML = `<strong>${adminIcon}真人接管回覆：</strong><br>` + (displayMsg ? stripMarkdown(displayMsg) + (localPreview ? '<br>' : '') : '') + localPreview;
    
     const timeDiv = document.createElement('div');
     timeDiv.className = 'msg-time';
@@ -5454,7 +6117,7 @@ let crmCache = { clients: [], summary: {} };
     scrollToBottom();
    
     if (!localChatCache[selectedUserId]) localChatCache[selectedUserId] = [];
-    localChatCache[selectedUserId].push({ sender: 'admin', text: displayMsg });
+    localChatCache[selectedUserId].push({ sender: 'admin', text: displayMsg || `[真人客服傳送了 ${filesToSend.length} 個檔案]` });
     readHistoryLength[selectedUserId] = localChatCache[selectedUserId].length;
 
 
@@ -5462,7 +6125,8 @@ let crmCache = { clients: [], summary: {} };
        action: 'send_admin_override',
        userId: selectedUserId,
        _rowId: selectedUserRowId,
-       text: displayMsg
+       text: displayMsg,
+       fileObjs: filesToSend
     };
 
 
@@ -5506,8 +6170,13 @@ let crmCache = { clients: [], summary: {} };
   function sendClientMessage() {
     const inputEl = document.getElementById('client-chat-input');
     const text = inputEl.value.trim();
+    const filesToSend = pendingFileObjs.map(f => ({
+      fileName: f.fileName,
+      mimeType: f.mimeType,
+      base64: f.base64
+    }));
    
-    if (!text && !pendingFileObj) return;
+    if (!text && filesToSend.length === 0) return;
 
 
     const msgContainer = document.getElementById('client-chat-messages');
@@ -5529,12 +6198,9 @@ let crmCache = { clients: [], summary: {} };
     bubble.classList.add('msg-bubble', 'msg-client');
    
     let displayMsg = text;
-    let localPreview = "";
-    if (pendingFileObj) {
-      localPreview = buildLocalFilePreviewHtml(pendingFileObj, pendingFilePreviewUrl);
-    }
+    let localPreview = buildLocalFilesPreviewHtml(pendingFileObjs);
 
-    bubble.innerHTML = (displayMsg ? stripMarkdown(displayMsg) : "") + localPreview;
+    bubble.innerHTML = (displayMsg ? stripMarkdown(displayMsg) + (localPreview ? '<br>' : '') : '') + localPreview;
    
     const timeDiv = document.createElement('div');
     timeDiv.className = 'msg-time';
@@ -5546,12 +6212,14 @@ let crmCache = { clients: [], summary: {} };
     msgContainer.appendChild(wrapper);
     clientScrollToBottom();
    
+    const fallbackNames = filesToSend.map(f => f.fileName).join('、');
     const payload = {
       action: 'client_chat',
       email: currentUserEmail,
       name: currentUserName,
-      text: text || `[用戶傳送了多媒體/檔案：${pendingFileObj.fileName}]`,
-      fileObj: pendingFileObj
+      text: text || `[用戶傳送了 ${filesToSend.length} 個多媒體/檔案：${fallbackNames}]`,
+      fileObj: filesToSend[0] || null,
+      fileObjs: filesToSend
     };
 
 
@@ -5629,7 +6297,7 @@ let crmCache = { clients: [], summary: {} };
         msgContainer.appendChild(repWrapper);
        
         clientScrollToBottom();
-        if(currentUserRole === 'boss') fetchDataBundle(true);
+        if(currentUserRole === 'boss' || currentUserRole === 'assistant') fetchDataBundle(true);
     })
     .catch(err => {
         clientPendingCount--;
@@ -5649,7 +6317,7 @@ let crmCache = { clients: [], summary: {} };
   }
 
 
-  // 老闆戰情室邏輯
+  // 戰情室邏輯（支援老闆與助理分流寫入各自工作表）
   function handleWarRoomKeyPress(event) {
     if (event.isComposing || event.keyCode === 229) return;
     if (event.key === "Enter" && !event.shiftKey) {
@@ -5662,8 +6330,13 @@ let crmCache = { clients: [], summary: {} };
   function sendWarRoomMessage() {
     const inputEl = document.getElementById('warroom-chat-input');
     const text = inputEl.value.trim();
+    const filesToSend = pendingFileObjs.map(f => ({
+      fileName: f.fileName,
+      mimeType: f.mimeType,
+      base64: f.base64
+    }));
    
-    if (!text && !pendingFileObj) return;
+    if (!text && filesToSend.length === 0) return;
 
 
     const msgContainer = document.getElementById('warroom-chat-messages');
@@ -5685,12 +6358,9 @@ let crmCache = { clients: [], summary: {} };
     userBubble.classList.add('msg-bubble', 'msg-admin');
    
     let displayMsg = text;
-    let localPreview = "";
-    if (pendingFileObj) {
-      localPreview = buildLocalFilePreviewHtml(pendingFileObj, pendingFilePreviewUrl);
-    }
+    let localPreview = buildLocalFilesPreviewHtml(pendingFileObjs);
 
-    userBubble.innerHTML = (displayMsg ? stripMarkdown(displayMsg) : "") + localPreview;
+    userBubble.innerHTML = (displayMsg ? stripMarkdown(displayMsg) + (localPreview ? '<br>' : '') : '') + localPreview;
    
     const timeDiv = document.createElement('div');
     timeDiv.className = 'msg-time';
@@ -5703,10 +6373,15 @@ let crmCache = { clients: [], summary: {} };
     warRoomScrollToBottom();
 
 
+    const actorTag = currentUserRole === 'assistant' ? '助理' : '老闆';
+    const fallbackNames = filesToSend.map(f => f.fileName).join('、');
     const payload = {
       action: 'war_room_chat',
-      userMessage: text || `[老闆傳送了圖片/檔案：${pendingFileObj.fileName}]`,
-      fileObj: pendingFileObj
+      role: currentUserRole,
+      email: currentUserEmail,
+      userMessage: text || `[${actorTag}傳送了 ${filesToSend.length} 個圖片/檔案：${fallbackNames}]`,
+      fileObj: filesToSend[0] || null,
+      fileObjs: filesToSend
     };
 
 
