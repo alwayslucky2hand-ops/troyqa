@@ -4,6 +4,7 @@
 <base target="_top">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
@@ -34,10 +35,41 @@
     --safe-bottom: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
     --safe-right: env(safe-area-inset-right, 0px);
+    --mobile-top-guard: max(var(--safe-top), 24px);
+    --mobile-bottom-guard: max(var(--safe-bottom), 10px);
+  }
+
+   
+  body.env-github {
+    --mobile-top-guard: max(var(--safe-top), 14px);
+    --mobile-bottom-guard: max(var(--safe-bottom), 10px);
+  }
+
+   
+  body.env-github.is-standalone {
+    --mobile-top-guard: calc(var(--safe-top) + 8px);
+    --mobile-bottom-guard: max(var(--safe-bottom), 18px);
+  }
+
+   
+  body.env-gas {
+    --mobile-top-guard: max(var(--safe-top), 26px);
+    --mobile-bottom-guard: max(var(--safe-bottom), 10px);
+  }
+
+   
+  body.env-gas.is-standalone {
+    --mobile-top-guard: max(var(--safe-top), 52px);
+    --mobile-bottom-guard: max(var(--safe-bottom), 24px);
   }
 
   *, *::before, *::after {
     box-sizing: border-box;
+    max-width: 100%;
+  }
+
+  button, input, textarea, select, a {
+    touch-action: manipulation;
   }
 
   html {
@@ -78,7 +110,7 @@
     width: 100%;
     height: 100dvh;
     height: var(--app-height, 100dvh);
-    padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+    padding: calc(20px + var(--mobile-top-guard)) 16px calc(20px + var(--safe-bottom));
     overflow-y: auto;
     background-color: var(--bg-color);
     display: flex;
@@ -203,8 +235,8 @@
   .mobile-hamburger-btn {
     display: none;
     position: fixed;
-    top: calc(6px + var(--safe-top));
-    left: calc(10px + var(--safe-left));
+    top: calc(10px + var(--mobile-top-guard) + var(--vv-top, 0px));
+    left: calc(12px + var(--safe-left));
     width: 44px;
     height: 44px;
     border-radius: 12px;
@@ -216,7 +248,7 @@
     cursor: pointer;
     z-index: 320;
     padding: 0;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
   }
 
   .mobile-hamburger-btn:active {
@@ -239,14 +271,15 @@
 
   .mobile-nav-drawer {
     position: fixed;
-    top: 0;
+    top: var(--vv-top, 0px);
     left: 0;
-    width: 136px;
+    width: min(148px, 46vw);
     height: 100dvh;
     height: var(--app-height, 100dvh);
-    padding: calc(14px + var(--safe-top)) 14px calc(16px + var(--safe-bottom));
+    padding: calc(14px + var(--mobile-top-guard)) 14px calc(16px + var(--safe-bottom));
     background-color: #ffffff;
     border-right: 1px solid var(--border-light);
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -443,7 +476,7 @@
 
   .chat-input-area {
     display: flex; flex-shrink: 0; width: 100%; box-sizing: border-box;
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 10px 12px calc(10px + var(--mobile-bottom-guard));
     background: #fff; border-top: 1px solid var(--border-light);
     align-items: center; flex-wrap: wrap; gap: 8px 6px;
   }
@@ -760,25 +793,31 @@
       display: flex;
     }
     body.has-mobile-nav .sidebar-header {
-      padding-top: calc(14px + var(--safe-top));
-      padding-left: 60px;
-      padding-right: 60px;
-      min-height: calc(56px + var(--safe-top));
+      padding-top: calc(14px + var(--mobile-top-guard));
+      padding-bottom: 12px;
+      padding-left: 64px;
+      padding-right: 64px;
+      min-height: calc(64px + var(--mobile-top-guard));
       display: flex;
       align-items: center;
       justify-content: center;
+      line-height: 1.35;
     }
     body.has-mobile-nav .chat-header {
-      padding-top: calc(14px + var(--safe-top));
-      padding-left: 62px;
+      padding-top: calc(14px + var(--mobile-top-guard));
+      padding-bottom: 12px;
+      padding-left: 64px;
       padding-right: 16px;
-      min-height: calc(56px + var(--safe-top));
+      min-height: calc(64px + var(--mobile-top-guard));
+      line-height: 1.35;
+      flex-wrap: wrap;
     }
     body.has-mobile-nav #view-admin .chat-header {
-      padding-left: 102px;
+      padding-left: 104px;
     }
     body.has-mobile-nav #view-admin .back-btn {
-      left: 58px;
+      top: calc(12px + var(--mobile-top-guard));
+      left: 60px;
       width: 40px;
       height: 40px;
       display: inline-flex;
@@ -786,19 +825,60 @@
       justify-content: center;
     }
     body:not(.has-mobile-nav) .chat-header {
-      padding-top: calc(14px + var(--safe-top));
+      padding-top: calc(14px + var(--mobile-top-guard));
+      padding-bottom: 12px;
       padding-left: 16px;
-      padding-right: 68px;
-      min-height: calc(56px + var(--safe-top));
+      padding-right: 72px;
+      min-height: calc(64px + var(--mobile-top-guard));
+      line-height: 1.35;
+    }
+    body:not(.has-mobile-nav) .logout-header-btn {
+      top: calc(16px + var(--mobile-top-guard));
+    }
+    #chat-title, #client-chat-title, #warroom-chat-title {
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      font-size: clamp(0.95rem, 4.2vw, 1.08rem);
     }
     .sidebar { width: 100%; position: absolute; z-index: 20; height: 100%; }
     .sidebar.hidden { transform: translateX(-100%); }
     .chat-area { width: 100%; height: 100%; }
     .back-btn { display: inline-flex; align-items: center; justify-content: center; }
     .chat-messages { padding: 14px 12px; gap: 12px; }
-    .msg-bubble { max-width: 82%; padding: 10px 14px; font-size: 0.9375rem; overflow-wrap: break-word; word-break: break-word; }
+    .msg-bubble { max-width: 84%; padding: 10px 14px; font-size: clamp(0.9rem, 3.8vw, 1rem); overflow-wrap: break-word; word-break: break-word; }
     .user-item { padding: 14px 16px; gap: 10px; }
-    .user-name { font-size: 0.95rem; }
+    .user-name { font-size: clamp(0.9rem, 3.8vw, 1rem); }
+
+     
+    body.keyboard-open.has-mobile-nav .chat-header,
+    body.keyboard-open.has-mobile-nav .sidebar-header,
+    body.keyboard-open:not(.has-mobile-nav) .chat-header {
+      padding-top: 8px;
+      padding-bottom: 8px;
+      min-height: 52px;
+    }
+    body.keyboard-open .mobile-hamburger-btn {
+      top: calc(4px + var(--vv-top, 0px));
+    }
+    body.keyboard-open.has-mobile-nav #view-admin .back-btn {
+      top: 6px;
+    }
+    body.keyboard-open .chat-messages {
+      padding: 8px 10px;
+      gap: 8px;
+    }
+    body.keyboard-open .chat-input-area {
+      padding: 6px 10px;
+      gap: 4px 6px;
+    }
+    body.keyboard-open .chat-input {
+      height: 42px;
+      padding: 8px 12px;
+    }
+    body.keyboard-open .modal-sheet {
+      max-height: calc(var(--app-height, 100dvh) - 8px);
+    }
   }
 
   @media (max-height: 540px) {
@@ -817,8 +897,9 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
-    padding: 20px 16px calc(28px + var(--safe-bottom));
+    padding: 20px 16px calc(28px + var(--mobile-bottom-guard));
     background-color: #ffffff;
   }
 
@@ -1151,7 +1232,7 @@
   }
 
   .modal-footer {
-    padding: 14px 20px calc(14px + var(--safe-bottom));
+    padding: 14px 20px calc(14px + var(--mobile-bottom-guard));
     border-top: 1px solid var(--border-light);
     display: flex;
     align-items: center;
@@ -5721,32 +5802,114 @@ let crmCache = { clients: [], summary: {} };
     msgContainer.scrollTop = msgContainer.scrollHeight;
   }
   
-  // 動態同步手機實際可視高度與位移（修正 iOS 鍵盤彈出白屏與任意縮放跑版）
+  // 動態同步 GitHub / GAS 雙環境、主畫面獨立模式（Standalone）與鍵盤彈起自適應
+  let baseViewportHeight = window.innerHeight || 0;
+
+  function initHomeScreenMetadata() {
+    if (document.getElementById('gx-dynamic-manifest')) return;
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="#ffffff"/><rect x="10" y="10" width="160" height="160" rx="32" fill="none" stroke="#3A7CB8" stroke-width="6"/><path d="M90 48L44 72l46 24 46-24-46-24zM44 114l46 24 46-24M44 93l46 24 46-24" fill="none" stroke="#3A7CB8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+    const appleIcon = document.createElement('link');
+    appleIcon.rel = 'apple-touch-icon';
+    appleIcon.href = iconDataUrl;
+    document.head.appendChild(appleIcon);
+
+    const manifestObj = {
+      name: 'AI智能特助',
+      short_name: 'AI特助',
+      display: 'standalone',
+      background_color: '#ffffff',
+      theme_color: '#ffffff',
+      icons: [{ src: iconDataUrl, sizes: '180x180', type: 'image/svg+xml' }]
+    };
+    const manifestLink = document.createElement('link');
+    manifestLink.id = 'gx-dynamic-manifest';
+    manifestLink.rel = 'manifest';
+    manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+    document.head.appendChild(manifestLink);
+  }
+  initHomeScreenMetadata();
+
+  function detectRuntimeAndStandaloneMode() {
+    const host = (window.location && window.location.hostname) ? window.location.hostname.toLowerCase() : '';
+    const isEmbedded = (window.top !== window.self);
+    const isGasEnv = isEmbedded || host.includes('googleusercontent.com') || host.includes('script.google.com');
+
+    document.body.classList.toggle('env-gas', isGasEnv);
+    document.body.classList.toggle('env-github', !isGasEnv);
+
+    if (window.innerWidth > 768) {
+      document.body.classList.remove('is-standalone');
+      return;
+    }
+
+    const byMedia = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+    const byIosNav = window.navigator && window.navigator.standalone === true;
+    const screenH = (window.screen && window.screen.height) ? window.screen.height : 0;
+    const outerH = window.outerHeight || screenH;
+    const chromeHeight = (outerH && baseViewportHeight) ? (outerH - baseViewportHeight) : 999;
+    // 主畫面開啟時無瀏覽器網址列與底部導覽列，視窗高度差極小
+    const byFullscreenHeuristic = chromeHeight >= 0 && chromeHeight <= (isGasEnv ? 56 : 24);
+
+    document.body.classList.toggle('is-standalone', Boolean(byMedia || byIosNav || byFullscreenHeuristic));
+  }
+
+  function detectStandaloneMode() {
+    detectRuntimeAndStandaloneMode();
+  }
+
   function syncAppViewport() {
     const vv = window.visualViewport;
     const h = Math.floor(vv ? vv.height : window.innerHeight);
     const topOffset = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+    if (h > baseViewportHeight) {
+      baseViewportHeight = h;
+    }
+    detectStandaloneMode();
     if (h > 0) {
       document.documentElement.style.setProperty('--app-height', h + 'px');
+      const isKbOpen = window.innerWidth <= 768 && baseViewportHeight > 0 && (baseViewportHeight - h > 130);
+      document.body.classList.toggle('keyboard-open', isKbOpen);
     }
     document.documentElement.style.setProperty('--vv-top', topOffset + 'px');
   }
   syncAppViewport();
   window.addEventListener('resize', syncAppViewport);
-  window.addEventListener('orientationchange', () => setTimeout(syncAppViewport, 120));
+  window.addEventListener('orientationchange', () => {
+    baseViewportHeight = 0;
+    setTimeout(syncAppViewport, 150);
+  });
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', syncAppViewport);
     window.visualViewport.addEventListener('scroll', syncAppViewport);
   }
+  document.addEventListener('focusout', () => {
+    setTimeout(() => {
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) {
+        document.body.classList.remove('keyboard-open');
+        window.scrollTo(0, 0);
+        syncAppViewport();
+      }
+    }, 140);
+  });
   document.addEventListener('focusin', (e) => {
-    if (e.target && e.target.classList && e.target.classList.contains('chat-input')) {
+    const target = e.target;
+    if (!target) return;
+    const tag = target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
       setTimeout(() => {
         window.scrollTo(0, 0);
         syncAppViewport();
-        const activeTab = document.querySelector('.tab-content.active-tab');
-        const msgBox = activeTab ? activeTab.querySelector('.chat-messages') : null;
-        if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
-      }, 120);
+        if (target.classList && target.classList.contains('chat-input')) {
+          const activeTab = document.querySelector('.tab-content.active-tab');
+          const msgBox = activeTab ? activeTab.querySelector('.chat-messages') : null;
+          if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+        } else if (typeof target.scrollIntoView === 'function') {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 220);
     }
   });
 
