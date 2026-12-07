@@ -710,6 +710,29 @@
     opacity: 0.9;
   }
 
+  .chat-sticker-img {
+    display: block;
+    max-width: 132px;
+    max-height: 132px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    cursor: zoom-in;
+  }
+
+  .sticker-caption-note {
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    background-color: #fafafa;
+    color: #555;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
   .chat-media-video {
     max-width: 100%;
     max-height: 240px;
@@ -3174,10 +3197,20 @@
     let hasMultimedia = false;
     urls.forEach(u => {
       if (isMultimediaUrl(u)) hasMultimedia = true;
-      mediaHtml += buildRemoteMediaPreviewHtml(u, rawStr, msgObj);
+      if (u.includes("stickershop.line-scdn.net")) {
+        const cleanStickerUrl = u.replace(/[)"'<>]+$/g, "");
+        mediaHtml += `<div class="chat-media-wrap"><img src="${cleanStickerUrl}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)"></div>`;
+      } else {
+        mediaHtml += buildRemoteMediaPreviewHtml(u, rawStr, msgObj);
+      }
     });
 
-    
+    const stickerSummaryMatch = rawStr.match(/(?:\[貼圖解析紀錄\]|【(?:老闆|助理)傳送之貼圖解析】)：\s*([^\n]+(?:\n(?!\[|【)[^\n]+)*)/);
+    const stickerCaptionHtml = stickerSummaryMatch && stickerSummaryMatch[1]
+      ? `<div class="sticker-caption-note">${escapeHtmlText(stickerSummaryMatch[1].trim())}</div>`
+      : "";
+
+    // 含多媒體時，保留老闆/助理/用戶真實文字，僅略過系統自動附加的檔案與貼圖解析段落
     if (hasMultimedia) {
       const cleanedText = rawStr
         .replace(/\[系統通知：[^\]]*\][\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
@@ -3190,10 +3223,10 @@
         .replace(/【(?:老闆|助理)文字訊息】：\s*/g, '')
         .replace(/https?:\/\/[^\s<>"']+/g, '')
         .trim();
-      return (cleanedText ? stripMarkdown(cleanedText) + '<br>' : '') + mediaHtml;
+      return (cleanedText ? stripMarkdown(cleanedText) + '<br>' : '') + mediaHtml + stickerCaptionHtml;
     }
 
-    return stripMarkdown(rawStr) + mediaHtml;
+    return stripMarkdown(rawStr) + mediaHtml + stickerCaptionHtml;
   }
 
 
