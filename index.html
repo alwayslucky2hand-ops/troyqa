@@ -689,8 +689,7 @@
     margin-top: 8px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    width: 100%;
+    gap: 6px;
     max-width: 100%;
   }
 
@@ -701,25 +700,37 @@
     width: auto;
     height: auto;
     object-fit: contain;
-    border-radius: 12px;
+    border-radius: 10px;
     border: 1px solid var(--border-light);
-    background-color: #fafafa;
     cursor: zoom-in;
     transition: opacity 0.2s ease;
   }
 
   .chat-media-img:hover {
-    opacity: 0.92;
+    opacity: 0.9;
   }
 
   .chat-sticker-img {
     display: block;
-    max-width: 136px;
-    max-height: 136px;
+    max-width: 132px;
+    max-height: 132px;
     width: auto;
     height: auto;
     object-fit: contain;
     cursor: zoom-in;
+  }
+
+  .sticker-caption-note {
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    background-color: #fafafa;
+    color: #555;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
 
   .chat-media-video {
@@ -2045,7 +2056,7 @@
 
 <div id="login-overlay">
   <div class="login-box">
-    <h2 id="login-title">AI智能小幫手</h2>
+    <h2 id="login-title"></h2>
     <p>請填寫稱呼與電子信箱以進入系統。</p>
     <input type="text" id="login-name" aria-label="稱呼" placeholder="請輸入您的稱呼">
     <input type="email" id="login-email" aria-label="信箱" placeholder="請填寫可收件之電子信箱">
@@ -2899,30 +2910,15 @@
   }
 
 
-  function applySystemBotName(botName) {
-    const cleanName = String(botName || "").trim();
-    if (!cleanName) return;
-    systemBotName = cleanName;
-    document.title = systemBotName + " | AI智能特助";
-    const loginTitleEl = document.getElementById('login-title');
-    if (loginTitleEl) loginTitleEl.innerText = systemBotName;
-    const clientTitleEl = document.getElementById('client-chat-title');
-    if (clientTitleEl) clientTitleEl.innerText = systemBotName;
-  }
-
   window.onload = function() {
     syncAppViewport();
-    const initialTitleEl = document.getElementById('login-title');
-    if (initialTitleEl) {
-      const injectedName = initialTitleEl.innerText.trim();
-      if (injectedName && injectedName !== "AI智能小幫手") {
-        applySystemBotName(injectedName);
-      }
-    }
     requestBackend({ action: 'get_sys_config' })
     .then(data => {
         if (data && data.botName) {
-            applySystemBotName(data.botName);
+            systemBotName = data.botName;
+            document.title = systemBotName + " 企業助理與戰略系統";
+            document.getElementById('login-title').innerText = systemBotName + "";
+            document.getElementById('client-chat-title').innerText = systemBotName;
         }
     })
     .catch(err => console.error("系統參數載入失敗", err));
@@ -3137,36 +3133,21 @@
     const cleanUrl = url.replace(/[)"'<>]+$/g, "");
     const driveId = extractDriveFileId(cleanUrl);
     const escapedRaw = String(rawText || "");
-    const escapedUrlForRegex = cleanUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const fileLabelMatch = escapedRaw.match(new RegExp(`(?:夾帶檔案|上傳檔案|傳送LINE貼圖|傳送之貼圖)\\(([^)]+)\\)\\]?[：:\\s]*(?:網址：)?${escapedUrlForRegex}`));
+    const fileLabelMatch = escapedRaw.match(new RegExp(`夾帶檔案\\(([^)]+)\\)\\]\\s*網址：${cleanUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
     const displayFileName = fileLabelMatch && fileLabelMatch[1] ? fileLabelMatch[1] : "開啟雲端檔案";
-    const isStickerHint = cleanUrl.includes("stickershop.line-scdn.net") ||
-      /LINE_Sticker_/i.test(displayFileName) ||
-      new RegExp(`(?:傳送LINE貼圖|傳送之貼圖)[^\\n]*${escapedUrlForRegex}`).test(escapedRaw);
-    const isAudioHint = /\.(mp3|wav|m4a|ogg|aac)/i.test(displayFileName) ||
+    const isAudioHint = /\.(mp3|wav|m4a|ogg|aac)/i.test(displayFileName + " " + escapedRaw) ||
       (msgObj && msgObj.mimeType && String(msgObj.mimeType).startsWith("audio/"));
-    const isVideoHint = /\.(mp4|webm|mov)/i.test(displayFileName) ||
-      (msgObj && msgObj.mimeType && String(msgObj.mimeType).startsWith("video/"));
     const isDocHint = /\.(pdf|doc|docx|xls|xlsx|ppt|pptx|txt|csv|zip|rar)$/i.test(displayFileName);
 
     if (driveId) {
       if (isAudioHint) {
         return buildVoicePlayerHtml(`https://drive.google.com/uc?export=download&id=${driveId}`, cleanUrl);
       }
-      if (isVideoHint) {
-        return `<div class="chat-media-wrap"><video src="https://drive.google.com/uc?export=download&id=${driveId}" controls class="chat-media-video"></video></div>`;
-      }
       if (isDocHint) {
         return `<div class="chat-media-wrap"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card">↗ ${escapeHtmlText(displayFileName)}</a></div>`;
       }
-      const primaryImgUrl = `https://lh3.googleusercontent.com/d/${driveId}=w1000`;
-      const backupThumbUrl = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`;
-      const imgClass = isStickerHint ? "chat-sticker-img" : "chat-media-img";
-      const imgAlt = isStickerHint ? "LINE貼圖" : escapeHtmlText(displayFileName);
-      return `<div class="chat-media-wrap"><img src="${primaryImgUrl}" alt="${imgAlt}" class="${imgClass}" onclick="openMediaLightbox(this.src)" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='${backupThumbUrl}';}else{this.style.display='none';this.nextElementSibling.style.display='inline-flex';}"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display:none;">↗ ${escapeHtmlText(displayFileName)}</a></div>`;
-    }
-    if (isStickerHint) {
-      return `<div class="chat-media-wrap"><img src="${cleanUrl}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)"></div>`;
+      const thumbUrl = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`;
+      return `<div class="chat-media-wrap"><img src="${thumbUrl}" alt="${escapeHtmlText(displayFileName)}" class="chat-media-img" onclick="openMediaLightbox(this.src)" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display:none;">↗ ${escapeHtmlText(displayFileName)}</a></div>`;
     }
     if (/^data:image\/|\.(jpg|jpeg|png|gif|webp|bmp)(\?.*)?$/i.test(cleanUrl) || cleanUrl.includes("lh3.googleusercontent.com")) {
       return `<div class="chat-media-wrap"><img src="${cleanUrl}" alt="圖片預覽" class="chat-media-img" onclick="openMediaLightbox(this.src)"></div>`;
@@ -3180,21 +3161,22 @@
     return `<div class="chat-media-wrap"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card">↗ 開啟附件連結</a></div>`;
   }
 
-  function stripAiMediaAnalysisBlocks(rawStr) {
-    return String(rawStr || "")
-      .replace(/\[系統通知：[^\]]*\](?:\s*網址：[^\s\n]+)?/g, '')
-      .replace(/\[解析紀錄\]：[\s\S]*?\[\/解析紀錄\]/g, '')
-      .replace(/\[貼圖解析紀錄\]：[\s\S]*?\[\/貼圖解析紀錄\]/g, '')
-      .replace(/\[貼圖解析紀錄\]：[^\n]*/g, '')
-      .replace(/【(?:老闆|助理)上傳之檔案】：[^\n]*/g, '')
-      .replace(/【(?:老闆|助理)上傳之檔案解析】：[\s\S]*?(?=(?:【(?:老闆|助理)(?:文字訊息|上傳之檔案|傳送之貼圖)|\[系統通知：|$))/g, '')
-      .replace(/\[(?:老闆|助理)上傳之檔案解析\]：[\s\S]*?(?=(?:【(?:老闆|助理)(?:文字訊息|上傳之檔案|傳送之貼圖)|\[系統通知：|$))/g, '')
-      .replace(/【(?:老闆|助理)傳送之貼圖(?:\([^)]*\))?】：[^\n]*/g, '')
-      .replace(/【(?:老闆|助理)傳送之貼圖解析】：[\s\S]*?(?=(?:【(?:老闆|助理)(?:文字訊息|上傳之檔案|傳送之貼圖)|\[系統通知：|\[\/貼圖解析紀錄\]|$))/g, '')
-      .replace(/\[\/(?:解析紀錄|貼圖解析紀錄)\]/g, '')
-      .replace(/【(?:老闆|助理)文字訊息】：\s*/g, '')
-      .replace(/\[用戶傳送了\s*\d+\s*個多媒體\/檔案：[^\]]*\]/g, '')
-      .trim();
+  function isMultimediaUrl(url) {
+    if (!url) return false;
+    const cleanUrl = url.replace(/[)"'<>]+$/g, "");
+    if (extractDriveFileId(cleanUrl)) return true;
+    if (/^data:(image|audio|video)\/|\.(jpg|jpeg|png|gif|webp|bmp|mp4|webm|mov|mp3|wav|m4a|ogg|aac)(\?.*)?$/i.test(cleanUrl)) return true;
+    if (cleanUrl.includes("lh3.googleusercontent.com")) return true;
+    return false;
+  }
+
+  function isMultimediaUrl(url) {
+    if (!url) return false;
+    const cleanUrl = url.replace(/[)"'<>]+$/g, "");
+    if (extractDriveFileId(cleanUrl)) return true;
+    if (/^data:(image|audio|video)\/|\.(jpg|jpeg|png|gif|webp|bmp|mp4|webm|mov|mp3|wav|m4a|ogg|aac)(\?.*)?$/i.test(cleanUrl)) return true;
+    if (cleanUrl.includes("lh3.googleusercontent.com")) return true;
+    return false;
   }
 
   function formatMessageWithPreview(rawText, msgObj) {
@@ -3212,20 +3194,39 @@
     }
 
     let mediaHtml = "";
+    let hasMultimedia = false;
     urls.forEach(u => {
-      mediaHtml += buildRemoteMediaPreviewHtml(u, rawStr, msgObj);
+      if (isMultimediaUrl(u)) hasMultimedia = true;
+      if (u.includes("stickershop.line-scdn.net")) {
+        const cleanStickerUrl = u.replace(/[)"'<>]+$/g, "");
+        mediaHtml += `<div class="chat-media-wrap"><img src="${cleanStickerUrl}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)"></div>`;
+      } else {
+        mediaHtml += buildRemoteMediaPreviewHtml(u, rawStr, msgObj);
+      }
     });
 
-    const cleanedText = stripAiMediaAnalysisBlocks(rawStr)
-      .replace(/https?:\/\/[^\s<>"']+/g, '')
-      .replace(/\n{3,}/g, '\n\n')
-      .trim();
+    const stickerSummaryMatch = rawStr.match(/(?:\[貼圖解析紀錄\]|【(?:老闆|助理)傳送之貼圖解析】)：\s*([^\n]+(?:\n(?!\[|【)[^\n]+)*)/);
+    const stickerCaptionHtml = stickerSummaryMatch && stickerSummaryMatch[1]
+      ? `<div class="sticker-caption-note">${escapeHtmlText(stickerSummaryMatch[1].trim())}</div>`
+      : "";
 
-    if (mediaHtml) {
-      return (cleanedText ? stripMarkdown(cleanedText) + '<br>' : '') + mediaHtml;
+    // 含多媒體時，保留老闆/助理/用戶真實文字，僅略過系統自動附加的檔案與貼圖解析段落
+    if (hasMultimedia) {
+      const cleanedText = rawStr
+        .replace(/\[系統通知：[^\]]*\][\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
+        .replace(/\[貼圖解析紀錄\]：[\s\S]*/g, '')
+        .replace(/【(?:老闆|助理)上傳之檔案】：[^\n]*/g, '')
+        .replace(/【(?:老闆|助理)上傳之檔案解析】：[\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
+        .replace(/\[(?:老闆|助理)上傳之檔案解析\]：[\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
+        .replace(/【(?:老闆|助理)傳送之貼圖】：[^\n]*/g, '')
+        .replace(/【(?:老闆|助理)傳送之貼圖解析】：[\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
+        .replace(/【(?:老闆|助理)文字訊息】：\s*/g, '')
+        .replace(/https?:\/\/[^\s<>"']+/g, '')
+        .trim();
+      return (cleanedText ? stripMarkdown(cleanedText) + '<br>' : '') + mediaHtml + stickerCaptionHtml;
     }
 
-    return stripMarkdown(cleanedText || rawStr);
+    return stripMarkdown(rawStr) + mediaHtml + stickerCaptionHtml;
   }
 
 
@@ -3246,7 +3247,3394 @@
     const isImageTarget = targetItem && targetItem.mimeType && targetItem.mimeType.startsWith('image/');
     replaceInput.setAttribute(
       'accept',
-      isImageTarget ? 'image
->
+      isImageTarget ? 'image/*' : 'image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip'
+    );
+    replaceInput.value = '';
+    replaceInput.click();
+  }
+
+  function readSelectedFileAsObj(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = String(e.target.result || '');
+        resolve({
+          fileName: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          previewUrl: dataUrl,
+          base64: dataUrl.split(',')[1] || ''
+        });
+      };
+      reader.onerror = err => reject(err);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleFileUpload(event) {
+    const fileList = event.target.files;
+    if (!fileList || fileList.length === 0) return;
+    const filesArr = Array.from(fileList);
+
+    for (let i = 0; i < filesArr.length; i++) {
+      try {
+        const itemObj = await readSelectedFileAsObj(filesArr[i]);
+        if (itemObj.base64) {
+          pendingFileObjs.push(itemObj);
+        }
+      } catch (e) {
+        console.error('讀取上傳檔案失敗:', e);
+      }
+    }
+    event.target.value = '';
+    renderAllFilePreviews();
+    showGxToast(`已加入 ${filesArr.length} 項，目前待傳送共 ${pendingFileObjs.length} 項`);
+  }
+
+  async function handleReplaceFileUpload(event) {
+    const fileList = event.target.files;
+    const idx = pendingReplaceIndex;
+    pendingReplaceIndex = -1;
+    if (!fileList || fileList.length === 0 || idx < 0 || idx >= pendingFileObjs.length) return;
+
+    try {
+      const itemObj = await readSelectedFileAsObj(fileList[0]);
+      if (itemObj.base64) {
+        pendingFileObjs[idx] = itemObj;
+        renderAllFilePreviews();
+        showGxToast(`已替換第 ${idx + 1} 項附件`);
+      }
+    } catch (e) {
+      console.error('替換檔案失敗:', e);
+      showGxToast('替換檔案失敗');
+    }
+    event.target.value = '';
+  }
+
+  function removePendingFile(idx) {
+    if (idx < 0 || idx >= pendingFileObjs.length) return;
+    pendingFileObjs.splice(idx, 1);
+    renderAllFilePreviews();
+    showGxToast(pendingFileObjs.length > 0 ? `已移除，尚餘 ${pendingFileObjs.length} 項` : '已移除附件');
+  }
+
+  function clearSelectedFile() {
+    pendingFileObjs = [];
+    pendingReplaceIndex = -1;
+    const upEl = document.getElementById('global-file-upload');
+    const repEl = document.getElementById('global-file-replace');
+    if (upEl) upEl.value = '';
+    if (repEl) repEl.value = '';
+    renderAllFilePreviews();
+  }
+
+  function renderAllFilePreviews() {
+    const areas = document.querySelectorAll('.file-preview-area');
+    if (!pendingFileObjs || pendingFileObjs.length === 0) {
+      areas.forEach(area => {
+        area.classList.remove('active');
+        area.innerHTML = '';
+      });
+      return;
+    }
+
+    const totalCount = pendingFileObjs.length;
+    const cardsHtml = pendingFileObjs.map((item, idx) => {
+      const mime = item.mimeType || '';
+      const safeName = escapeHtmlText(item.fileName || `附件_${idx + 1}`);
+      const isImg = mime.startsWith('image/') && item.previewUrl;
+      const isAudio = (mime.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|aac)$/i.test(item.fileName || '')) && item.previewUrl;
+
+      let innerHtml = '';
+      if (isImg) {
+        innerHtml = `<img src="${item.previewUrl}" alt="${safeName}" class="pending-thumb-img" onclick="openMediaLightbox(this.src)">`;
+      } else if (isAudio) {
+        innerHtml = buildVoicePlayerHtml(item.previewUrl, '');
+      } else {
+        innerHtml = `<div class="pending-file-label">${safeName}</div>`;
+      }
+
+      return `
+        <div class="pending-media-card ${isAudio ? 'wide-card' : ''}">
+          ${isAudio ? '' : `<span class="pending-slot-badge">${idx + 1}</span>`}
+          ${innerHtml}
+          <button type="button" class="pending-slot-btn del" onclick="removePendingFile(${idx})" title="刪除此項" aria-label="刪除此項">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+          <button type="button" class="pending-slot-btn replace" onclick="triggerReplacePendingFile(${idx})" title="替換修改此項" aria-label="替換修改此項">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    const html = `
+      <div class="pending-preview-toolbar">
+        <span class="pending-preview-summary">待傳送共 ${totalCount} 項（支援繼續追加、單項替換或刪除）</span>
+        <div class="pending-preview-tools">
+          <button type="button" class="pending-mini-btn" onclick="triggerAddGlobalFiles('image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip')" title="繼續新增圖片或檔案" aria-label="繼續新增圖片或檔案">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </button>
+          <button type="button" class="pending-mini-btn danger" onclick="clearSelectedFile()" title="全部清空" aria-label="全部清空">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+          </button>
+        </div>
+      </div>
+      <div class="pending-media-grid">${cardsHtml}</div>
+    `;
+
+    areas.forEach(area => {
+      area.classList.add('active');
+      area.innerHTML = html;
+    });
+  }
+
+  function buildLocalFilesPreviewHtml(filesArr) {
+    if (!Array.isArray(filesArr) || filesArr.length === 0) return '';
+    return filesArr.map(f => buildLocalFilePreviewHtml(f, f.previewUrl)).join('');
+  }
+
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let recordingStream = null;
+  let recordingTimer = null;
+  let recordingSeconds = 0;
+  let activeMicBtn = null;
+  let activeRecordBar = null;
+  let isRecordingCanceled = false;
+
+  const recPauseSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>';
+  const recResumeSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
+  const recStopSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>';
+  const recCancelSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+
+  function toggleVoiceRecording(btn) {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      stopVoiceRecording();
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showGxToast("您的瀏覽器或目前環境不支援麥克風錄音功能。");
+      return;
+    }
+
+    navigator.mediaDevices.getUserMedia({ audio: true })
+      .then(stream => {
+        recordingStream = stream;
+        audioChunks = [];
+        recordingSeconds = 0;
+        isRecordingCanceled = false;
+        activeMicBtn = btn;
+
+        let mimeType = 'audio/webm';
+        if (typeof MediaRecorder !== 'undefined') {
+          if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+            mimeType = 'audio/webm;codecs=opus';
+          } else if (MediaRecorder.isTypeSupported('audio/mp4')) {
+            mimeType = 'audio/mp4';
+          }
+        }
+
+        mediaRecorder = new MediaRecorder(stream, { mimeType: mimeType });
+        mediaRecorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          cleanupRecordingUi();
+          if (isRecordingCanceled || audioChunks.length === 0) return;
+
+          const cleanMime = (mediaRecorder.mimeType || 'audio/webm').split(';')[0];
+          const ext = cleanMime.includes('mp4') ? 'mp4' : 'webm';
+          const blob = new Blob(audioChunks, { type: cleanMime });
+          const now = new Date();
+          const fileName = `voice_${now.getHours()}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}.${ext}`;
+
+          const reader = new FileReader();
+          reader.onload = function(ev) {
+            const dataUrl = String(ev.target.result || '');
+            pendingFileObjs.push({
+              fileName: fileName,
+              mimeType: cleanMime,
+              previewUrl: dataUrl,
+              base64: dataUrl.split(',')[1] || ''
+            });
+            renderAllFilePreviews();
+            showGxToast(`語音已加入待傳送清單（共 ${pendingFileObjs.length} 項）`);
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        mediaRecorder.start(200);
+        btn.classList.add('recording');
+        showVoiceRecordBar(btn);
+
+        recordingTimer = setInterval(() => {
+          if (mediaRecorder && mediaRecorder.state === 'recording') {
+            recordingSeconds++;
+            updateRecordBarTime();
+          }
+        }, 1000);
+      })
+      .catch(err => {
+        console.error("無法開啟麥克風:", err);
+        alert("無法存取麥克風，請確認瀏覽器已允許麥克風權限。");
+      });
+  }
+
+  function showVoiceRecordBar(btn) {
+    if (activeRecordBar) activeRecordBar.remove();
+    const chatArea = btn.closest('.chat-area');
+    const inputArea = btn.closest('.chat-input-area');
+    if (!chatArea || !inputArea) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'voice-record-bar';
+    bar.innerHTML = `
+      <div class="voice-record-status">
+        <span class="voice-record-dot"></span>
+        <span class="voice-record-label">錄音中</span>
+        <span class="voice-record-timer">0:00</span>
+      </div>
+      <div class="voice-record-actions">
+        <button type="button" class="voice-ctrl-btn" onclick="pauseOrResumeRecording(this)" title="暫停">${recPauseSvg}</button>
+        <button type="button" class="voice-ctrl-btn stop" onclick="stopVoiceRecording()" title="停止並準備發送">${recStopSvg}</button>
+        <button type="button" class="voice-ctrl-btn" onclick="cancelVoiceRecording()" title="取消錄音">${recCancelSvg}</button>
+      </div>
+    `;
+    chatArea.insertBefore(bar, inputArea);
+    activeRecordBar = bar;
+  }
+
+  function updateRecordBarTime() {
+    if (!activeRecordBar) return;
+    const timerEl = activeRecordBar.querySelector('.voice-record-timer');
+    if (timerEl) timerEl.innerText = formatAudioTime(recordingSeconds);
+  }
+
+  function pauseOrResumeRecording(ctrlBtn) {
+    if (!mediaRecorder) return;
+    const dot = activeRecordBar ? activeRecordBar.querySelector('.voice-record-dot') : null;
+    const label = activeRecordBar ? activeRecordBar.querySelector('.voice-record-label') : null;
+
+    if (mediaRecorder.state === 'recording') {
+      mediaRecorder.pause();
+      ctrlBtn.innerHTML = recResumeSvg;
+      ctrlBtn.title = "繼續";
+      if (dot) dot.classList.add('paused');
+      if (label) label.innerText = "已暫停";
+    } else if (mediaRecorder.state === 'paused') {
+      mediaRecorder.resume();
+      ctrlBtn.innerHTML = recPauseSvg;
+      ctrlBtn.title = "暫停";
+      if (dot) dot.classList.remove('paused');
+      if (label) label.innerText = "錄音中";
+    }
+  }
+
+  function stopVoiceRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    }
+  }
+
+  function cancelVoiceRecording() {
+    isRecordingCanceled = true;
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    } else {
+      cleanupRecordingUi();
+    }
+  }
+
+  function cleanupRecordingUi() {
+    if (recordingTimer) {
+      clearInterval(recordingTimer);
+      recordingTimer = null;
+    }
+    if (recordingStream) {
+      recordingStream.getTracks().forEach(t => t.stop());
+      recordingStream = null;
+    }
+    if (activeMicBtn) {
+      activeMicBtn.classList.remove('recording');
+      activeMicBtn = null;
+    }
+    if (activeRecordBar) {
+      activeRecordBar.remove();
+      activeRecordBar = null;
+    }
+  }
+ 
+  let currentUserEmail = "";
+  let currentUserName = "";
+  let currentUserRole = "";
+
+
+  function performLogin() {
+    const name = document.getElementById('login-name').value.trim();
+    const email = document.getElementById('login-email').value.trim();
+    const msgEl = document.getElementById('login-msg');
+
+
+    if(!name || !email) {
+      msgEl.innerText = "請完整填寫稱呼與 Email。";
+      return;
+    }
+    if(!email.includes('@')) {
+      msgEl.innerText = "請輸入有效的 Email 格式。";
+      return;
+    }
+
+
+    msgEl.innerText = "驗證中，請稍候...";
+    document.getElementById('login-btn').disabled = true;
+
+
+    requestBackend({ action: 'verify_login', email: email, name: name })
+    .then(res => {
+        currentUserEmail = res.email;
+        currentUserName = res.name;
+        currentUserRole = res.role;
+
+
+      localStorage.setItem('growthx_user_email', currentUserEmail);
+      localStorage.setItem('growthx_user_name', currentUserName);
+      localStorage.setItem('growthx_user_role', currentUserRole);
+
+      document.getElementById('login-overlay').style.display = 'none';
+
+      if(currentUserRole === 'boss' || currentUserRole === 'assistant') {
+        document.body.classList.add('has-mobile-nav');
+        document.getElementById('tab-navbar').style.display = 'flex';
+        document.getElementById('warroom-chat-title').innerText = currentUserRole === 'assistant'
+          ? '助理戰情室 - 麥肯錫高階戰略顧問'
+          : '老闆戰情室 - 麥肯錫高階戰略顧問';
+        switchTab('admin');
+        fetchDataBundle(false);
+        loadWarRoomHistory();
+        pollingInterval = setInterval(() => { fetchDataBundle(true); }, 5000);
+      } else {
+          document.body.classList.remove('has-mobile-nav');
+          document.getElementById('tab-navbar').style.display = 'none';
+          document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active-tab'));
+          document.getElementById('view-client').classList.add('active-tab');
+          document.getElementById('client-chat-title').innerText = systemBotName;
+          loadClientHistory(currentUserEmail);
+        }
+       
+        document.getElementById('login-btn').disabled = false;
+        msgEl.innerText = "";
+    })
+    .catch(err => {
+        msgEl.innerText = "系統連線異常，請稍後再試。";
+        document.getElementById('login-btn').disabled = false;
+        console.error(err);
+    });
+  }
+
+
+  function loadClientHistory(email) {
+    requestBackend({ action: 'get_admin_data' })
+    .then(bundle => {
+        const history = (bundle.histories && bundle.histories[email]) ? bundle.histories[email] : [];
+        const msgContainer = document.getElementById('client-chat-messages');
+        msgContainer.innerHTML = '';
+        lastClientDate = "";
+       
+        if(history.length === 0) {
+            msgContainer.innerHTML = `<div style="padding: 20px; text-align: center; color: #888; margin-top: 50px;">歡迎！請直接發送訊息，${systemBotName}會為您提供服務。</div>`;
+            return;
+        }
+       
+        history.forEach(msg => {
+            if (msg.text && (msg.text.includes('[系統提示：CRM系統發送群發訊息]') || msg.text.includes('[系統提示：真人主動介入聯繫]'))) {
+                return;
+            }
+            const timeData = processMessageContent(msg.text);
+            if (timeData.date !== lastClientDate) {
+                const dateDiv = document.createElement('div');
+                dateDiv.className = 'date-divider';
+                dateDiv.innerHTML = `<span>${timeData.date}</span>`;
+                msgContainer.appendChild(dateDiv);
+                lastClientDate = timeData.date;
+            }
+
+
+            const wrapper = document.createElement('div');
+            const isRight = (msg.sender === 'ai' || msg.sender === 'admin');
+            wrapper.className = 'msg-wrapper ' + (isRight ? 'right' : 'left');
+
+
+            const bubble = document.createElement('div');
+            bubble.classList.add('msg-bubble');
+            if(msg.sender === 'client') {
+                bubble.classList.add('msg-client');
+            } else {
+                bubble.classList.add('msg-ai');
+            }
+            bubble.innerHTML = formatMessageWithPreview(timeData.text, msg).replace(/\[真人客服\]|\[CRM系統發送\]/g, '');
+           
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'msg-time';
+            timeDiv.innerText = timeData.time;
+
+
+            wrapper.appendChild(bubble);
+            wrapper.appendChild(timeDiv);
+            msgContainer.appendChild(wrapper);
+        });
+        clientScrollToBottom();
+  })
+  .catch(err => console.error(err));
+}
+
+function loadWarRoomHistory() {
+  requestBackend({ action: 'get_warroom_history', role: currentUserRole, email: currentUserEmail })
+  .then(history => {
+    const msgContainer = document.getElementById('warroom-chat-messages');
+    msgContainer.innerHTML = '';
+    lastWarRoomDate = "";
+    if(history.length === 0) {
+        msgContainer.innerHTML = '<div style="padding: 20px; text-align: center; color: #888; margin-top: 50px;">歡迎來到企業戰情室。<br><br>系統大腦已準備就緒，您可以隨時請我分析「客服情報」或提供高商業價值的決策建議。</div>';
+        return;
+    }
+    history.forEach(msg => {
+        const timeData = processMessageContent(msg.text);
+        if (timeData.date !== lastWarRoomDate) {
+            const dateDiv = document.createElement('div');
+            dateDiv.className = 'date-divider';
+            dateDiv.innerHTML = `<span>${timeData.date}</span>`;
+            msgContainer.appendChild(dateDiv);
+            lastWarRoomDate = timeData.date;
+        }
+        const wrapper = document.createElement('div');
+        const isAdvisor = (msg.sender === 'advisor');
+        wrapper.className = 'msg-wrapper ' + (isAdvisor ? 'left' : 'right');
+
+        const bubble = document.createElement('div');
+        bubble.classList.add('msg-bubble', isAdvisor ? 'msg-warroom' : 'msg-admin');
+        
+        if (isAdvisor) {
+            bubble.innerHTML = `<strong>${advisorIcon}戰情顧問：</strong><br>` + formatMessageWithPreview(timeData.text, msg);
+        } else {
+            bubble.innerHTML = formatMessageWithPreview(timeData.text, msg);
+        }
+
+        const timeDiv = document.createElement('div');
+        timeDiv.className = 'msg-time';
+        timeDiv.innerText = timeData.time;
+
+        wrapper.appendChild(bubble);
+        wrapper.appendChild(timeDiv);
+        msgContainer.appendChild(wrapper);
+    });
+    warRoomScrollToBottom();
+  })
+  .catch(err => console.error("戰情室歷史載入失敗", err));
+}
+
+let crmCache = { clients: [], summary: {} };
+  let editingCrmPositionIndex = null;
+
+  let financeCache = { ledger: [], incomeTargets: [], expenseBudgets: [], summary: {} };
+  let editingLedgerRowId = null;
+  let editingBudgetRowId = null;
+  let pendingDeleteConfirmKey = "";
+  let toastTimer = null;
+
+  function showGxToast(msg) {
+    const el = document.getElementById('gx-toast');
+    if (!el) return;
+    el.innerText = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function escapeHtmlText(str) {
+    return String(str || '')
+      .replace(/&/g, '&')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"');
+  }
+
+  function formatCurrencyTwd(num) {
+    const n = Number(num) || 0;
+    return 'NT$ ' + n.toLocaleString('zh-TW');
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.drawer-nav-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(view => view.classList.remove('active-tab'));
+
+    const desktopBtn = document.getElementById('btn-' + tabId);
+    if (desktopBtn) desktopBtn.classList.add('active');
+
+    const drawerBtn = document.getElementById('drawer-btn-' + tabId);
+    if (drawerBtn) drawerBtn.classList.add('active');
+
+    const targetView = document.getElementById('view-' + tabId);
+    if (targetView) targetView.classList.add('active-tab');
+
+    if (tabId === 'crm') {
+      loadCrmData(false);
+      syncCrmBackgroundStatus(false);
+    } else if (tabId === 'finance') {
+      loadFinanceData(false);
+    }
+
+    toggleMobileNav(false);
+    syncAppViewport();
+  }
+
+  // ==========================================
+  // CRM 客戶管理模組前後端連動與區間過篩統計引擎
+  // ==========================================
+  let crmFilterState = {
+    preset: 'all',
+    month: '',
+    startDate: '',
+    endDate: ''
+  };
+
+  function updateCrmCapsuleActiveUI(presetName) {
+    ['all', 'this_month', 'last_month'].forEach(key => {
+      const btnId = key === 'all' ? 'crm-cap-all' : (key === 'this_month' ? 'crm-cap-this' : 'crm-cap-last');
+      const btn = document.getElementById(btnId);
+      if (btn) btn.classList.toggle('active', key === presetName);
+    });
+  }
+
+  function setCrmDatePreset(preset) {
+    crmFilterState.preset = preset;
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth() + 1;
+
+    if (preset === 'all') {
+      crmFilterState.month = '';
+      crmFilterState.startDate = '';
+      crmFilterState.endDate = '';
+    } else if (preset === 'this_month') {
+      const bounds = getMonthRangeBounds(curYear, curMonth);
+      crmFilterState.month = bounds.monthStr;
+      crmFilterState.startDate = bounds.startStr;
+      crmFilterState.endDate = bounds.endStr;
+    } else if (preset === 'last_month') {
+      const prevYear = curMonth === 1 ? curYear - 1 : curYear;
+      const prevMonth = curMonth === 1 ? 12 : curMonth - 1;
+      const bounds = getMonthRangeBounds(prevYear, prevMonth);
+      crmFilterState.month = bounds.monthStr;
+      crmFilterState.startDate = bounds.startStr;
+      crmFilterState.endDate = bounds.endStr;
+    }
+
+    const mEl = document.getElementById('crm-filter-month');
+    const sEl = document.getElementById('crm-filter-start');
+    const eEl = document.getElementById('crm-filter-end');
+    if (mEl) mEl.value = crmFilterState.month;
+    if (sEl) sEl.value = crmFilterState.startDate;
+    if (eEl) eEl.value = crmFilterState.endDate;
+
+    updateCrmCapsuleActiveUI(preset);
+    refreshCrmViewByFilter();
+  }
+
+  function stepCrmMonth(delta) {
+    const mEl = document.getElementById('crm-filter-month');
+    let baseYear, baseMonth;
+    if (mEl && mEl.value && mEl.value.includes('-')) {
+      const parts = mEl.value.split('-');
+      baseYear = parseInt(parts[0], 10);
+      baseMonth = parseInt(parts[1], 10);
+    } else {
+      const now = new Date();
+      baseYear = now.getFullYear();
+      baseMonth = now.getMonth() + 1;
+    }
+
+    let nextMonth = baseMonth + delta;
+    let nextYear = baseYear;
+    while (nextMonth < 1) {
+      nextMonth += 12;
+      nextYear -= 1;
+    }
+    while (nextMonth > 12) {
+      nextMonth -= 12;
+      nextYear += 1;
+    }
+
+    const newMonthStr = `${nextYear}-${padTwoDigits(nextMonth)}`;
+    if (mEl) mEl.value = newMonthStr;
+    onCrmMonthChange(newMonthStr);
+  }
+
+  function onCrmMonthChange(monthVal) {
+    if (!monthVal) {
+      setCrmDatePreset('all');
+      return;
+    }
+    const parts = monthVal.split('-');
+    const y = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
+    if (!y || !m) return;
+
+    const bounds = getMonthRangeBounds(y, m);
+    crmFilterState.month = bounds.monthStr;
+    crmFilterState.startDate = bounds.startStr;
+    crmFilterState.endDate = bounds.endStr;
+
+    const now = new Date();
+    const thisBounds = getMonthRangeBounds(now.getFullYear(), now.getMonth() + 1);
+    const prevY = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+    const prevM = now.getMonth() === 0 ? 12 : now.getMonth();
+    const lastBounds = getMonthRangeBounds(prevY, prevM);
+
+    let matchedPreset = 'custom';
+    if (bounds.monthStr === thisBounds.monthStr) matchedPreset = 'this_month';
+    else if (bounds.monthStr === lastBounds.monthStr) matchedPreset = 'last_month';
+
+    crmFilterState.preset = matchedPreset;
+    document.getElementById('crm-filter-start').value = bounds.startStr;
+    document.getElementById('crm-filter-end').value = bounds.endStr;
+    updateCrmCapsuleActiveUI(matchedPreset);
+    refreshCrmViewByFilter();
+  }
+
+  function onCrmCustomDateChange() {
+    const startVal = document.getElementById('crm-filter-start').value || '';
+    const endVal = document.getElementById('crm-filter-end').value || '';
+    crmFilterState.startDate = startVal;
+    crmFilterState.endDate = endVal;
+
+    if (!startVal && !endVal) {
+      crmFilterState.preset = 'all';
+      crmFilterState.month = '';
+      document.getElementById('crm-filter-month').value = '';
+      updateCrmCapsuleActiveUI('all');
+    } else {
+      crmFilterState.preset = 'custom';
+      crmFilterState.month = '';
+      document.getElementById('crm-filter-month').value = '';
+      updateCrmCapsuleActiveUI('custom');
+    }
+    refreshCrmViewByFilter();
+  }
+
+  function isDateStrInRange(dStr, startDate, endDate) {
+    if (!startDate && !endDate) return true;
+    if (!dStr) return false;
+    if (startDate && dStr < startDate) return false;
+    if (endDate && dStr > endDate) return false;
+    return true;
+  }
+
+  function extractAllDatesFromText(rawText) {
+    const matches = String(rawText || '').match(/\d{4}[-\/]\d{1,2}[-\/]\d{1,2}/g) || [];
+    return matches.map(s => {
+      const p = s.split(/[-\/]/);
+      return `${p[0]}-${padTwoDigits(p[1])}-${padTwoDigits(p[2])}`;
+    });
+  }
+
+  function refreshCrmViewByFilter() {
+    const clients = crmCache.clients || [];
+    const { startDate, endDate } = crmFilterState;
+    const isAllRange = !startDate && !endDate;
+
+    let totalFriends = clients.length;
+    let newFriendsCount = 0;
+    let unfollowCount = 0;
+    let bookingCount = 0;
+    let orderCount = 0;
+    let revenueTotal = 0;
+
+    clients.forEach(c => {
+      const f = c.fields || {};
+      const firstDate = extractNormalizedDateStr(f['首次進線時間'] || '');
+      if (isAllRange || isDateStrInRange(firstDate, startDate, endDate)) {
+        newFriendsCount++;
+      }
+
+      // 退友數：檢查進度紀錄中的【退友紀錄】時間戳記
+      const progText = String(f['客戶/專案進度更新紀錄'] || '');
+      if (progText.includes('退友紀錄')) {
+        const blocks = progText.split(/\n-{3,}\n/);
+        const unfollowBlocks = blocks.filter(b => b.includes('退友紀錄'));
+        if (isAllRange) {
+          unfollowCount += unfollowBlocks.length;
+        } else {
+          unfollowBlocks.forEach(b => {
+            const dates = extractAllDatesFromText(b);
+            if (dates.some(d => isDateStrInRange(d, startDate, endDate))) {
+              unfollowCount++;
+            }
+          });
+        }
+      }
+
+      // 預約數（區間過篩）
+      const bookingText = String(f['預約紀錄'] || '').trim();
+      const rawBookingNum = Number(String(f['總預約次數'] || '0').replace(/[^\d.-]/g, '')) || 0;
+      if (isAllRange) {
+        bookingCount += Math.max(rawBookingNum, bookingText ? bookingText.split(/\n-{3,}\n/).filter(Boolean).length : 0);
+      } else if (bookingText) {
+        const bBlocks = bookingText.split(/\n-{3,}\n/).filter(Boolean);
+        bBlocks.forEach(b => {
+          const dates = extractAllDatesFromText(b);
+          if (dates.some(d => isDateStrInRange(d, startDate, endDate))) {
+            bookingCount++;
+          }
+        });
+      }
+
+      // 下單數與消費額（區間過篩）
+      const orderText = String(f['訂單紀錄'] || '').trim();
+      const rawOrderNum = Number(String(f['總下單次數'] || '0').replace(/[^\d.-]/g, '')) || 0;
+      const rawSpent = Number(String(f['消費總金額'] || '0').replace(/[^\d.-]/g, '')) || 0;
+
+      if (isAllRange) {
+        orderCount += Math.max(rawOrderNum, orderText ? orderText.split(/\n-{3,}\n/).filter(Boolean).length : 0);
+        revenueTotal += rawSpent;
+      } else if (orderText) {
+        const oBlocks = orderText.split(/\n-{3,}\n/).filter(Boolean);
+        oBlocks.forEach(b => {
+          const dates = extractAllDatesFromText(b);
+          if (dates.some(d => isDateStrInRange(d, startDate, endDate))) {
+            orderCount++;
+            const amtMatch = b.match(/(?:付款金額|總消費金額|金額)[：:\s]*NT\$?\s*([\d,]+)/i);
+            if (amtMatch && amtMatch[1]) {
+              revenueTotal += (Number(amtMatch[1].replace(/,/g, '')) || 0);
+            }
+          }
+        });
+      }
+    });
+
+    document.getElementById('crm-kpi-total-friends').innerText = totalFriends.toLocaleString('zh-TW');
+    document.getElementById('crm-kpi-new-friends').innerText = newFriendsCount.toLocaleString('zh-TW');
+    document.getElementById('crm-kpi-unfollow-friends').innerText = unfollowCount.toLocaleString('zh-TW');
+    document.getElementById('crm-kpi-bookings').innerText = bookingCount.toLocaleString('zh-TW');
+    document.getElementById('crm-kpi-orders').innerText = orderCount.toLocaleString('zh-TW');
+    document.getElementById('crm-kpi-revenue').innerText = formatCurrencyTwd(revenueTotal);
+
+    renderCrmList();
+  }
+
+  function loadCrmData(showNotice) {
+    requestBackend({ action: 'get_crm_data' })
+      .then(data => {
+        if (!data) return;
+        crmCache = data;
+        refreshCrmViewByFilter();
+        if (showNotice) showGxToast('已同步最新客戶管理資料');
+      })
+      .catch(err => {
+        console.error('CRM 載入失敗:', err);
+        showGxToast('讀取客戶資料異常');
+      });
+  }
+
+  let isCrmAiSyncing = false;
+  let isCrmStopRequested = false;
+  let crmBgPollTimer = null;
+
+  function setCrmSyncButtonsState(running) {
+    const syncBtn = document.getElementById('crm-ai-sync-btn');
+    const stopBtn = document.getElementById('crm-ai-stop-btn');
+    if (syncBtn) {
+      syncBtn.disabled = running;
+      syncBtn.style.opacity = running ? '0.45' : '1';
+    }
+    if (stopBtn) {
+      stopBtn.style.display = running ? 'inline-flex' : 'none';
+    }
+  }
+
+  function appendCrmSyncLog(lineText) {
+    const logBox = document.getElementById('crm-sync-log-list');
+    if (!logBox) return;
+    const item = document.createElement('div');
+    item.className = 'crm-sync-log-item';
+    const now = new Date();
+    const tStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    item.innerText = `[${tStr}] ${lineText}`;
+    logBox.insertBefore(item, logBox.firstChild);
+  }
+
+  function updateCrmSyncMonitorUI(params) {
+    const monitorEl = document.getElementById('crm-sync-monitor');
+    if (!monitorEl) return;
+    monitorEl.style.display = 'flex';
+
+    if (params.phase !== undefined) {
+      document.getElementById('crm-sync-phase').innerText = params.phase;
+    }
+    if (params.total !== undefined && params.completed !== undefined) {
+      const total = Number(params.total) || 0;
+      const done = Number(params.completed) || 0;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 100;
+      document.getElementById('crm-sync-counter').innerText = `總計 ${total} 個項目 ｜ 已完成 ${done} 個`;
+      document.getElementById('crm-sync-percent').innerText = `${pct}%`;
+    }
+    if (params.keyStatus !== undefined) {
+      document.getElementById('crm-sync-key-status').innerText = params.keyStatus;
+    }
+    if (params.judgeStatus !== undefined) {
+      document.getElementById('crm-sync-judge-status').innerText = params.judgeStatus;
+    }
+    if (params.writeStatus !== undefined) {
+      document.getElementById('crm-sync-write-status').innerText = params.writeStatus;
+    }
+    if (Array.isArray(params.logs) && params.logs.length > 0) {
+      const logBox = document.getElementById('crm-sync-log-list');
+      if (logBox) {
+        logBox.innerHTML = params.logs.map(line => `<div class="crm-sync-log-item">${escapeHtmlText(line)}</div>`).join('');
+      }
+    }
+  }
+
+  function startCrmBgStatusPolling() {
+    if (crmBgPollTimer) clearInterval(crmBgPollTimer);
+    crmBgPollTimer = setInterval(() => {
+      syncCrmBackgroundStatus(true);
+    }, 4500);
+  }
+
+  function stopCrmBgStatusPolling() {
+    if (crmBgPollTimer) {
+      clearInterval(crmBgPollTimer);
+      crmBgPollTimer = null;
+    }
+  }
+
+  function syncCrmBackgroundStatus(fromPolling) {
+    requestBackend({ action: 'get_crm_sync_status' })
+      .then(st => {
+        if (!st || st.status === 'IDLE') return;
+        // 若前端正在主動逐筆推進，則由前景迴圈主導畫面更新
+        if (isCrmAiSyncing) return;
+
+        if (st.isRunning && st.status === 'RUNNING') {
+          setCrmSyncButtonsState(true);
+          updateCrmSyncMonitorUI(st);
+          loadCrmData(false);
+          if (!crmBgPollTimer) startCrmBgStatusPolling();
+        } else {
+          stopCrmBgStatusPolling();
+          setCrmSyncButtonsState(false);
+          if (st.status === 'STOPPED' || st.status === 'COMPLETED' || fromPolling) {
+            updateCrmSyncMonitorUI(st);
+            loadCrmData(false);
+          }
+        }
+      })
+      .catch(err => console.error('讀取 CRM 背景狀態異常:', err));
+  }
+
+  async function stopAiFullCrmSync() {
+    isCrmStopRequested = true;
+    stopCrmBgStatusPolling();
+    showGxToast('正在安全停止解析與寫入...');
+
+    try {
+      const pausedRes = await requestBackend({ action: 'stop_bg_crm_sync' });
+      isCrmAiSyncing = false;
+      setCrmSyncButtonsState(false);
+      if (pausedRes) {
+        updateCrmSyncMonitorUI(pausedRes);
+      }
+      loadCrmData(false);
+      showGxToast('已停止解析，下次點擊將從未完成項目繼續');
+    } catch (err) {
+      console.error('停止 CRM 同步異常:', err);
+      isCrmAiSyncing = false;
+      setCrmSyncButtonsState(false);
+      showGxToast('已發出停止指令');
+    }
+  }
+
+  async function triggerAiFullCrmSync() {
+    if (isCrmAiSyncing) {
+      showGxToast('AI 正在逐筆解析與寫入中，可隨時點擊停止圖示暫停');
+      return;
+    }
+
+    isCrmStopRequested = false;
+    isCrmAiSyncing = true;
+    setCrmSyncButtonsState(true);
+
+    const logBox = document.getElementById('crm-sync-log-list');
+    if (logBox) logBox.innerHTML = '';
+
+    updateCrmSyncMonitorUI({
+      phase: '正在檢查斷點進度並啟動雲端背景接力保護...',
+      total: 0,
+      completed: 0,
+      keyStatus: '讀取參數設定金鑰池中',
+      judgeStatus: '比對已完成指紋與待解析資料列中',
+      writeStatus: '準備從斷點續跑寫入客戶管理'
+    });
+
+    try {
+      // 1. 先在雲端掛載背景接力保護（確保關閉瀏覽器後雲端仍會接續跑完）
+      const bgStartRes = await requestBackend({ action: 'start_bg_crm_sync' });
+      if (bgStartRes && bgStartRes.status === 'COMPLETED') {
+        updateCrmSyncMonitorUI(bgStartRes);
+        isCrmAiSyncing = false;
+        setCrmSyncButtonsState(false);
+        loadCrmData(false);
+        showGxToast('所有客戶皆已解析完成，無需重複執行');
+        return;
+      }
+
+      // 2. 取得尚未完成的剩餘任務佇列（斷點續跑）
+      const queueRes = await requestBackend({ action: 'prepare_crm_sync_queue' });
+      if (!queueRes || queueRes.status === 'error') {
+        throw new Error((queueRes && queueRes.msg) ? queueRes.msg : '佇列盤點失敗');
+      }
+
+      const tasks = queueRes.tasks || [];
+      const grandTotal = queueRes.grandTotal || tasks.length;
+      const skippedCount = queueRes.skippedCount || 0;
+
+      if (tasks.length === 0) {
+        await requestBackend({ action: 'stop_bg_crm_sync' });
+        updateCrmSyncMonitorUI({
+          phase: `全部完成（共 ${grandTotal} 個皆已同步至最新）`,
+          total: grandTotal,
+          completed: grandTotal,
+          keyStatus: `可用金鑰池共 ${queueRes.keyPoolCount || 0} 組（免調用）`,
+          judgeStatus: '所有項目皆已完成過最新判讀',
+          writeStatus: '客戶管理無需異動'
+        });
+        isCrmAiSyncing = false;
+        setCrmSyncButtonsState(false);
+        loadCrmData(false);
+        return;
+      }
+
+      appendCrmSyncLog(`斷點盤點完成：總計 ${grandTotal} 個，已跳過 ${skippedCount} 個完成項，本次接續處理 ${tasks.length} 個（雲端背景接力已同步開啟）`);
+
+      let completedCount = skippedCount;
+      for (let idx = 0; idx < tasks.length; idx++) {
+        if (isCrmStopRequested) {
+          break;
+        }
+
+        const task = tasks[idx];
+        const seqLabel = `${completedCount + 1} / ${grandTotal}`;
+
+        updateCrmSyncMonitorUI({
+          phase: `正在解析（${seqLabel}）：${task.targetName}`,
+          total: grandTotal,
+          completed: completedCount,
+          keyStatus: '正在輪調下一把 Gemini API Key...',
+          judgeStatus: task.taskType === 'warroom'
+            ? '正在比對老闆戰情指令與現有客戶名錄...'
+            : `正在讀取互動紀錄第 ${task.rowIndex} 列對話與訂單線索...`,
+          writeStatus: '等待判讀完成後寫入客戶管理...'
+        });
+
+        const stepRes = await requestBackend({
+          action: 'process_single_crm_sync_task',
+          fromFrontend: true,
+          taskType: task.taskType,
+          rowIndex: task.rowIndex,
+          userId: task.userId
+        });
+
+        if (isCrmStopRequested) {
+          break;
+        }
+
+        completedCount++;
+        const kStat = (stepRes && stepRes.keyStatus) ? stepRes.keyStatus : '輪調完成';
+        const jStat = (stepRes && stepRes.judgeStatus) ? stepRes.judgeStatus : '判讀完成';
+        const wStat = (stepRes && stepRes.writeStatus) ? stepRes.writeStatus : '已完成寫入';
+
+        updateCrmSyncMonitorUI({
+          phase: completedCount >= grandTotal
+            ? `全部解析與寫入完成（共 ${grandTotal} 個）`
+            : `已完成（${completedCount} / ${grandTotal}）：${task.targetName}`,
+          total: grandTotal,
+          completed: completedCount,
+          keyStatus: kStat,
+          judgeStatus: jStat,
+          writeStatus: wStat
+        });
+
+        appendCrmSyncLog(`(${completedCount}/${grandTotal}) ${task.targetName}｜${kStat}｜${jStat}｜${wStat}`);
+
+        // 每完成一筆即時載入最新客戶列表到前端顯示
+        loadCrmData(false);
+      }
+
+      if (!isCrmStopRequested && completedCount >= grandTotal) {
+        // 全部跑完後關閉背景接力排程並記錄完成狀態
+        await requestBackend({ action: 'start_bg_crm_sync' });
+        showGxToast(`AI 同步全部完成（共處理 ${grandTotal} 個項目）`);
+      }
+    } catch (err) {
+      console.error('AI 逐筆同步 CRM 異常:', err);
+      updateCrmSyncMonitorUI({
+        phase: '同步流程暫時中斷（雲端背景接力仍會在 1 分鐘內自動接手）',
+        keyStatus: '前端連線中斷，雲端背景排程接手中',
+        judgeStatus: err.message || '網路波動',
+        writeStatus: '已完成的資料皆已安全保存'
+      });
+      appendCrmSyncLog(`前景連線波動：${err.message || '雲端背景排程將於 1 分鐘內自動接續處理'}`);
+    } finally {
+      isCrmAiSyncing = false;
+      if (!isCrmStopRequested) {
+        syncCrmBackgroundStatus(false);
+      } else {
+        setCrmSyncButtonsState(false);
+      }
+    }
+  }
+
+  function renderCrmList() {
+    const listEl = document.getElementById('crm-card-list');
+    if (!listEl) return;
+    const kw = (document.getElementById('crm-search-input').value || '').trim().toLowerCase();
+    const clients = crmCache.clients || [];
+
+    if (clients.length === 0) {
+      listEl.innerHTML = '<div style="padding: 36px 20px; text-align: center; color: #999; font-size: 15px;">沒有資訊顯示</div>';
+      return;
+    }
+
+    const filtered = clients.filter(c => {
+      if (!kw) return true;
+      const f = c.fields || {};
+      return Object.values(f).some(v => String(v || '').toLowerCase().includes(kw));
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div style="padding: 36px 20px; text-align: center; color: #999; font-size: 15px;">沒有資訊顯示</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(c => {
+      const f = c.fields || {};
+      const displayName = f['客戶名'] || f['聊天稱呼'] || f['聯絡人姓名'] || f['Email / Line ID'] || f['進線ID'] || '沒有資訊顯示';
+      const subText = [f['聯絡人所屬單位'], f['聯絡人職稱'], f['聯繫人電話'], f['聯繫人Email'] || f['Email / Line ID']]
+        .filter(Boolean)
+        .join(' · ');
+      const spent = Number(String(f['消費總金額'] || '0').replace(/[^\d.-]/g, '')) || 0;
+      const orders = f['總下單次數'] || '0';
+      const bookings = f['總預約次數'] || '0';
+      const turns = f['訊息互動總次數'] || '0';
+      const source = f['如何得知我們？'] || '';
+      const clientType = f['客戶類型'] || '個人';
+
+      return `
+        <div class="data-card">
+          <div class="data-card-header">
+            <div class="data-card-title-group">
+              <div class="data-card-title">${escapeHtmlText(displayName)}</div>
+              <div class="data-card-sub">${escapeHtmlText(subText || '尚未建立聯絡方式')}</div>
+            </div>
+            <div class="data-card-actions">
+              <button type="button" class="line-icon-action-btn" onclick="openCrmModal(${c.positionIndex})" title="檢視與編輯" aria-label="檢視與編輯">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div class="tag-pill-row">
+            <span class="tag-pill">${escapeHtmlText(clientType)}</span>
+            <span class="tag-pill income">消費 ${formatCurrencyTwd(spent)}</span>
+            <span class="tag-pill">下單 ${escapeHtmlText(orders)} 次</span>
+            <span class="tag-pill">預約 ${escapeHtmlText(bookings)} 次</span>
+            <span class="tag-pill">互動 ${escapeHtmlText(turns)} 次</span>
+            ${source ? `<span class="tag-pill">來源：${escapeHtmlText(source)}</span>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openCrmModal(positionIndex) {
+    editingCrmPositionIndex = positionIndex || null;
+    const modal = document.getElementById('crm-modal');
+    const historySection = document.getElementById('crm-history-section');
+    const historyBox = document.getElementById('crm-f-history-box');
+
+    if (editingCrmPositionIndex) {
+      const target = (crmCache.clients || []).find(c => c.positionIndex === editingCrmPositionIndex);
+      const f = target ? (target.fields || {}) : {};
+      document.getElementById('crm-modal-title').innerText = '編輯客戶檔案';
+      document.getElementById('crm-f-nickname').value = f['聊天稱呼'] || '';
+      document.getElementById('crm-f-type').value = f['客戶類型'] || '個人';
+      document.getElementById('crm-f-clientname').value = f['客戶名'] || '';
+      document.getElementById('crm-f-contact').value = f['聯絡人姓名'] || '';
+      document.getElementById('crm-f-phone').value = f['聯繫人電話'] || '';
+      document.getElementById('crm-f-email').value = f['聯繫人Email'] || '';
+      document.getElementById('crm-f-uid').value = f['Email / Line ID'] || '';
+      document.getElementById('crm-f-org').value = f['聯絡人所屬單位'] || '';
+      document.getElementById('crm-f-title').value = f['聯絡人職稱'] || '';
+      document.getElementById('crm-f-address').value = f['通訊地址'] || '';
+      document.getElementById('crm-f-source').value = f['如何得知我們？'] || '';
+      document.getElementById('crm-f-new-progress').value = '';
+
+      const logs = [
+        f['預約紀錄'] ? `【預約紀錄】\n${f['預約紀錄']}` : '',
+        f['訂單紀錄'] ? `【訂單紀錄】\n${f['訂單紀錄']}` : '',
+        f['服務紀錄'] ? `【服務紀錄】\n${f['服務紀錄']}` : '',
+        f['客戶/專案進度更新紀錄'] ? `【專案進度】\n${f['客戶/專案進度更新紀錄']}` : ''
+      ].filter(Boolean).join('\n\n--------------------\n\n');
+
+      if (logs) {
+        historySection.style.display = 'flex';
+        historyBox.innerText = logs;
+      } else {
+        historySection.style.display = 'none';
+        historyBox.innerText = '';
+      }
+    } else {
+      document.getElementById('crm-modal-title').innerText = '新增客戶建檔';
+      ['crm-f-nickname', 'crm-f-clientname', 'crm-f-contact', 'crm-f-phone', 'crm-f-email', 'crm-f-uid', 'crm-f-org', 'crm-f-title', 'crm-f-address', 'crm-f-source', 'crm-f-new-progress'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('crm-f-type').value = '個人';
+      historySection.style.display = 'none';
+      historyBox.innerText = '';
+    }
+
+    modal.classList.add('open');
+  }
+
+  function closeCrmModal() {
+    document.getElementById('crm-modal').classList.remove('open');
+    editingCrmPositionIndex = null;
+  }
+
+  function submitCrmForm() {
+    const saveBtn = document.getElementById('crm-save-btn');
+    saveBtn.disabled = true;
+
+    const updates = {
+      '聊天稱呼': document.getElementById('crm-f-nickname').value.trim(),
+      '客戶類型': document.getElementById('crm-f-type').value,
+      '客戶名': document.getElementById('crm-f-clientname').value.trim(),
+      '聯絡人姓名': document.getElementById('crm-f-contact').value.trim(),
+      '聯繫人電話': document.getElementById('crm-f-phone').value.trim(),
+      '聯繫人Email': document.getElementById('crm-f-email').value.trim(),
+      'Email / Line ID': document.getElementById('crm-f-uid').value.trim(),
+      '聯絡人所屬單位': document.getElementById('crm-f-org').value.trim(),
+      '聯絡人職稱': document.getElementById('crm-f-title').value.trim(),
+      '通訊地址': document.getElementById('crm-f-address').value.trim(),
+      '如何得知我們？': document.getElementById('crm-f-source').value.trim()
+    };
+
+    const newProgress = document.getElementById('crm-f-new-progress').value.trim();
+    if (newProgress) {
+      const now = new Date();
+      const stamp = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} - ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+      updates['客戶/專案進度更新紀錄'] = `（${stamp}）\n${newProgress}`;
+    }
+
+    requestBackend({
+      action: 'update_crm_record',
+      positionIndex: editingCrmPositionIndex,
+      userId: updates['Email / Line ID'],
+      appendMode: true,
+      updates: updates
+    })
+      .then(res => {
+        saveBtn.disabled = false;
+        closeCrmModal();
+        showGxToast((res && res.msg) ? res.msg : '客戶檔案已同步儲存');
+        loadCrmData(false);
+      })
+      .catch(err => {
+        saveBtn.disabled = false;
+        console.error('儲存 CRM 失敗:', err);
+        showGxToast('儲存客戶資料失敗');
+      });
+  }
+
+  // ==========================================
+  // 帳務（收支明細 + 收支目標）前後端連動與時間篩選引擎
+  // ==========================================
+  let financeFilterState = {
+    preset: 'all',
+    month: '',
+    startDate: '',
+    endDate: ''
+  };
+
+  function padTwoDigits(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function getMonthRangeBounds(year, month1Based) {
+    const startStr = `${year}-${padTwoDigits(month1Based)}-01`;
+    const lastDay = new Date(year, month1Based, 0).getDate();
+    const endStr = `${year}-${padTwoDigits(month1Based)}-${padTwoDigits(lastDay)}`;
+    return {
+      monthStr: `${year}-${padTwoDigits(month1Based)}`,
+      startStr: startStr,
+      endStr: endStr
+    };
+  }
+
+  function updateFinanceCapsuleActiveUI(presetName) {
+    ['all', 'this_month', 'last_month'].forEach(key => {
+      const btnId = key === 'all' ? 'fin-cap-all' : (key === 'this_month' ? 'fin-cap-this' : 'fin-cap-last');
+      const btn = document.getElementById(btnId);
+      if (btn) btn.classList.toggle('active', key === presetName);
+    });
+  }
+
+  function setFinanceDatePreset(preset) {
+    financeFilterState.preset = preset;
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth() + 1;
+
+    if (preset === 'all') {
+      financeFilterState.month = '';
+      financeFilterState.startDate = '';
+      financeFilterState.endDate = '';
+    } else if (preset === 'this_month') {
+      const bounds = getMonthRangeBounds(curYear, curMonth);
+      financeFilterState.month = bounds.monthStr;
+      financeFilterState.startDate = bounds.startStr;
+      financeFilterState.endDate = bounds.endStr;
+    } else if (preset === 'last_month') {
+      const prevYear = curMonth === 1 ? curYear - 1 : curYear;
+      const prevMonth = curMonth === 1 ? 12 : curMonth - 1;
+      const bounds = getMonthRangeBounds(prevYear, prevMonth);
+      financeFilterState.month = bounds.monthStr;
+      financeFilterState.startDate = bounds.startStr;
+      financeFilterState.endDate = bounds.endStr;
+    }
+
+    const monthInput = document.getElementById('fin-filter-month');
+    const startInput = document.getElementById('fin-filter-start');
+    const endInput = document.getElementById('fin-filter-end');
+    if (monthInput) monthInput.value = financeFilterState.month;
+    if (startInput) startInput.value = financeFilterState.startDate;
+    if (endInput) endInput.value = financeFilterState.endDate;
+
+    updateFinanceCapsuleActiveUI(preset);
+    refreshFinanceViewByFilter();
+  }
+
+  function stepFinanceMonth(delta) {
+    const mEl = document.getElementById('fin-filter-month');
+    let baseYear, baseMonth;
+    if (mEl && mEl.value && mEl.value.includes('-')) {
+      const parts = mEl.value.split('-');
+      baseYear = parseInt(parts[0], 10);
+      baseMonth = parseInt(parts[1], 10);
+    } else {
+      const now = new Date();
+      baseYear = now.getFullYear();
+      baseMonth = now.getMonth() + 1;
+    }
+
+    let nextMonth = baseMonth + delta;
+    let nextYear = baseYear;
+    while (nextMonth < 1) {
+      nextMonth += 12;
+      nextYear -= 1;
+    }
+    while (nextMonth > 12) {
+      nextMonth -= 12;
+      nextYear += 1;
+    }
+
+    const newMonthStr = `${nextYear}-${padTwoDigits(nextMonth)}`;
+    if (mEl) mEl.value = newMonthStr;
+    onFinanceMonthChange(newMonthStr);
+  }
+
+  function onFinanceMonthChange(monthVal) {
+    if (!monthVal) {
+      setFinanceDatePreset('all');
+      return;
+    }
+    const parts = monthVal.split('-');
+    const y = parseInt(parts[0], 10);
+    const m = parseInt(parts[1], 10);
+    if (!y || !m) return;
+
+    const bounds = getMonthRangeBounds(y, m);
+    financeFilterState.month = bounds.monthStr;
+    financeFilterState.startDate = bounds.startStr;
+    financeFilterState.endDate = bounds.endStr;
+
+    const now = new Date();
+    const thisBounds = getMonthRangeBounds(now.getFullYear(), now.getMonth() + 1);
+    const prevY = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+    const prevM = now.getMonth() === 0 ? 12 : now.getMonth();
+    const lastBounds = getMonthRangeBounds(prevY, prevM);
+
+    let matchedPreset = 'custom';
+    if (bounds.monthStr === thisBounds.monthStr) matchedPreset = 'this_month';
+    else if (bounds.monthStr === lastBounds.monthStr) matchedPreset = 'last_month';
+
+    financeFilterState.preset = matchedPreset;
+    document.getElementById('fin-filter-start').value = bounds.startStr;
+    document.getElementById('fin-filter-end').value = bounds.endStr;
+    updateFinanceCapsuleActiveUI(matchedPreset);
+    refreshFinanceViewByFilter();
+  }
+
+  function onFinanceCustomDateChange() {
+    const startVal = document.getElementById('fin-filter-start').value || '';
+    const endVal = document.getElementById('fin-filter-end').value || '';
+    financeFilterState.startDate = startVal;
+    financeFilterState.endDate = endVal;
+
+    if (!startVal && !endVal) {
+      financeFilterState.preset = 'all';
+      financeFilterState.month = '';
+      document.getElementById('fin-filter-month').value = '';
+      updateFinanceCapsuleActiveUI('all');
+    } else {
+      financeFilterState.preset = 'custom';
+      financeFilterState.month = '';
+      document.getElementById('fin-filter-month').value = '';
+      updateFinanceCapsuleActiveUI('custom');
+    }
+    refreshFinanceViewByFilter();
+  }
+
+  function extractNormalizedDateStr(ts) {
+    const m = String(ts || '').match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+    if (!m) return '';
+    return `${m[1]}-${padTwoDigits(m[2])}-${padTwoDigits(m[3])}`;
+  }
+
+  function getDateFilteredLedgerItems() {
+    const allItems = financeCache.ledger || [];
+    const { startDate, endDate } = financeFilterState;
+    if (!startDate && !endDate) return allItems;
+
+    return allItems.filter(it => {
+      const dStr = extractNormalizedDateStr(it.timestamp);
+      if (!dStr) return false;
+      if (startDate && dStr < startDate) return false;
+      if (endDate && dStr > endDate) return false;
+      return true;
+    });
+  }
+
+  function refreshFinanceViewByFilter() {
+    const filteredByDate = getDateFilteredLedgerItems();
+    let totalIncome = 0;
+    let totalExpense = 0;
+    const incomeByCat = {};
+    const expenseByCat = {};
+
+    filteredByDate.forEach(it => {
+      const amt = Number(it.amount) || 0;
+      const cat = it.category || '未分類';
+      if (it.type === '收入') {
+        totalIncome += amt;
+        incomeByCat[cat] = (incomeByCat[cat] || 0) + amt;
+      } else if (it.type === '支出') {
+        totalExpense += amt;
+        expenseByCat[cat] = (expenseByCat[cat] || 0) + amt;
+      }
+    });
+
+    // 即時動態重算「收入目標總額」（支援樂觀 UI 新增/編輯/刪除後秒級重算達成率）
+    const incTargets = financeCache.incomeTargets || [];
+    const totalIncomeGoal = incTargets.reduce((acc, item) => acc + (Number(item.target) || 0), 0);
+    const achievementRate = totalIncomeGoal > 0 ? Math.round((totalIncome / totalIncomeGoal) * 1000) / 10 : 0;
+
+    document.getElementById('fin-kpi-income').innerText = formatCurrencyTwd(totalIncome);
+    document.getElementById('fin-kpi-expense').innerText = formatCurrencyTwd(totalExpense);
+    document.getElementById('fin-kpi-net').innerText = formatCurrencyTwd(totalIncome - totalExpense);
+    document.getElementById('fin-kpi-rate').innerText = achievementRate + '%';
+
+    const summaryEl = document.getElementById('budget-accordion-summary');
+    if (summaryEl) {
+      const expCount = (financeCache.expenseBudgets || []).length;
+      if (incTargets.length === 0 && expCount === 0) {
+        summaryEl.innerText = '尚未設定目標，點擊展開新增';
+      } else {
+        summaryEl.innerText = `共 ${incTargets.length} 項收入目標、${expCount} 項支出預算（點擊展開）`;
+      }
+    }
+
+    renderBudgetList(incomeByCat, expenseByCat);
+    renderLedgerList(filteredByDate);
+  }
+
+  // 第一區摺疊控制：預設收合、點一下展開、點別處自動收合
+  function toggleBudgetAccordion(event) {
+    if (event) event.stopPropagation();
+    const box = document.getElementById('budget-accordion-box');
+    if (box) box.classList.toggle('expanded');
+  }
+
+  function expandBudgetAccordion() {
+    const box = document.getElementById('budget-accordion-box');
+    if (box) box.classList.add('expanded');
+  }
+
+  function collapseBudgetAccordion() {
+    const box = document.getElementById('budget-accordion-box');
+    if (box && box.classList.contains('expanded')) {
+      box.classList.remove('expanded');
+    }
+  }
+
+  // ==========================================
+  // CRM 群發訊息與 AI 日誌摺疊控制引擎
+  // ==========================================
+  let broadcastRecipients = [];
+  let broadcastClockTimer = null;
+
+  function formatLiveBroadcastClock() {
+    const d = new Date();
+    return `${d.getFullYear()}/${padTwoDigits(d.getMonth() + 1)}/${padTwoDigits(d.getDate())}-${padTwoDigits(d.getHours())}:${padTwoDigits(d.getMinutes())}:${padTwoDigits(d.getSeconds())}`;
+  }
+
+  function startBroadcastLiveClock() {
+    const timeEl = document.getElementById('crm-bc-time');
+    if (timeEl) timeEl.value = formatLiveBroadcastClock();
+    if (broadcastClockTimer) clearInterval(broadcastClockTimer);
+    broadcastClockTimer = setInterval(() => {
+      const el = document.getElementById('crm-bc-time');
+      if (el) el.value = formatLiveBroadcastClock();
+    }, 1000);
+  }
+
+  function toggleBroadcastAccordion(event) {
+    if (event) event.stopPropagation();
+    const box = document.getElementById('crm-broadcast-box');
+    if (!box) return;
+    const willOpen = !box.classList.contains('expanded');
+    box.classList.toggle('expanded', willOpen);
+    if (willOpen) {
+      startBroadcastLiveClock();
+    } else {
+      closeBroadcastDropdown();
+    }
+  }
+
+  function collapseBroadcastAccordion() {
+    const box = document.getElementById('crm-broadcast-box');
+    if (box && box.classList.contains('expanded')) {
+      box.classList.remove('expanded');
+    }
+    closeBroadcastDropdown();
+  }
+
+  function toggleCrmSyncMonitor(event) {
+    if (event) event.stopPropagation();
+    const monitor = document.getElementById('crm-sync-monitor');
+    if (monitor) monitor.classList.toggle('expanded');
+  }
+
+  function collapseCrmSyncMonitor() {
+    const monitor = document.getElementById('crm-sync-monitor');
+    if (monitor && monitor.classList.contains('expanded')) {
+      monitor.classList.remove('expanded');
+    }
+  }
+
+  function getBroadcastCandidateList() {
+    const clients = crmCache.clients || [];
+    const list = [];
+    const seen = new Set();
+    clients.forEach(c => {
+      const f = c.fields || {};
+      const uid = String(f['Email / Line ID'] || f['聯繫人Email'] || '').trim();
+      if (!uid || seen.has(uid)) return;
+      seen.add(uid);
+      const colB = String(f['聊天稱呼'] || '').trim();
+      const colC = String(f['客戶名'] || f['聯絡人姓名'] || '').trim();
+      const bcLabel = [colB, colC].filter(Boolean).join('｜') || uid;
+      list.push({
+        userId: uid,
+        displayName: colB || colC || uid,
+        bcLabel: bcLabel
+      });
+    });
+    return list;
+  }
+
+  function renderBroadcastSelectedTags() {
+    const box = document.getElementById('crm-bc-selected-tags');
+    const summaryEl = document.getElementById('crm-bc-summary');
+    if (summaryEl) {
+      summaryEl.innerText = broadcastRecipients.length > 0
+        ? `已選取 ${broadcastRecipients.length} 位發送對象（點擊展開編輯）`
+        : '點擊展開設定發送對象與純文字群發訊息';
+    }
+    if (!box) return;
+    box.innerHTML = broadcastRecipients.map(r => `
+      <span class="bc-recipient-chip">
+        <span>${escapeHtmlText(r.bcLabel)}</span>
+        <button type="button" class="bc-chip-remove" onclick="removeBroadcastRecipient('${escapeHtmlText(r.userId)}', event)" title="移除此對象" aria-label="移除此對象">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </span>
+    `).join('');
+  }
+
+  function openBroadcastDropdown() {
+    filterBroadcastDropdown();
+    const menu = document.getElementById('crm-bc-dropdown');
+    if (menu) menu.classList.add('open');
+  }
+
+  function closeBroadcastDropdown() {
+    const menu = document.getElementById('crm-bc-dropdown');
+    if (menu) menu.classList.remove('open');
+  }
+
+  function filterBroadcastDropdown() {
+    const menu = document.getElementById('crm-bc-dropdown');
+    const input = document.getElementById('crm-bc-recipient-input');
+    if (!menu) return;
+    const kw = (input ? input.value : '').trim().toLowerCase();
+    const candidates = getBroadcastCandidateList();
+    const selectedIds = new Set(broadcastRecipients.map(r => r.userId));
+
+    const filtered = candidates.filter(c => {
+      if (selectedIds.has(c.userId)) return false;
+      if (!kw) return true;
+      return c.bcLabel.toLowerCase().includes(kw) || c.userId.toLowerCase().includes(kw);
+    });
+
+    if (filtered.length === 0) {
+      menu.innerHTML = '<div onclick="event.stopPropagation()" style="padding: 12px 14px; font-size: 13px; color: #999; text-align: center;">沒有可選取的符合客戶名單</div>';
+    } else {
+      menu.innerHTML = filtered.map(c => `
+        <div class="bc-dropdown-item" onclick="addBroadcastRecipient('${escapeHtmlText(c.userId)}', event)">
+          <span>${escapeHtmlText(c.bcLabel)}</span>
+          <span style="font-size: 12px; color: #999;">${escapeHtmlText(c.userId.substring(0, 14))}</span>
+        </div>
+      `).join('');
+    }
+    menu.classList.add('open');
+  }
+
+  function addBroadcastRecipient(userId, event) {
+    if (event) event.stopPropagation();
+    const candidates = getBroadcastCandidateList();
+    const found = candidates.find(c => c.userId === userId);
+    if (!found) return;
+    if (!broadcastRecipients.some(r => r.userId === userId)) {
+      broadcastRecipients.push(found);
+      renderBroadcastSelectedTags();
+    }
+    const input = document.getElementById('crm-bc-recipient-input');
+    if (input) input.value = '';
+    filterBroadcastDropdown();
+  }
+
+  function removeBroadcastRecipient(userId, event) {
+    if (event) event.stopPropagation();
+    broadcastRecipients = broadcastRecipients.filter(r => r.userId !== userId);
+    renderBroadcastSelectedTags();
+    const menu = document.getElementById('crm-bc-dropdown');
+    if (menu && menu.classList.contains('open')) {
+      filterBroadcastDropdown();
+    }
+  }
+
+  function selectAllBroadcastRecipients(event) {
+    if (event) event.stopPropagation();
+    const candidates = getBroadcastCandidateList();
+    if (candidates.length === 0) {
+      showGxToast('目前客戶管理尚無可帶入的客戶名單');
+      return;
+    }
+    broadcastRecipients = candidates.slice();
+    renderBroadcastSelectedTags();
+    closeBroadcastDropdown();
+    showGxToast(`已全選帶入 ${broadcastRecipients.length} 位客戶名單`);
+  }
+
+  let broadcastPendingFiles = [];
+
+  function handleBroadcastFilesSelect(event) {
+    if (event) event.stopPropagation();
+    const fileList = event.target.files;
+    if (!fileList || fileList.length === 0) return;
+
+    Array.from(fileList).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const base64Str = String(ev.target.result || '').split(',')[1] || '';
+        if (!base64Str) return;
+        broadcastPendingFiles.push({
+          id: 'bcf_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+          fileName: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          sizeKb: Math.max(1, Math.round(file.size / 1024)),
+          base64: base64Str
+        });
+        renderBroadcastFilesList();
+      };
+      reader.readAsDataURL(file);
+    });
+    event.target.value = '';
+  }
+
+  function removeBroadcastFile(fileId, event) {
+    if (event) event.stopPropagation();
+    broadcastPendingFiles = broadcastPendingFiles.filter(f => f.id !== fileId);
+    renderBroadcastFilesList();
+  }
+
+  function renderBroadcastFilesList() {
+    const box = document.getElementById('crm-bc-files-list');
+    if (!box) return;
+    box.innerHTML = broadcastPendingFiles.map(f => `
+      <span class="bc-recipient-chip">
+        <span>${escapeHtmlText(f.fileName)} (${f.sizeKb} KB)</span>
+        <button type="button" class="bc-chip-remove" onclick="removeBroadcastFile('${escapeHtmlText(f.id)}', event)" title="移除此檔案" aria-label="移除此檔案">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </span>
+    `).join('');
+  }
+
+  function updateBroadcastProgressUI(params) {
+    const card = document.getElementById('crm-bc-progress-card');
+    if (!card) return;
+    card.style.display = 'flex';
+    if (params.phase !== undefined) document.getElementById('crm-bc-prog-phase').innerText = params.phase;
+    if (params.total !== undefined && params.completed !== undefined) {
+      const t = Number(params.total) || 0;
+      const d = Number(params.completed) || 0;
+      const pct = t > 0 ? Math.round((d / t) * 100) : 100;
+      document.getElementById('crm-bc-prog-counter').innerText = `總計 ${t} 位對象 ｜ 已完成 ${d} 位`;
+      document.getElementById('crm-bc-prog-percent').innerText = `${pct}%`;
+    }
+    if (params.driveStatus !== undefined) document.getElementById('crm-bc-prog-drive').innerText = params.driveStatus;
+    if (params.sendStatus !== undefined) document.getElementById('crm-bc-prog-send').innerText = params.sendStatus;
+  }
+
+  function clearBroadcastField(fieldKey, event) {
+    if (event) event.stopPropagation();
+    if (fieldKey === 'time') {
+      startBroadcastLiveClock();
+      showGxToast('已重設為當下最新時間');
+    } else if (fieldKey === 'subject') {
+      const subEl = document.getElementById('crm-bc-subject');
+      if (subEl) subEl.value = '';
+      showGxToast('已清空主旨標題');
+    } else if (fieldKey === 'content') {
+      const el = document.getElementById('crm-bc-content');
+      if (el) el.value = '';
+      showGxToast('已清空發送訊息內容');
+    } else if (fieldKey === 'files') {
+      broadcastPendingFiles = [];
+      const fInput = document.getElementById('crm-bc-file-input');
+      if (fInput) fInput.value = '';
+      renderBroadcastFilesList();
+      showGxToast('已清空所有夾帶檔案');
+    } else if (fieldKey === 'recipients') {
+      broadcastRecipients = [];
+      const input = document.getElementById('crm-bc-recipient-input');
+      if (input) input.value = '';
+      renderBroadcastSelectedTags();
+      closeBroadcastDropdown();
+      showGxToast('已清空所有發送對象');
+    }
+  }
+
+  async function submitCrmBroadcast(event) {
+    if (event) event.stopPropagation();
+    const subjectEl = document.getElementById('crm-bc-subject');
+    const contentEl = document.getElementById('crm-bc-content');
+    const subjectText = subjectEl ? subjectEl.value.trim() : '';
+    const messageText = contentEl ? contentEl.value.trim() : '';
+
+    if (!subjectText) {
+      showGxToast('請先填寫主旨標題');
+      return;
+    }
+    if (!messageText && broadcastPendingFiles.length === 0) {
+      showGxToast('請填寫訊息內容或夾帶至少一個檔案');
+      return;
+    }
+    if (broadcastRecipients.length === 0) {
+      showGxToast('請至少選取一位發送對象');
+      return;
+    }
+
+    const sendBtn = document.getElementById('crm-bc-send-btn');
+    if (sendBtn) sendBtn.disabled = true;
+
+    const totalTargets = broadcastRecipients.length;
+    const filesPayload = broadcastPendingFiles.map(f => ({
+      fileName: f.fileName,
+      mimeType: f.mimeType,
+      base64: f.base64
+    }));
+
+    updateBroadcastProgressUI({
+      phase: filesPayload.length > 0 ? '正在建立雲端硬碟專屬資料夾並上傳檔案...' : '準備開始全通路派送...',
+      total: totalTargets,
+      completed: 0,
+      driveStatus: filesPayload.length > 0 ? `正在上傳 ${filesPayload.length} 個檔案並設定公開檢視權限...` : '本次無夾帶檔案（免建資料夾）',
+      sendStatus: '等待雲端檔案建檔完成後開始派送'
+    });
+
+    try {
+      
+      const prepRes = await requestBackend({
+        action: 'prepare_crm_broadcast',
+        subject: subjectText,
+        files: filesPayload
+      });
+
+      if (!prepRes || prepRes.status === 'error') {
+        throw new Error((prepRes && prepRes.msg) ? prepRes.msg : '雲端硬碟建檔失敗');
+      }
+
+      const uploadedFiles = prepRes.uploadedFiles || [];
+      updateBroadcastProgressUI({
+        phase: `開始逐位發送（0 / ${totalTargets}）`,
+        total: totalTargets,
+        completed: 0,
+        driveStatus: uploadedFiles.length > 0
+          ? `已建立資料夾「${prepRes.folderName}」並完成 ${uploadedFiles.length} 個檔案公開權限設定`
+          : '無夾帶檔案',
+        sendStatus: '準備依序發送至 LINE / Email 與試算表...'
+      });
+
+      
+      let doneCount = 0;
+      for (let i = 0; i < totalTargets; i++) {
+        const rec = broadcastRecipients[i];
+        updateBroadcastProgressUI({
+          phase: `正在發送（${i + 1} / ${totalTargets}）：${rec.bcLabel}`,
+          total: totalTargets,
+          completed: doneCount,
+          sendStatus: `正在推播至 ${rec.bcLabel}（LINE 原生訊息/檔案 ＋ Email 內嵌圖檔附件）...`
+        });
+
+        const stepRes = await requestBackend({
+          action: 'send_single_crm_broadcast',
+          subject: subjectText,
+          message: messageText,
+          uploadedFiles: uploadedFiles,
+          recipient: {
+            userId: rec.userId,
+            displayName: rec.displayName
+          }
+        });
+
+        doneCount++;
+        const detailMsg = (stepRes && stepRes.detail) ? stepRes.detail : '已完成發送與紀錄寫入';
+        updateBroadcastProgressUI({
+          phase: doneCount >= totalTargets
+            ? `全通路群發全部完成（共 ${totalTargets} 位）`
+            : `已完成（${doneCount} / ${totalTargets}）：${rec.bcLabel}`,
+          total: totalTargets,
+          completed: doneCount,
+          sendStatus: `${rec.bcLabel}：${detailMsg}`
+        });
+      }
+
+      if (subjectEl) subjectEl.value = '';
+      if (contentEl) contentEl.value = '';
+      broadcastPendingFiles = [];
+      renderBroadcastFilesList();
+      broadcastRecipients = [];
+      renderBroadcastSelectedTags();
+
+      showGxToast(`群發全部完成（共送達並記錄 ${doneCount} 位客戶）`);
+      loadCrmData(false);
+    } catch (err) {
+      console.error('CRM 全通路群發異常:', err);
+      updateBroadcastProgressUI({
+        phase: '群發流程中斷',
+        sendStatus: err.message || '發送過程發生異常'
+      });
+      showGxToast(err.message || '群發異常，請檢視上方狀態明細');
+    } finally {
+      if (sendBtn) sendBtn.disabled = false;
+    }
+  }
+
+  // 全域點擊監聽：僅當點擊「目前仍在畫面上」且位於摺疊區塊外部的元素時，才收合展開中的區塊
+  document.addEventListener('click', function(e) {
+    const target = e.target;
+    if (!target || !document.body.contains(target)) return;
+
+    const box = document.getElementById('budget-accordion-box');
+    const bdgModal = document.getElementById('budget-modal');
+    if (box && box.classList.contains('expanded')) {
+      if (!box.contains(target) && (!bdgModal || !bdgModal.contains(target))) {
+        collapseBudgetAccordion();
+      }
+    }
+
+    const bcBox = document.getElementById('crm-broadcast-box');
+    if (bcBox && bcBox.classList.contains('expanded')) {
+      if (!bcBox.contains(target)) {
+        collapseBroadcastAccordion();
+      } else {
+        const selWrap = document.getElementById('crm-bc-selector-wrap');
+        if (selWrap && !selWrap.contains(target)) {
+          closeBroadcastDropdown();
+        }
+      }
+    }
+
+    const syncMonitor = document.getElementById('crm-sync-monitor');
+    const syncStartBtn = document.getElementById('crm-ai-sync-btn');
+    const syncStopBtn = document.getElementById('crm-ai-stop-btn');
+    if (syncMonitor && syncMonitor.classList.contains('expanded')) {
+      const clickedMonitor = syncMonitor.contains(target);
+      const clickedSyncCtrl = (syncStartBtn && syncStartBtn.contains(target)) || (syncStopBtn && syncStopBtn.contains(target));
+      if (!clickedMonitor && !clickedSyncCtrl) {
+        collapseCrmSyncMonitor();
+      }
+    }
+  });
+
+  function loadFinanceData(showNotice) {
+    requestBackend({ action: 'get_finance_data' })
+      .then(data => {
+        if (!data) return;
+        financeCache = data;
+        refreshFinanceViewByFilter();
+        if (showNotice) showGxToast('已同步最新帳務與目標數據');
+      })
+      .catch(err => {
+        console.error('帳務資料載入失敗:', err);
+        showGxToast('讀取帳務資料異常');
+      });
+  }
+
+  let budgetTypeFilter = 'all';
+  let lastBudgetCatMaps = { income: null, expense: null };
+
+  function setBudgetTypeFilter(filterType, event) {
+    if (event) event.stopPropagation();
+    budgetTypeFilter = filterType || 'all';
+    ['all', 'income', 'expense'].forEach(k => {
+      const btn = document.getElementById('bdg-filter-' + k);
+      if (btn) btn.classList.toggle('active', k === budgetTypeFilter);
+    });
+    renderBudgetList(lastBudgetCatMaps.income, lastBudgetCatMaps.expense);
+  }
+
+  function renderBudgetList(incomeByCatMap, expenseByCatMap) {
+    if (incomeByCatMap !== undefined) lastBudgetCatMaps.income = incomeByCatMap;
+    if (expenseByCatMap !== undefined) lastBudgetCatMaps.expense = expenseByCatMap;
+
+    const listEl = document.getElementById('finance-budget-list');
+    if (!listEl) return;
+    const rawIncList = financeCache.incomeTargets || [];
+    const rawExpList = financeCache.expenseBudgets || [];
+
+    const incList = (budgetTypeFilter === 'all' || budgetTypeFilter === 'income') ? rawIncList : [];
+    const expList = (budgetTypeFilter === 'all' || budgetTypeFilter === 'expense') ? rawExpList : [];
+
+    if (incList.length === 0 && expList.length === 0) {
+      listEl.innerHTML = '<div style="padding: 16px; text-align: center; color: #999;">沒有資訊顯示</div>';
+      return;
+    }
+
+    let html = '';
+    incList.forEach(item => {
+      const actualVal = incomeByCatMap ? (incomeByCatMap[item.category] || 0) : (Number(item.actual) || 0);
+      const targetVal = Number(item.target) || 0;
+      const rateVal = targetVal > 0 ? Math.round((actualVal / targetVal) * 1000) / 10 : 0;
+      const pct = Math.min(100, Math.max(0, rateVal));
+      html += `
+        <div class="data-card">
+          <div class="data-card-header">
+            <div class="data-card-title-group">
+              <div class="data-card-title">${escapeHtmlText(item.category)}</div>
+              <div class="data-card-sub">實際收入 ${formatCurrencyTwd(actualVal)} / 目標 ${formatCurrencyTwd(targetVal)}（達成 ${rateVal}%）</div>
+            </div>
+            <div class="data-card-actions">
+              <button type="button" class="line-icon-action-btn" onclick="openBudgetModal(${item._rowId}, 'income')" title="編輯目標" aria-label="編輯目標">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+              <button type="button" class="line-icon-action-btn danger" onclick="confirmDeleteBudget(${item._rowId}, 'income')" title="刪除目標" aria-label="刪除目標">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill green" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    });
+
+    expList.forEach(item => {
+      const actualVal = expenseByCatMap ? (expenseByCatMap[item.category] || 0) : (Number(item.actual) || 0);
+      const budgetVal = Number(item.budget) || 0;
+      const remainingVal = budgetVal - actualVal;
+      const rateVal = budgetVal > 0 ? Math.round((actualVal / budgetVal) * 1000) / 10 : 0;
+      const pct = Math.min(100, Math.max(0, rateVal));
+      const isOver = actualVal > budgetVal && budgetVal > 0;
+      html += `
+        <div class="data-card">
+          <div class="data-card-header">
+            <div class="data-card-title-group">
+              <div class="data-card-title">${escapeHtmlText(item.category)}</div>
+              <div class="data-card-sub">已支 ${formatCurrencyTwd(actualVal)} / 預算 ${formatCurrencyTwd(budgetVal)}（剩餘 ${formatCurrencyTwd(remainingVal)}）</div>
+            </div>
+            <div class="data-card-actions">
+              <button type="button" class="line-icon-action-btn" onclick="openBudgetModal(${item._rowId}, 'expense')" title="編輯預算" aria-label="編輯預算">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+              <button type="button" class="line-icon-action-btn danger" onclick="confirmDeleteBudget(${item._rowId}, 'expense')" title="刪除預算" aria-label="刪除預算">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill ${isOver ? 'red' : ''}" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    });
+
+    listEl.innerHTML = html;
+  }
+
+  function renderLedgerList(dateFilteredItems) {
+    const listEl = document.getElementById('finance-ledger-list');
+    if (!listEl) return;
+    const kw = (document.getElementById('ledger-search-input').value || '').trim().toLowerCase();
+    const items = Array.isArray(dateFilteredItems) ? dateFilteredItems : getDateFilteredLedgerItems();
+
+    const filtered = items.filter(it => {
+      if (!kw) return true;
+      return [it.title, it.category, it.detail, it.payer, it.payee, it.note]
+        .some(v => String(v || '').toLowerCase().includes(kw));
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div style="padding: 16px; text-align: center; color: #888;">目前尚無符合條件的收支明細紀錄</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(it => {
+      const isIncome = it.type === '收入';
+      const sign = isIncome ? '+' : '-';
+      const cleanNote = String(it.note || '').replace(/\[REF:[^\]]+\]/g, '').trim();
+      return `
+        <div class="data-card">
+          <div class="data-card-header">
+            <div class="data-card-title-group">
+              <div class="data-card-title">${escapeHtmlText(it.title || it.category)}</div>
+              <div class="data-card-sub">${escapeHtmlText(it.timestamp)} · ${escapeHtmlText(it.payer || '未填付方')} → ${escapeHtmlText(it.payee || '未填收方')}</div>
+            </div>
+            <div class="data-card-actions">
+              <button type="button" class="line-icon-action-btn" onclick="openLedgerModal(${it._rowId})" title="編輯帳目" aria-label="編輯帳目">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+              <button type="button" class="line-icon-action-btn danger" onclick="confirmDeleteLedger(${it._rowId})" title="刪除帳目" aria-label="刪除帳目">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div class="tag-pill-row">
+            <span class="tag-pill ${isIncome ? 'income' : 'expense'}">${escapeHtmlText(it.type)} ${sign}${formatCurrencyTwd(it.amount)}</span>
+            <span class="tag-pill">${escapeHtmlText(it.category)}</span>
+            ${it.recorder ? `<span class="tag-pill">${escapeHtmlText(it.recorder)}</span>` : ''}
+          </div>
+          ${(it.detail || cleanNote) ? `<div class="data-card-sub">${escapeHtmlText([it.detail, cleanNote].filter(Boolean).join(' ｜ '))}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  let ledgerVoucherImages = [];
+  let ledgerReplaceSlotIndex = -1;
+  let isParsingLedgerVouchers = false;
+
+  function triggerLedgerVoucherSelect(replaceIdx) {
+    ledgerReplaceSlotIndex = (typeof replaceIdx === 'number') ? replaceIdx : -1;
+    const input = document.getElementById('led-voucher-file-input');
+    if (!input) return;
+    input.multiple = (ledgerReplaceSlotIndex === -1);
+    input.value = '';
+    input.click();
+  }
+
+  function compressVoucherImageToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 1600;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          resolve({
+            fileName: (file.name || 'voucher.jpg').replace(/\.[^.]+$/, '.jpg'),
+            mimeType: 'image/jpeg',
+            previewUrl: dataUrl,
+            base64: dataUrl.split(',')[1]
+          });
+        };
+        img.onerror = function() {
+          const rawUrl = String(ev.target.result || '');
+          resolve({
+            fileName: file.name || 'voucher.jpg',
+            mimeType: file.type || 'image/jpeg',
+            previewUrl: rawUrl,
+            base64: rawUrl.split(',')[1] || ''
+          });
+        };
+        img.src = ev.target.result;
+      };
+      reader.onerror = err => reject(err);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleLedgerVoucherFiles(event) {
+    const fileList = event.target.files;
+    if (!fileList || fileList.length === 0) return;
+    const filesArr = Array.from(fileList);
+
+    if (ledgerReplaceSlotIndex >= 0 && ledgerReplaceSlotIndex < ledgerVoucherImages.length) {
+      const targetIdx = ledgerReplaceSlotIndex;
+      ledgerReplaceSlotIndex = -1;
+      try {
+        const processed = await compressVoucherImageToBase64(filesArr[0]);
+        ledgerVoucherImages[targetIdx] = processed;
+        renderLedgerVoucherGrid();
+        showGxToast(`已替換第 ${targetIdx + 1} 張憑證照片`);
+      } catch (e) {
+        showGxToast('讀取替換照片失敗');
+      }
+      return;
+    }
+
+    const remainingSlots = 3 - ledgerVoucherImages.length;
+    if (remainingSlots <= 0) {
+      showGxToast('最多僅支援上傳 3 張憑證照片');
+      return;
+    }
+
+    const acceptedFiles = filesArr.slice(0, remainingSlots);
+    if (filesArr.length > remainingSlots) {
+      showGxToast(`已達 3 張上限，僅載入前 ${remainingSlots} 張照片`);
+    }
+
+    for (let i = 0; i < acceptedFiles.length; i++) {
+      try {
+        const processed = await compressVoucherImageToBase64(acceptedFiles[i]);
+        ledgerVoucherImages.push(processed);
+      } catch (e) {
+        console.error('憑證圖片處理失敗:', e);
+      }
+    }
+    renderLedgerVoucherGrid();
+  }
+
+  function removeLedgerVoucherImage(idx, event) {
+    if (event) event.stopPropagation();
+    ledgerVoucherImages.splice(idx, 1);
+    renderLedgerVoucherGrid();
+    showGxToast('已移除該張憑證照片');
+  }
+
+  function renderLedgerVoucherGrid() {
+    const gridEl = document.getElementById('led-voucher-grid');
+    const addBtn = document.getElementById('led-voucher-add-btn');
+    const parseBtn = document.getElementById('led-voucher-parse-btn');
+    const hintEl = document.getElementById('led-voucher-hint');
+    if (!gridEl) return;
+
+    const count = ledgerVoucherImages.length;
+    if (addBtn) {
+      addBtn.disabled = count >= 3 || isParsingLedgerVouchers;
+      addBtn.style.opacity = (count >= 3) ? '0.4' : '1';
+    }
+
+    if (count === 0) {
+      gridEl.style.display = 'none';
+      gridEl.innerHTML = '';
+      if (parseBtn) parseBtn.style.display = 'none';
+      if (hintEl) hintEl.innerText = '請批量上傳最多 3 張憑證照片並點擊解析自動填表。';
+      return;
+    }
+
+    if (parseBtn) {
+      parseBtn.style.display = 'inline-flex';
+      parseBtn.disabled = isParsingLedgerVouchers;
+    }
+    if (hintEl && !isParsingLedgerVouchers) {
+      hintEl.innerText = `已選取 ${count} / 3 張憑證，點擊右側星芒圖示即可綜合解析填表。`;
+    }
+
+    gridEl.style.display = 'grid';
+    gridEl.innerHTML = ledgerVoucherImages.map((img, idx) => `
+      <div class="voucher-thumb-card">
+        <span class="voucher-slot-badge">${idx + 1}</span>
+        <img src="${img.previewUrl}" alt="憑證預覽 ${idx + 1}" onclick="openMediaLightbox(this.src)">
+        <button type="button" class="voucher-slot-btn del" onclick="removeLedgerVoucherImage(${idx}, event)" title="刪除此張照片" aria-label="刪除此張照片">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+        <button type="button" class="voucher-slot-btn replace" onclick="event.stopPropagation(); triggerLedgerVoucherSelect(${idx});" title="替換修改此張照片" aria-label="替換修改此張照片">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+        </button>
+      </div>
+    `).join('');
+  }
+
+  async function urlToBase64ImageObj(url, idx) {
+    const driveId = extractDriveFileId(url);
+    const fetchUrl = driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200` : url;
+    const resp = await fetch(fetchUrl);
+    const blob = await resp.blob();
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const dataUrl = String(ev.target.result || '');
+        resolve({
+          fileName: `voucher_${idx + 1}.jpg`,
+          mimeType: blob.type || 'image/jpeg',
+          previewUrl: dataUrl,
+          base64: dataUrl.split(',')[1] || '',
+          existingUrl: url
+        });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function parseLedgerVoucherImages() {
+    if (isParsingLedgerVouchers) return;
+    if (ledgerVoucherImages.length === 0) {
+      showGxToast('請先上傳至少 1 張憑證照片');
+      return;
+    }
+
+    isParsingLedgerVouchers = true;
+    renderLedgerVoucherGrid();
+    const hintEl = document.getElementById('led-voucher-hint');
+    if (hintEl) hintEl.innerText = `AI 正在綜合解析 ${ledgerVoucherImages.length} 張憑證照片並彙整欄位...`;
+
+    try {
+      const imagesPayload = [];
+      for (let i = 0; i < ledgerVoucherImages.length; i++) {
+        let item = ledgerVoucherImages[i];
+        if (!item.base64 && item.existingUrl) {
+          item = await urlToBase64ImageObj(item.existingUrl, i);
+          ledgerVoucherImages[i] = item;
+        }
+        if (item.base64) {
+          imagesPayload.push({
+            fileName: item.fileName,
+            mimeType: item.mimeType,
+            base64: item.base64
+          });
+        }
+      }
+
+      const res = await requestBackend({
+        action: 'analyze_finance_images',
+        images: imagesPayload
+      });
+
+      if (!res || res.status === 'error' || !res.parsed) {
+        throw new Error((res && res.msg) ? res.msg : '憑證解析失敗');
+      }
+
+      const p = res.parsed;
+      if (p.type === '收入' || p.type === '支出') {
+        document.getElementById('led-f-type').value = p.type;
+      }
+      if (p.voucherType && ['發票', '截圖', '收據'].includes(p.voucherType)) {
+        document.getElementById('led-f-vouchertype').value = p.voucherType;
+      }
+      if (p.category) document.getElementById('led-f-category').value = p.category;
+      if (p.title) document.getElementById('led-f-title').value = p.title;
+      if (p.amount !== undefined && p.amount !== null) document.getElementById('led-f-amount').value = p.amount;
+      if (p.detail) document.getElementById('led-f-detail').value = p.detail;
+      if (p.payer) document.getElementById('led-f-payer').value = p.payer;
+      if (p.payee) document.getElementById('led-f-payee').value = p.payee;
+      if (p.note) document.getElementById('led-f-note').value = p.note;
+
+      if (hintEl) hintEl.innerText = 'AI 解析完成並已自動填表，請核對後點擊右下角確認儲存。';
+      showGxToast('已完成多圖彙整解析並自動填表');
+    } catch (err) {
+      console.error('憑證多圖解析失敗:', err);
+      if (hintEl) hintEl.innerText = '解析發生異常，請確認照片清晰度後重試。';
+      showGxToast(err.message || '憑證解析異常');
+    } finally {
+      isParsingLedgerVouchers = false;
+      renderLedgerVoucherGrid();
+    }
+  }
+
+  function openLedgerModal(rowId) {
+    editingLedgerRowId = rowId || null;
+    ledgerVoucherImages = [];
+    ledgerReplaceSlotIndex = -1;
+    isParsingLedgerVouchers = false;
+
+    if (editingLedgerRowId) {
+      const it = (financeCache.ledger || []).find(x => x._rowId === editingLedgerRowId);
+      document.getElementById('ledger-modal-title').innerText = '編輯收支帳目';
+      document.getElementById('led-f-type').value = (it && it.type) ? it.type : '收入';
+      document.getElementById('led-f-vouchertype').value = (it && it.voucherType && ['發票', '截圖', '收據'].includes(it.voucherType)) ? it.voucherType : '發票';
+      document.getElementById('led-f-category').value = it ? (it.category || '') : '';
+      document.getElementById('led-f-title').value = it ? (it.title || '') : '';
+      document.getElementById('led-f-amount').value = it ? (it.amount || '') : '';
+      document.getElementById('led-f-detail').value = it ? (it.detail || '') : '';
+      document.getElementById('led-f-payer').value = it ? (it.payer || '') : '';
+      document.getElementById('led-f-payee').value = it ? (it.payee || '') : '';
+      document.getElementById('led-f-note').value = it ? (it.note || '') : '';
+
+      if (it && Array.isArray(it.imageUrls)) {
+        ledgerVoucherImages = it.imageUrls.slice(0, 3).map((u, idx) => {
+          const driveId = extractDriveFileId(u);
+          const previewSrc = driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w800` : u;
+          return {
+            fileName: `voucher_${idx + 1}.jpg`,
+            mimeType: 'image/jpeg',
+            previewUrl: previewSrc,
+            base64: '',
+            existingUrl: u
+          };
+        });
+      }
+    } else {
+      document.getElementById('ledger-modal-title').innerText = '新增收支帳目';
+      document.getElementById('led-f-type').value = '收入';
+      document.getElementById('led-f-vouchertype').value = '發票';
+      ['led-f-category', 'led-f-title', 'led-f-amount', 'led-f-detail', 'led-f-payer', 'led-f-payee', 'led-f-note'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+    }
+    renderLedgerVoucherGrid();
+    document.getElementById('ledger-modal').classList.add('open');
+  }
+
+  function closeLedgerModal() {
+    document.getElementById('ledger-modal').classList.remove('open');
+    editingLedgerRowId = null;
+    ledgerVoucherImages = [];
+  }
+
+  function getLocalTimestampStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${padTwoDigits(d.getMonth() + 1)}-${padTwoDigits(d.getDate())} ${padTwoDigits(d.getHours())}:${padTwoDigits(d.getMinutes())}:${padTwoDigits(d.getSeconds())}`;
+  }
+
+  function submitLedgerForm() {
+    const title = document.getElementById('led-f-title').value.trim();
+    const amount = document.getElementById('led-f-amount').value.trim();
+    if (!title || !amount) {
+      showGxToast('請完整填寫標題與金額');
+      return;
+    }
+
+    const targetRowId = editingLedgerRowId;
+    const existing = targetRowId ? (financeCache.ledger || []).find(x => x._rowId === targetRowId) : null;
+    const tempRowId = targetRowId || -Date.now();
+    const imagesToSave = ledgerVoucherImages.map(img => ({
+      fileName: img.fileName,
+      mimeType: img.mimeType,
+      base64: img.base64 || '',
+      existingUrl: img.existingUrl || ''
+    }));
+    const optimisticUrls = ledgerVoucherImages.map(img => img.existingUrl || img.previewUrl).filter(Boolean);
+
+    const optimisticItem = {
+      _rowId: tempRowId,
+      timestamp: existing ? existing.timestamp : getLocalTimestampStr(),
+      type: document.getElementById('led-f-type').value,
+      voucherType: document.getElementById('led-f-vouchertype').value,
+      category: document.getElementById('led-f-category').value.trim() || '未分類',
+      title: title,
+      amount: Number(amount) || 0,
+      detail: document.getElementById('led-f-detail').value.trim(),
+      payer: document.getElementById('led-f-payer').value.trim(),
+      payee: document.getElementById('led-f-payee').value.trim(),
+      note: document.getElementById('led-f-note').value.trim(),
+      recorder: existing ? existing.recorder : '老闆戰情台手動記帳',
+      imageUrls: optimisticUrls
+    };
+
+    // 1. 樂觀 UI 立即更新快取與畫面（0 延遲秒跳更新）
+    const backupLedger = JSON.parse(JSON.stringify(financeCache.ledger || []));
+    if (!financeCache.ledger) financeCache.ledger = [];
+    if (targetRowId) {
+      const idx = financeCache.ledger.findIndex(x => x._rowId === targetRowId);
+      if (idx !== -1) financeCache.ledger[idx] = optimisticItem;
+    } else {
+      financeCache.ledger.unshift(optimisticItem);
+    }
+
+    closeLedgerModal();
+    refreshFinanceViewByFilter();
+    showGxToast(imagesToSave.length > 0 ? '帳目已建立，正在上傳憑證並同步試算表' : (targetRowId ? '帳目已更新，雲端同步中' : '帳目已新增，雲端同步中'));
+
+    // 2. 背景非同步上傳憑證至 Google Drive 並寫入試算表
+    const payloadItem = { ...optimisticItem, _rowId: targetRowId, images: imagesToSave };
+    requestBackend({ action: 'save_ledger_item', item: payloadItem })
+      .then(res => {
+        if (res && res.status === 'error') {
+          throw new Error(res.msg || '寫入失敗');
+        }
+        loadFinanceData(false);
+        if (imagesToSave.length > 0) {
+          showGxToast('憑證照片與收支明細已完整存入雲端');
+        }
+      })
+      .catch(err => {
+        console.error('儲存帳目失敗，回滾樂觀更新:', err);
+        financeCache.ledger = backupLedger;
+        refreshFinanceViewByFilter();
+        showGxToast('雲端寫入異常，已還原先前狀態');
+      });
+  }
+
+  function confirmDeleteLedger(rowId) {
+    const key = 'LED_' + rowId;
+    if (pendingDeleteConfirmKey !== key) {
+      pendingDeleteConfirmKey = key;
+      showGxToast('請再次點擊刪除圖示以確認移除此筆帳目');
+      setTimeout(() => { if (pendingDeleteConfirmKey === key) pendingDeleteConfirmKey = ''; }, 3500);
+      return;
+    }
+    pendingDeleteConfirmKey = '';
+
+    // 1. 樂觀 UI 立即移除卡片並重算金額
+    const backupLedger = JSON.parse(JSON.stringify(financeCache.ledger || []));
+    financeCache.ledger = (financeCache.ledger || []).filter(x => x._rowId !== rowId);
+    refreshFinanceViewByFilter();
+    showGxToast('帳目已移除，雲端同步中');
+
+    // 2. 背景同步刪除試算表列
+    requestBackend({ action: 'delete_ledger_item', _rowId: rowId })
+      .then(res => {
+        if (res && res.status === 'error') {
+          throw new Error(res.msg || '刪除失敗');
+        }
+        loadFinanceData(false);
+      })
+      .catch(err => {
+        console.error('刪除帳目失敗，回滾狀態:', err);
+        financeCache.ledger = backupLedger;
+        refreshFinanceViewByFilter();
+        showGxToast('雲端刪除異常，已還原帳目');
+      });
+  }
+
+  let editingBudgetSide = 'income';
+
+  function openBudgetModal(rowId, side) {
+    editingBudgetRowId = rowId || null;
+    editingBudgetSide = side || 'income';
+
+    if (editingBudgetRowId) {
+      const inc = editingBudgetSide === 'income'
+        ? (financeCache.incomeTargets || []).find(x => x._rowId === editingBudgetRowId)
+        : null;
+      const exp = editingBudgetSide === 'expense'
+        ? (financeCache.expenseBudgets || []).find(x => x._rowId === editingBudgetRowId)
+        : null;
+
+      document.getElementById('budget-modal-title').innerText = '編輯收支目標';
+      if (exp && !inc) {
+        editingBudgetSide = 'expense';
+        document.getElementById('bdg-f-type').value = 'expense';
+        document.getElementById('bdg-f-category').value = exp.category || '';
+        document.getElementById('bdg-f-amount').value = exp.budget !== undefined ? exp.budget : '';
+      } else {
+        editingBudgetSide = 'income';
+        document.getElementById('bdg-f-type').value = 'income';
+        document.getElementById('bdg-f-category').value = inc ? (inc.category || '') : '';
+        document.getElementById('bdg-f-amount').value = (inc && inc.target !== undefined) ? inc.target : '';
+      }
+    } else {
+      document.getElementById('budget-modal-title').innerText = '新增收支目標';
+      document.getElementById('bdg-f-type').value = 'income';
+      document.getElementById('bdg-f-category').value = '';
+      document.getElementById('bdg-f-amount').value = '';
+    }
+    document.getElementById('budget-modal').classList.add('open');
+  }
+
+  function closeBudgetModal() {
+    document.getElementById('budget-modal').classList.remove('open');
+    editingBudgetRowId = null;
+  }
+
+  function submitBudgetForm() {
+    const selectedType = document.getElementById('bdg-f-type').value;
+    const categoryVal = document.getElementById('bdg-f-category').value.trim();
+    const amountRaw = document.getElementById('bdg-f-amount').value.trim();
+
+    if (!categoryVal) {
+      showGxToast('請填寫類別名稱');
+      return;
+    }
+    if (amountRaw === '') {
+      showGxToast('請輸入半形阿拉伯數字金額');
+      return;
+    }
+
+    const numericAmount = Number(amountRaw) || 0;
+    const isIncome = selectedType === 'income';
+    const incCat = isIncome ? categoryVal : '';
+    const incGoal = isIncome ? numericAmount : '';
+    const expCat = !isIncome ? categoryVal : '';
+    const expBudget = !isIncome ? numericAmount : '';
+
+    const targetRowId = editingBudgetRowId;
+    const prevSide = editingBudgetSide;
+    const tempRowId = targetRowId || -Date.now();
+    const backupInc = JSON.parse(JSON.stringify(financeCache.incomeTargets || []));
+    const backupExp = JSON.parse(JSON.stringify(financeCache.expenseBudgets || []));
+
+    if (!financeCache.incomeTargets) financeCache.incomeTargets = [];
+    if (!financeCache.expenseBudgets) financeCache.expenseBudgets = [];
+
+    // 1. 樂觀 UI 立即更新目標列表、KPI 達成率與進度條
+    if (targetRowId) {
+      if (isIncome) {
+        const incIdx = financeCache.incomeTargets.findIndex(x => x._rowId === targetRowId);
+        if (incIdx !== -1) {
+          financeCache.incomeTargets[incIdx].category = categoryVal;
+          financeCache.incomeTargets[incIdx].target = numericAmount;
+        } else {
+          financeCache.incomeTargets.push({ _rowId: targetRowId, category: categoryVal, target: numericAmount, actual: 0, rate: 0 });
+        }
+        // 若原先為支出預算改為收入目標，且同列無獨立支出項目則移除舊側顯示
+        if (prevSide === 'expense') {
+          financeCache.expenseBudgets = financeCache.expenseBudgets.filter(x => x._rowId !== targetRowId);
+        }
+      } else {
+        const expIdx = financeCache.expenseBudgets.findIndex(x => x._rowId === targetRowId);
+        if (expIdx !== -1) {
+          financeCache.expenseBudgets[expIdx].category = categoryVal;
+          financeCache.expenseBudgets[expIdx].budget = numericAmount;
+          financeCache.expenseBudgets[expIdx].remaining = numericAmount - (Number(financeCache.expenseBudgets[expIdx].actual) || 0);
+        } else {
+          financeCache.expenseBudgets.push({ _rowId: targetRowId, category: categoryVal, budget: numericAmount, actual: 0, remaining: numericAmount, rate: 0 });
+        }
+        if (prevSide === 'income') {
+          financeCache.incomeTargets = financeCache.incomeTargets.filter(x => x._rowId !== targetRowId);
+        }
+      }
+    } else {
+      if (isIncome) {
+        financeCache.incomeTargets.push({ _rowId: tempRowId, category: categoryVal, target: numericAmount, actual: 0, rate: 0 });
+      } else {
+        financeCache.expenseBudgets.push({ _rowId: tempRowId, category: categoryVal, budget: numericAmount, actual: 0, remaining: numericAmount, rate: 0 });
+      }
+    }
+
+    closeBudgetModal();
+    refreshFinanceViewByFilter();
+    expandBudgetAccordion();
+    showGxToast(targetRowId ? '目標已更新，雲端同步中' : '目標已新增，雲端同步中');
+
+    // 2. 背景同步寫入試算表「收支目標」工作表對應欄位
+    requestBackend({
+      action: 'save_budget_item',
+      item: {
+        _rowId: targetRowId,
+        targetType: selectedType,
+        prevSide: prevSide,
+        incomeCategory: incCat,
+        incomeGoal: incGoal,
+        expenseCategory: expCat,
+        expenseBudget: expBudget
+      }
+    })
+      .then(res => {
+        if (res && res.status === 'error') {
+          throw new Error(res.msg || '寫入失敗');
+        }
+        loadFinanceData(false);
+      })
+      .catch(err => {
+        console.error('儲存目標失敗，回滾樂觀更新:', err);
+        financeCache.incomeTargets = backupInc;
+        financeCache.expenseBudgets = backupExp;
+        refreshFinanceViewByFilter();
+        showGxToast('雲端儲存異常，已還原先前目標');
+      });
+  }
+
+  function confirmDeleteBudget(rowId, side) {
+    const targetSide = side || 'income';
+    const key = `BDG_${targetSide}_${rowId}`;
+    if (pendingDeleteConfirmKey !== key) {
+      pendingDeleteConfirmKey = key;
+      showGxToast('請再次點擊刪除圖示以確認移除此項目');
+      setTimeout(() => { if (pendingDeleteConfirmKey === key) pendingDeleteConfirmKey = ''; }, 3500);
+      return;
+    }
+    pendingDeleteConfirmKey = '';
+
+    // 1. 樂觀 UI 立即移除並重算達成率
+    const backupInc = JSON.parse(JSON.stringify(financeCache.incomeTargets || []));
+    const backupExp = JSON.parse(JSON.stringify(financeCache.expenseBudgets || []));
+    if (targetSide === 'income') {
+      financeCache.incomeTargets = (financeCache.incomeTargets || []).filter(x => x._rowId !== rowId);
+    } else {
+      financeCache.expenseBudgets = (financeCache.expenseBudgets || []).filter(x => x._rowId !== rowId);
+    }
+    refreshFinanceViewByFilter();
+    showGxToast('項目已移除，雲端同步中');
+
+    // 2. 背景同步更新試算表「收支目標」對應欄位
+    requestBackend({ action: 'delete_budget_item', _rowId: rowId, side: targetSide })
+      .then(res => {
+        if (res && res.status === 'error') {
+          throw new Error(res.msg || '刪除失敗');
+        }
+        loadFinanceData(false);
+      })
+      .catch(err => {
+        console.error('刪除目標失敗，回滾狀態:', err);
+        financeCache.incomeTargets = backupInc;
+        financeCache.expenseBudgets = backupExp;
+        refreshFinanceViewByFilter();
+        showGxToast('雲端刪除異常，已還原項目');
+      });
+  }
+
+
+  let selectedUserId = null;
+  let selectedUserRowId = null;
+  let pollingInterval = null;
+  let pendingRequests = 0;
+  let localChatCache = {};
+  let localUserCache = [];
+  let readHistoryLength = {};
+
+
+  function fetchDataBundle(isSilent) {
+    requestBackend({ action: 'get_admin_data' })
+    .then(bundle => handleDataBundle(bundle, isSilent))
+    .catch(err => console.error("資料獲取失敗:", err));
+  }
+
+
+  function handleDataBundle(bundle, isSilent) {
+    localUserCache = bundle.users || [];
+    const histories = bundle.histories || {};
+    const serverReadCounts = bundle.readCounts || {};
+    Object.keys(serverReadCounts).forEach(uid => {
+      const serverLen = parseInt(serverReadCounts[uid], 10) || 0;
+      if (!readHistoryLength[uid] || serverLen > readHistoryLength[uid]) {
+        readHistoryLength[uid] = serverLen;
+      }
+    });
+   
+    if (pendingRequests > 0 && selectedUserId) {
+        Object.keys(histories).forEach(uid => {
+          if (uid !== selectedUserId) {
+            localChatCache[uid] = histories[uid];
+          }
+        });
+    } else {
+        const prevStr = JSON.stringify(localChatCache[selectedUserId] || []);
+        const newStr = JSON.stringify(histories[selectedUserId] || []);
+       
+        localChatCache = histories;
+
+
+        if (selectedUserId) {
+          const latestLen = (localChatCache[selectedUserId] || []).length;
+          if (latestLen > (readHistoryLength[selectedUserId] || 0)) {
+            readHistoryLength[selectedUserId] = latestLen;
+            requestBackend({
+              action: 'mark_chat_read',
+              userId: selectedUserId,
+              readCount: latestLen
+            }).catch(err => console.error("即時已讀同步失敗:", err));
+          }
+         
+          if (isSilent && prevStr === newStr) {
+              renderUserList();
+              return;
+          }
+          renderChatHistory(localChatCache[selectedUserId] || []);
+        }
+    }
+   
+    renderUserList();
+  }
+
+
+  function renderUserList() {
+    const listEl = document.getElementById('user-list');
+    const uniqueUsers = [];
+    const seenIds = new Set();
+    localUserCache.forEach(u => {
+      if (!seenIds.has(u.userId)) {
+        seenIds.add(u.userId);
+        uniqueUsers.push(u);
+      }
+    });
+
+
+    if(uniqueUsers.length === 0) {
+        listEl.innerHTML = '<div style="padding: 20px; text-align: center; color: #888;">目前尚無客戶紀錄</div>';
+        return;
+    }
+   
+    listEl.innerHTML = '';
+    uniqueUsers.forEach(u => {
+      let userClass = 'user-item';
+      if (u.userId === selectedUserId) userClass += ' active';
+      if (u.bookingState === 'booked') userClass += ' state-booked';
+      else if (u.bookingState === 'completed') userClass += ' state-completed';
+
+
+      const item = document.createElement('div');
+      item.className = userClass;
+     
+      let clientCount = 0;
+      let aiCount = 0;
+      const history = localChatCache[u.userId] || [];
+      const readLen = readHistoryLength[u.userId] || 0;
+     
+      for (let i = readLen; i < history.length; i++) {
+        const msg = history[i];
+        if (msg.text.includes("[系統動態觸裝追蹤提醒]") || msg.text.includes("[系統紀錄：")) continue;
+       
+        if (msg.sender === 'client') {
+            clientCount++;
+        } else if (msg.sender === 'ai') {
+            aiCount++;
+        }
+      }
+
+
+      const infoCol = document.createElement('div');
+      infoCol.style.flex = '1';
+      infoCol.style.overflow = 'hidden';
+      infoCol.style.display = 'flex';
+      infoCol.style.flexDirection = 'column';
+      infoCol.style.justifyContent = 'center';
+
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'user-name';
+      nameSpan.innerText = u.userName || u.userId;
+      infoCol.appendChild(nameSpan);
+
+
+      if (u.labels && u.labels.length > 0) {
+        const labelsDiv = document.createElement('div');
+        labelsDiv.style.display = 'flex';
+        labelsDiv.style.gap = '4px';
+        labelsDiv.style.marginTop = '4px';
+        labelsDiv.style.overflow = 'hidden';
+        labelsDiv.style.wrap = 'nowrap';
+        u.labels.forEach(lbl => {
+            const lSpan = document.createElement('span');
+            lSpan.className = 'badge-label';
+            lSpan.innerText = lbl;
+            labelsDiv.appendChild(lSpan);
+        });
+        infoCol.appendChild(labelsDiv);
+      }
+     
+      const badgesDiv = document.createElement('div');
+      badgesDiv.className = 'count-badges';
+     
+      if (u.isUrgent) {
+        const urgentBadge = document.createElement('div');
+        urgentBadge.className = 'badge-urgent badge';
+        urgentBadge.title = "超過24小時未回覆";
+        urgentBadge.innerText = "急";
+        badgesDiv.appendChild(urgentBadge);
+      }
+
+
+      if (clientCount > 0) {
+        const clientBadge = document.createElement('div');
+        clientBadge.className = 'badge badge-client';
+        clientBadge.title = "客戶新訊息量";
+        clientBadge.innerHTML = `<svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.36 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg> ${clientCount}`;
+        badgesDiv.appendChild(clientBadge);
+      }
+     
+      if (aiCount > 0) {
+        const aiBadge = document.createElement('div');
+        aiBadge.className = 'badge badge-ai';
+        aiBadge.title = "AI新回覆量";
+        aiBadge.innerHTML = `<svg viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.36 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg> ${aiCount}`;
+        badgesDiv.appendChild(aiBadge);
+      }
+
+
+      item.appendChild(infoCol);
+      item.appendChild(badgesDiv);
+
+
+      item.onclick = () => selectUser(u.userId, u.userName || u.userId, u._rowId);
+      listEl.appendChild(item);
+    });
+  }
+
+
+  function selectUser(userId, userName, rowId) {
+    selectedUserId = userId;
+    selectedUserRowId = rowId || null;
+    pendingRequests = 0;
+    const currentLen = (localChatCache[userId] || []).length;
+    readHistoryLength[userId] = currentLen;
+    document.getElementById('chat-title').innerText = userName + " 的對話";
+
+    requestBackend({
+      action: 'mark_chat_read',
+      userId: userId,
+      readCount: currentLen
+    }).catch(err => console.error("已讀狀態同步失敗:", err));
+   
+    if (window.innerWidth <= 768) {
+      document.getElementById('sidebar').classList.add('hidden');
+    }
+   
+    renderChatHistory(localChatCache[userId] || []);
+    renderUserList();
+  }
+
+
+  function backToList() {
+    document.getElementById('sidebar').classList.remove('hidden');
+  }
+
+
+  function renderChatHistory(history) {
+    const msgContainer = document.getElementById('chat-messages');
+    const isAtBottom = msgContainer.scrollHeight - msgContainer.scrollTop <= msgContainer.clientHeight + 80;
+   
+    msgContainer.innerHTML = '';
+    lastAdminDate = "";
+
+
+    if(history.length === 0) {
+        msgContainer.innerHTML = '<div style="text-align:center; color:#999; margin-top:20px;">尚無對話紀錄</div>';
+        return;
+    }
+
+
+    history.forEach(msg => {
+      const timeData = processMessageContent(msg.text);
+      if (timeData.date !== lastAdminDate) {
+          const dateDiv = document.createElement('div');
+          dateDiv.className = 'date-divider';
+          dateDiv.innerHTML = `<span>${timeData.date}</span>`;
+          msgContainer.appendChild(dateDiv);
+          lastAdminDate = timeData.date;
+      }
+
+
+      const isRight = (msg.sender === 'ai' || msg.sender === 'admin');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'msg-wrapper ' + (isRight ? 'right' : 'left');
+
+
+      const bubble = document.createElement('div');
+      bubble.classList.add('msg-bubble');
+     
+      if (msg.sender === 'client') {
+        bubble.classList.add('msg-client');
+      } else if (msg.sender === 'ai') {
+        bubble.classList.add('msg-ai');
+      } else {
+        bubble.classList.add('msg-admin');
+      }
+     
+      let formattedText = formatMessageWithPreview(timeData.text, msg);
+      formattedText = formattedText.replace(/\[真人客服\]/g, `<strong>${adminIcon}真人接管回覆：</strong><br>`);
+     
+      bubble.innerHTML = formattedText;
+     
+      const timeDiv = document.createElement('div');
+      timeDiv.className = 'msg-time';
+      timeDiv.innerText = timeData.time;
+
+
+      wrapper.appendChild(bubble);
+      wrapper.appendChild(timeDiv);
+      msgContainer.appendChild(wrapper);
+    });
+
+
+    if(isAtBottom) scrollToBottom();
+  }
+
+
+  function handleKeyPress(event) {
+    if (event.isComposing || event.keyCode === 229) return;
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendMessage();
+    }
+  }
+
+
+  function sendMessage() {
+    if (!selectedUserId) return;
+
+
+    const inputEl = document.getElementById('chat-input');
+    const text = inputEl.value.trim();
+    const filesToSend = pendingFileObjs.map(f => ({
+      fileName: f.fileName,
+      mimeType: f.mimeType,
+      base64: f.base64
+    }));
+   
+    if (!text && filesToSend.length === 0) return;
+
+
+    const msgContainer = document.getElementById('chat-messages');
+   
+    const timeData = processMessageContent("");
+    if (timeData.date !== lastAdminDate) {
+        const dateDiv = document.createElement('div');
+        dateDiv.className = 'date-divider';
+        dateDiv.innerHTML = `<span>${timeData.date}</span>`;
+        msgContainer.appendChild(dateDiv);
+        lastAdminDate = timeData.date;
+    }
+
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'msg-wrapper right';
+
+
+    const bubble = document.createElement('div');
+    bubble.classList.add('msg-bubble', 'msg-admin');
+   
+    let displayMsg = text;
+    let localPreview = buildLocalFilesPreviewHtml(pendingFileObjs);
+
+    bubble.innerHTML = `<strong>${adminIcon}真人接管回覆：</strong><br>` + (displayMsg ? stripMarkdown(displayMsg) + (localPreview ? '<br>' : '') : '') + localPreview;
+   
+    const timeDiv = document.createElement('div');
+    timeDiv.className = 'msg-time';
+    timeDiv.innerText = timeData.time;
+
+
+    wrapper.appendChild(bubble);
+    wrapper.appendChild(timeDiv);
+    msgContainer.appendChild(wrapper);
+   
+    scrollToBottom();
+   
+    if (!localChatCache[selectedUserId]) localChatCache[selectedUserId] = [];
+    localChatCache[selectedUserId].push({ sender: 'admin', text: displayMsg || `[真人客服傳送了 ${filesToSend.length} 個檔案]` });
+    readHistoryLength[selectedUserId] = localChatCache[selectedUserId].length;
+
+
+    const payload = {
+       action: 'send_admin_override',
+       userId: selectedUserId,
+       _rowId: selectedUserRowId,
+       text: displayMsg,
+       fileObjs: filesToSend
+    };
+
+
+    inputEl.value = "";
+    inputEl.focus();
+    clearSelectedFile();
+
+
+    pendingRequests++;
+
+
+    requestBackend(payload)
+    .then(res => {
+        pendingRequests--;
+        if(pendingRequests === 0) fetchDataBundle(true);
+    })
+    .catch(err => {
+        pendingRequests--;
+        displayErrorInChat('chat-messages', '接管送出異常，請確認網路狀態。');
+        console.error(err);
+    });
+  }
+
+
+  function scrollToBottom() {
+    const msgContainer = document.getElementById('chat-messages');
+    msgContainer.scrollTop = msgContainer.scrollHeight;
+  }
+
+
+  // 客戶端發送與防抖邏輯
+  function handleClientKeyPress(event) {
+    if (event.isComposing || event.keyCode === 229) return;
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendClientMessage();
+    }
+  }
+
+
+  function sendClientMessage() {
+    const inputEl = document.getElementById('client-chat-input');
+    const text = inputEl.value.trim();
+    const filesToSend = pendingFileObjs.map(f => ({
+      fileName: f.fileName,
+      mimeType: f.mimeType,
+      base64: f.base64
+    }));
+   
+    if (!text && filesToSend.length === 0) return;
+
+
+    const msgContainer = document.getElementById('client-chat-messages');
+    const timeData = processMessageContent("");
+    if (timeData.date !== lastClientDate) {
+        const dateDiv = document.createElement('div');
+        dateDiv.className = 'date-divider';
+        dateDiv.innerHTML = `<span>${timeData.date}</span>`;
+        msgContainer.appendChild(dateDiv);
+        lastClientDate = timeData.date;
+    }
+
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'msg-wrapper left';
+
+
+    const bubble = document.createElement('div');
+    bubble.classList.add('msg-bubble', 'msg-client');
+   
+    let displayMsg = text;
+    let localPreview = buildLocalFilesPreviewHtml(pendingFileObjs);
+
+    bubble.innerHTML = (displayMsg ? stripMarkdown(displayMsg) + (localPreview ? '<br>' : '') : '') + localPreview;
+   
+    const timeDiv = document.createElement('div');
+    timeDiv.className = 'msg-time';
+    timeDiv.innerText = timeData.time;
+
+
+    wrapper.appendChild(bubble);
+    wrapper.appendChild(timeDiv);
+    msgContainer.appendChild(wrapper);
+    clientScrollToBottom();
+   
+    const fallbackNames = filesToSend.map(f => f.fileName).join('、');
+    const payload = {
+      action: 'client_chat',
+      email: currentUserEmail,
+      name: currentUserName,
+      text: text || `[用戶傳送了 ${filesToSend.length} 個多媒體/檔案：${fallbackNames}]`,
+      fileObj: filesToSend[0] || null,
+      fileObjs: filesToSend
+    };
+
+
+    inputEl.value = "";
+    clearSelectedFile();
+    inputEl.focus();
+
+
+    clientPendingCount++;
+
+
+    clearTimeout(clientThinkingTimer);
+    clientThinkingTimer = setTimeout(() => {
+        let pendingWrapper = document.getElementById('client-pending-wrapper');
+        if (!pendingWrapper && clientPendingCount > 0) {
+            pendingWrapper = document.createElement('div');
+            pendingWrapper.className = 'msg-wrapper right';
+            pendingWrapper.id = 'client-pending-wrapper';
+
+
+            const pendingBubble = document.createElement('div');
+            pendingBubble.classList.add('msg-bubble', 'msg-ai', 'msg-pending');
+            pendingBubble.innerHTML = 'AI 正在思考與解析內容中...';
+           
+            const pendingTime = document.createElement('div');
+            pendingTime.className = 'msg-time';
+            pendingTime.innerText = processMessageContent("").time;
+
+
+            pendingWrapper.appendChild(pendingBubble);
+            pendingWrapper.appendChild(pendingTime);
+            msgContainer.appendChild(pendingWrapper);
+            clientScrollToBottom();
+        }
+    }, 2000);
+
+
+    requestBackend(payload)
+    .then(data => {
+        clientPendingCount--;
+       
+        if (data && data.isSilent) return;
+
+
+        clearTimeout(clientThinkingTimer);
+        const loadingEl = document.getElementById('client-pending-wrapper');
+        if (loadingEl) loadingEl.remove();
+
+
+        const replyTimeData = processMessageContent((data && data.reply) ? data.reply : "");
+        if (replyTimeData.date !== lastClientDate) {
+            const dateDiv = document.createElement('div');
+            dateDiv.className = 'date-divider';
+            dateDiv.innerHTML = `<span>${replyTimeData.date}</span>`;
+            msgContainer.appendChild(dateDiv);
+            lastClientDate = replyTimeData.date;
+        }
+
+
+        const repWrapper = document.createElement('div');
+        repWrapper.className = 'msg-wrapper right';
+
+
+        const aiBubble = document.createElement('div');
+        aiBubble.classList.add('msg-bubble', 'msg-ai');
+        aiBubble.innerHTML = formatMessageWithPreview(replyTimeData.text, data);
+       
+        const repTime = document.createElement('div');
+        repTime.className = 'msg-time';
+        repTime.innerText = replyTimeData.time;
+
+
+        repWrapper.appendChild(aiBubble);
+        repWrapper.appendChild(repTime);
+        msgContainer.appendChild(repWrapper);
+       
+        clientScrollToBottom();
+        if(currentUserRole === 'boss' || currentUserRole === 'assistant') fetchDataBundle(true);
+    })
+    .catch(err => {
+        clientPendingCount--;
+        if (clientPendingCount === 0) {
+            const loadingEl = document.getElementById('client-pending-wrapper');
+            if (loadingEl) loadingEl.remove();
+            displayErrorInChat('client-chat-messages', '發送失敗，請確認網路狀態。');
+        }
+        console.error(err);
+    });
+  }
+
+
+  function clientScrollToBottom() {
+    const msgContainer = document.getElementById('client-chat-messages');
+    msgContainer.scrollTop = msgContainer.scrollHeight;
+  }
+
+
+  // 戰情室邏輯（支援老闆與助理分流寫入各自工作表）
+  function handleWarRoomKeyPress(event) {
+    if (event.isComposing || event.keyCode === 229) return;
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendWarRoomMessage();
+    }
+  }
+
+
+  function sendWarRoomMessage() {
+    const inputEl = document.getElementById('warroom-chat-input');
+    const text = inputEl.value.trim();
+    const filesToSend = pendingFileObjs.map(f => ({
+      fileName: f.fileName,
+      mimeType: f.mimeType,
+      base64: f.base64
+    }));
+   
+    if (!text && filesToSend.length === 0) return;
+
+
+    const msgContainer = document.getElementById('warroom-chat-messages');
+    const timeData = processMessageContent("");
+    if (timeData.date !== lastWarRoomDate) {
+        const dateDiv = document.createElement('div');
+        dateDiv.className = 'date-divider';
+        dateDiv.innerHTML = `<span>${timeData.date}</span>`;
+        msgContainer.appendChild(dateDiv);
+        lastWarRoomDate = timeData.date;
+    }
+
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'msg-wrapper right';
+
+
+    const userBubble = document.createElement('div');
+    userBubble.classList.add('msg-bubble', 'msg-admin');
+   
+    let displayMsg = text;
+    let localPreview = buildLocalFilesPreviewHtml(pendingFileObjs);
+
+    userBubble.innerHTML = (displayMsg ? stripMarkdown(displayMsg) + (localPreview ? '<br>' : '') : '') + localPreview;
+   
+    const timeDiv = document.createElement('div');
+    timeDiv.className = 'msg-time';
+    timeDiv.innerText = timeData.time;
+
+
+    wrapper.appendChild(userBubble);
+    wrapper.appendChild(timeDiv);
+    msgContainer.appendChild(wrapper);
+    warRoomScrollToBottom();
+
+
+    const actorTag = currentUserRole === 'assistant' ? '助理' : '老闆';
+    const fallbackNames = filesToSend.map(f => f.fileName).join('、');
+    const payload = {
+      action: 'war_room_chat',
+      role: currentUserRole,
+      email: currentUserEmail,
+      userMessage: text || `[${actorTag}傳送了 ${filesToSend.length} 個圖片/檔案：${fallbackNames}]`,
+      fileObj: filesToSend[0] || null,
+      fileObjs: filesToSend
+    };
+
+
+    inputEl.value = "";
+    clearSelectedFile();
+    inputEl.focus();
+
+
+    warroomPendingCount++;
+
+
+    clearTimeout(warroomThinkingTimer);
+    warroomThinkingTimer = setTimeout(() => {
+        let pendingWrapper = document.getElementById('warroom-pending-wrapper');
+        if (!pendingWrapper && warroomPendingCount > 0) {
+            pendingWrapper = document.createElement('div');
+            pendingWrapper.className = 'msg-wrapper left';
+            pendingWrapper.id = 'warroom-pending-wrapper';
+
+
+            const pendingBubble = document.createElement('div');
+            pendingBubble.classList.add('msg-bubble', 'msg-warroom', 'msg-pending');
+            pendingBubble.innerHTML = '戰情室核心正在分析龐大資料與運算決策...';
+           
+            const pendingTime = document.createElement('div');
+            pendingTime.className = 'msg-time';
+            pendingTime.innerText = processMessageContent("").time;
+
+
+            pendingWrapper.appendChild(pendingBubble);
+            pendingWrapper.appendChild(pendingTime);
+            msgContainer.appendChild(pendingWrapper);
+            warRoomScrollToBottom();
+        }
+    }, 2000);
+
+
+    requestBackend(payload)
+    .then(data => {
+        warroomPendingCount--;
+       
+        if (data && data.isSilent) return;
+
+
+        clearTimeout(warroomThinkingTimer);
+        const loadingEl = document.getElementById('warroom-pending-wrapper');
+        if (loadingEl) loadingEl.remove();
+
+
+        const replyTimeData = processMessageContent((data && data.reply) ? data.reply : "");
+        if (replyTimeData.date !== lastWarRoomDate) {
+            const dateDiv = document.createElement('div');
+            dateDiv.className = 'date-divider';
+            dateDiv.innerHTML = `<span>${replyTimeData.date}</span>`;
+            msgContainer.appendChild(dateDiv);
+            lastWarRoomDate = replyTimeData.date;
+        }
+
+
+        const repWrapper = document.createElement('div');
+        repWrapper.className = 'msg-wrapper left';
+
+
+        const aiBubble = document.createElement('div');
+        aiBubble.classList.add('msg-bubble', 'msg-warroom');
+        aiBubble.innerHTML = `<strong>${advisorIcon}戰情顧問：</strong><br>` + formatMessageWithPreview(replyTimeData.text, data);
+       
+        const repTime = document.createElement('div');
+        repTime.className = 'msg-time';
+        repTime.innerText = replyTimeData.time;
+
+
+        repWrapper.appendChild(aiBubble);
+        repWrapper.appendChild(repTime);
+        msgContainer.appendChild(repWrapper);
+       
+        warRoomScrollToBottom();
+    })
+    .catch(err => {
+        warroomPendingCount--;
+        if (warroomPendingCount === 0) {
+            const loadingEl = document.getElementById('warroom-pending-wrapper');
+            if (loadingEl) loadingEl.remove();
+            displayErrorInChat('warroom-chat-messages', '戰情室連線失敗，請檢查網路！');
+        }
+        console.error(err);
+    });
+  }
+
+
+  function warRoomScrollToBottom() {
+    const msgContainer = document.getElementById('warroom-chat-messages');
+    msgContainer.scrollTop = msgContainer.scrollHeight;
+  }
+  
+  // 動態同步 GitHub / GAS 雙環境、主畫面獨立模式（Standalone）與鍵盤彈起自適應
+  let baseViewportHeight = window.innerHeight || 0;
+
+  function initHomeScreenMetadata() {
+    if (document.getElementById('gx-dynamic-manifest')) return;
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><rect width="180" height="180" rx="40" fill="#ffffff"/><rect x="10" y="10" width="160" height="160" rx="32" fill="none" stroke="#3A7CB8" stroke-width="6"/><path d="M90 48L44 72l46 24 46-24-46-24zM44 114l46 24 46-24M44 93l46 24 46-24" fill="none" stroke="#3A7CB8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+    const appleIcon = document.createElement('link');
+    appleIcon.rel = 'apple-touch-icon';
+    appleIcon.href = iconDataUrl;
+    document.head.appendChild(appleIcon);
+
+    const manifestObj = {
+      name: 'AI智能特助',
+      short_name: 'AI特助',
+      display: 'standalone',
+      background_color: '#ffffff',
+      theme_color: '#ffffff',
+      icons: [{ src: iconDataUrl, sizes: '180x180', type: 'image/svg+xml' }]
+    };
+    const manifestLink = document.createElement('link');
+    manifestLink.id = 'gx-dynamic-manifest';
+    manifestLink.rel = 'manifest';
+    manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+    document.head.appendChild(manifestLink);
+  }
+  initHomeScreenMetadata();
+
+  function detectRuntimeAndStandaloneMode() {
+    const host = (window.location && window.location.hostname) ? window.location.hostname.toLowerCase() : '';
+    const isEmbedded = (window.top !== window.self);
+    const isGasEnv = isEmbedded || host.includes('googleusercontent.com') || host.includes('script.google.com');
+
+    document.body.classList.toggle('env-gas', isGasEnv);
+    document.body.classList.toggle('env-github', !isGasEnv);
+
+    if (window.innerWidth > 768) {
+      document.body.classList.remove('is-standalone');
+      return;
+    }
+
+    const byMedia = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+    const byIosNav = window.navigator && window.navigator.standalone === true;
+    const screenH = (window.screen && window.screen.height) ? window.screen.height : 0;
+    const outerH = window.outerHeight || screenH;
+    const chromeHeight = (outerH && baseViewportHeight) ? (outerH - baseViewportHeight) : 999;
+    // 主畫面開啟時無瀏覽器網址列與底部導覽列，視窗高度差極小
+    const byFullscreenHeuristic = chromeHeight >= 0 && chromeHeight <= (isGasEnv ? 56 : 24);
+
+    document.body.classList.toggle('is-standalone', Boolean(byMedia || byIosNav || byFullscreenHeuristic));
+  }
+
+  function detectStandaloneMode() {
+    detectRuntimeAndStandaloneMode();
+  }
+
+  function syncAppViewport() {
+    const vv = window.visualViewport;
+    const h = Math.floor(vv ? vv.height : window.innerHeight);
+    const topOffset = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+    if (h > baseViewportHeight) {
+      baseViewportHeight = h;
+    }
+    detectStandaloneMode();
+    if (h > 0) {
+      document.documentElement.style.setProperty('--app-height', h + 'px');
+      const isKbOpen = window.innerWidth <= 768 && baseViewportHeight > 0 && (baseViewportHeight - h > 130);
+      document.body.classList.toggle('keyboard-open', isKbOpen);
+    }
+    document.documentElement.style.setProperty('--vv-top', topOffset + 'px');
+  }
+  syncAppViewport();
+  window.addEventListener('resize', syncAppViewport);
+  window.addEventListener('orientationchange', () => {
+    baseViewportHeight = 0;
+    setTimeout(syncAppViewport, 150);
+  });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncAppViewport);
+    window.visualViewport.addEventListener('scroll', syncAppViewport);
+  }
+  document.addEventListener('focusout', () => {
+    setTimeout(() => {
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (!['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) {
+        document.body.classList.remove('keyboard-open');
+        window.scrollTo(0, 0);
+        syncAppViewport();
+      }
+    }, 140);
+  });
+  document.addEventListener('focusin', (e) => {
+    const target = e.target;
+    if (!target) return;
+    const tag = target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        syncAppViewport();
+        if (target.classList && target.classList.contains('chat-input')) {
+          const activeTab = document.querySelector('.tab-content.active-tab');
+          const msgBox = activeTab ? activeTab.querySelector('.chat-messages') : null;
+          if (msgBox) msgBox.scrollTop = msgBox.scrollHeight;
+        } else if (typeof target.scrollIntoView === 'function') {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 220);
+    }
+  });
+
+  // 自動將現有 SVG 替換為極簡質感線條圖標 (Feather Icons)
+  document.addEventListener('DOMContentLoaded', () => {
+    const setLineIcon = (selector, pathHtml) => {
+      document.querySelectorAll(selector).forEach(el => {
+        el.innerHTML = pathHtml;
+        el.setAttribute('viewBox', '0 0 24 24');
+      });
+    };
+    // 附件/多媒體/語音/發送 等替換為極簡線條
+    setLineIcon('.icon-btn[title="多媒體"] svg', '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline>');
+    setLineIcon('.icon-btn[title="文件"] svg', '<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline>');
+    setLineIcon('.icon-btn[title="語音"] svg', '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line>');
+    setLineIcon('.send-btn svg', '<line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>');
+  });
+</script>
 </body>
 </html>
