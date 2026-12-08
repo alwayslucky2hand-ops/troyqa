@@ -2816,7 +2816,7 @@
       </div>
       <div class="form-field">
         <label class="form-label-2char">性質</label>
-        <select id="led-f-type" class="form-control">
+        <select id="led-f-type" class="form-control" onchange="refreshLedgerCategoryDatalist()">
           <option value="收入">收入</option>
           <option value="支出">支出</option>
         </select>
@@ -2827,23 +2827,25 @@
           <option value="發票">發票</option>
           <option value="截圖">截圖</option>
           <option value="收據">收據</option>
+          <option value="單據">單據</option>
         </select>
       </div>
       <div class="form-field">
         <label class="form-label-2char">類別</label>
-        <input type="text" id="led-f-category" class="form-control" placeholder="請填寫收支分類名稱（如課程收入或場地費）。">
+        <input type="text" id="led-f-category" list="led-category-datalist" class="form-control" placeholder="請選取收支目標既有類別（無對應將標記待建立）。">
+        <datalist id="led-category-datalist"></datalist>
       </div>
       <div class="form-field">
         <label class="form-label-2char">標題</label>
-        <input type="text" id="led-f-title" class="form-control" placeholder="請輸入簡潔明確的款項項目名稱。">
+        <input type="text" id="led-f-title" maxlength="10" class="form-control" placeholder="請輸入不超過10個字的精煉項目名稱。">
       </div>
       <div class="form-field">
         <label class="form-label-2char">金額</label>
-        <input type="number" id="led-f-amount" class="form-control" placeholder="請輸入半形阿拉伯數字金額。">
+        <input type="number" id="led-f-amount" class="form-control" placeholder="請輸入半形阿拉伯數字總金額。">
       </div>
       <div class="form-field">
         <label class="form-label-2char">明細</label>
-        <textarea id="led-f-detail" class="form-control" placeholder="請輸入數量、匯款後五碼或單據內容說明。"></textarea>
+        <textarea id="led-f-detail" class="form-control" placeholder="請依「什麼物品*數量件：$金額」格式填寫細項紀錄。"></textarea>
       </div>
       <div class="form-field">
         <label class="form-label-2char">付方</label>
@@ -5758,7 +5760,7 @@ let crmCache = { clients: [], summary: {} };
       if (p.type === '收入' || p.type === '支出') {
         document.getElementById('led-f-type').value = p.type;
       }
-      if (p.voucherType && ['發票', '截圖', '收據'].includes(p.voucherType)) {
+      if (p.voucherType && ['發票', '截圖', '收據', '單據'].includes(p.voucherType)) {
         document.getElementById('led-f-vouchertype').value = p.voucherType;
       }
       if (p.category) document.getElementById('led-f-category').value = p.category;
@@ -5781,6 +5783,19 @@ let crmCache = { clients: [], summary: {} };
     }
   }
 
+  function refreshLedgerCategoryDatalist() {
+    const datalistEl = document.getElementById('led-category-datalist');
+    const typeEl = document.getElementById('led-f-type');
+    if (!datalistEl || !typeEl) return;
+    const isIncome = typeEl.value === '收入';
+    const list = isIncome ? (financeCache.incomeTargets || []) : (financeCache.expenseBudgets || []);
+    const cats = [...new Set(list.map(it => String(it.category || '').trim()).filter(Boolean))];
+    if (cats.length === 0) {
+      cats.push('（待建立收支目標）');
+    }
+    datalistEl.innerHTML = cats.map(c => `<option value="${escapeHtmlText(c)}"></option>`).join('');
+  }
+
   function openLedgerModal(rowId) {
     editingLedgerRowId = rowId || null;
     ledgerVoucherImages = [];
@@ -5791,7 +5806,7 @@ let crmCache = { clients: [], summary: {} };
       const it = (financeCache.ledger || []).find(x => x._rowId === editingLedgerRowId);
       document.getElementById('ledger-modal-title').innerText = '編輯收支帳目';
       document.getElementById('led-f-type').value = (it && it.type) ? it.type : '收入';
-      document.getElementById('led-f-vouchertype').value = (it && it.voucherType && ['發票', '截圖', '收據'].includes(it.voucherType)) ? it.voucherType : '發票';
+      document.getElementById('led-f-vouchertype').value = (it && it.voucherType && ['發票', '截圖', '收據', '單據'].includes(it.voucherType)) ? it.voucherType : '發票';
       document.getElementById('led-f-category').value = it ? (it.category || '') : '';
       document.getElementById('led-f-title').value = it ? (it.title || '') : '';
       document.getElementById('led-f-amount').value = it ? (it.amount || '') : '';
@@ -5821,6 +5836,7 @@ let crmCache = { clients: [], summary: {} };
         document.getElementById(id).value = '';
       });
     }
+    refreshLedgerCategoryDatalist();
     renderLedgerVoucherGrid();
     document.getElementById('ledger-modal').classList.add('open');
   }
