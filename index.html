@@ -3135,11 +3135,16 @@
     const escapedRaw = String(rawText || "");
     const fileLabelMatch = escapedRaw.match(new RegExp(`夾帶檔案\\(([^)]+)\\)\\]\\s*網址：${cleanUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
     const displayFileName = fileLabelMatch && fileLabelMatch[1] ? fileLabelMatch[1] : "開啟雲端檔案";
+    const isStickerHint = /傳送LINE貼圖|傳送之貼圖|LINE_Sticker_/i.test(escapedRaw) || cleanUrl.includes("stickershop.line-scdn.net");
     const isAudioHint = /\.(mp3|wav|m4a|ogg|aac)/i.test(displayFileName + " " + escapedRaw) ||
       (msgObj && msgObj.mimeType && String(msgObj.mimeType).startsWith("audio/"));
     const isDocHint = /\.(pdf|doc|docx|xls|xlsx|ppt|pptx|txt|csv|zip|rar)$/i.test(displayFileName);
 
     if (driveId) {
+      if (isStickerHint) {
+        const stickerThumbUrl = `https://drive.google.com/thumbnail?id=${driveId}&sz=w400`;
+        return `<div class="chat-media-wrap"><img src="${stickerThumbUrl}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display:none;">↗ 開啟貼圖檔案</a></div>`;
+      }
       if (isAudioHint) {
         return buildVoicePlayerHtml(`https://drive.google.com/uc?export=download&id=${driveId}`, cleanUrl);
       }
@@ -3148,6 +3153,9 @@
       }
       const thumbUrl = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`;
       return `<div class="chat-media-wrap"><img src="${thumbUrl}" alt="${escapeHtmlText(displayFileName)}" class="chat-media-img" onclick="openMediaLightbox(this.src)" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display:none;">↗ ${escapeHtmlText(displayFileName)}</a></div>`;
+    }
+    if (isStickerHint) {
+      return `<div class="chat-media-wrap"><img src="${cleanUrl}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)"></div>`;
     }
     if (/^data:image\/|\.(jpg|jpeg|png|gif|webp|bmp)(\?.*)?$/i.test(cleanUrl) || cleanUrl.includes("lh3.googleusercontent.com")) {
       return `<div class="chat-media-wrap"><img src="${cleanUrl}" alt="圖片預覽" class="chat-media-img" onclick="openMediaLightbox(this.src)"></div>`;
@@ -3159,15 +3167,6 @@
       return buildVoicePlayerHtml(cleanUrl, cleanUrl);
     }
     return `<div class="chat-media-wrap"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card">↗ 開啟附件連結</a></div>`;
-  }
-
-  function isMultimediaUrl(url) {
-    if (!url) return false;
-    const cleanUrl = url.replace(/[)"'<>]+$/g, "");
-    if (extractDriveFileId(cleanUrl)) return true;
-    if (/^data:(image|audio|video)\/|\.(jpg|jpeg|png|gif|webp|bmp|mp4|webm|mov|mp3|wav|m4a|ogg|aac)(\?.*)?$/i.test(cleanUrl)) return true;
-    if (cleanUrl.includes("lh3.googleusercontent.com")) return true;
-    return false;
   }
 
   function isMultimediaUrl(url) {
@@ -3199,6 +3198,7 @@
       if (isMultimediaUrl(u)) hasMultimedia = true;
       if (u.includes("stickershop.line-scdn.net")) {
         const cleanStickerUrl = u.replace(/[)"'<>]+$/g, "");
+        hasMultimedia = true;
         mediaHtml += `<div class="chat-media-wrap"><img src="${cleanStickerUrl}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)"></div>`;
       } else {
         mediaHtml += buildRemoteMediaPreviewHtml(u, rawStr, msgObj);
