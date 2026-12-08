@@ -3045,11 +3045,21 @@
     }
   }
 
+  function getEffectiveAudioDuration(audioEl) {
+    if (!audioEl) return 0;
+    if (isFinite(audioEl.duration) && audioEl.duration > 0) {
+      return audioEl.duration;
+    }
+    const known = Number(audioEl.dataset.duration || 0);
+    return isFinite(known) && known > 0 ? known : 0;
+  }
+
   function updateVoiceDuration(audioEl) {
     const player = audioEl.closest('.voice-player');
     const durEl = player.querySelector('.voice-duration');
-    if (durEl && isFinite(audioEl.duration)) {
-      durEl.innerText = formatAudioTime(audioEl.duration);
+    const effectiveDur = getEffectiveAudioDuration(audioEl);
+    if (durEl && effectiveDur > 0) {
+      durEl.innerText = formatAudioTime(effectiveDur);
     }
   }
 
@@ -3058,8 +3068,10 @@
     const fillEl = player.querySelector('.voice-progress-fill');
     const curEl = player.querySelector('.voice-current');
     if (curEl) curEl.innerText = formatAudioTime(audioEl.currentTime);
-    if (fillEl && isFinite(audioEl.duration) && audioEl.duration > 0) {
-      fillEl.style.width = ((audioEl.currentTime / audioEl.duration) * 100) + '%';
+    const effectiveDur = getEffectiveAudioDuration(audioEl);
+    if (fillEl && effectiveDur > 0) {
+      const pct = Math.min(100, (audioEl.currentTime / effectiveDur) * 100);
+      fillEl.style.width = pct + '%';
     }
   }
 
@@ -3079,10 +3091,11 @@
   function seekVoiceAudio(event, trackEl) {
     const player = trackEl.closest('.voice-player');
     const audio = player.querySelector('audio');
-    if (!audio || !isFinite(audio.duration) || audio.duration <= 0) return;
+    const effectiveDur = getEffectiveAudioDuration(audio);
+    if (!audio || effectiveDur <= 0) return;
     const rect = trackEl.getBoundingClientRect();
     const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-    audio.currentTime = ratio * audio.duration;
+    audio.currentTime = ratio * effectiveDur;
     updateVoiceProgress(audio);
   }
 
@@ -3095,11 +3108,18 @@
     }
   }
 
-  function buildVoicePlayerHtml(audioSrc, fallbackUrl) {
+  function extractVoiceDurationFromText(text) {
+    const m = String(text || '').match(/voice_\d+_(\d+)s\./i);
+    return m && m[1] ? (parseInt(m[1], 10) || 0) : 0;
+  }
+
+  function buildVoicePlayerHtml(audioSrc, fallbackUrl, knownDurationSec) {
+    const sec = Number(knownDurationSec) || 0;
+    const initialDurText = sec > 0 ? formatAudioTime(sec) : '0:00';
     const fallbackHtml = fallbackUrl
       ? `<a href="${fallbackUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display:none;">↗ 開啟語音檔案</a>`
       : "";
-    return `<div class="chat-media-wrap"><div class="voice-player"><audio preload="metadata" src="${audioSrc}" onloadedmetadata="updateVoiceDuration(this)" ontimeupdate="updateVoiceProgress(this)" onended="resetVoicePlayer(this)" onerror="handleVoiceError(this)"></audio><button type="button" class="voice-play-btn" onclick="toggleVoicePlay(this)" aria-label="播放或暫停">${voicePlaySvg}</button><div class="voice-track-wrap"><div class="voice-progress-bg" onclick="seekVoiceAudio(event, this)"><div class="voice-progress-fill"></div></div><div class="voice-time"><span class="voice-current">0:00</span><span class="voice-duration">0:00</span></div></div></div>${fallbackHtml}</div>`;
+    return `<div class="chat-media-wrap"><div class="voice-player"><audio preload="metadata" data-duration="${sec}" src="${audioSrc}" onloadedmetadata="updateVoiceDuration(this)" ondurationchange="updateVoiceDuration(this)" ontimeupdate="updateVoiceProgress(this)" onended="resetVoicePlayer(this)" onerror="handleVoiceError(this)"></audio><button type="button" class="voice-play-btn" onclick="toggleVoicePlay(this)" aria-label="播放或暫停">${voicePlaySvg}</button><div class="voice-track-wrap"><div class="voice-progress-bg" onclick="seekVoiceAudio(event, this)"><div class="voice-progress-fill"></div></div><div class="voice-time"><span class="voice-current">0:00</span><span class="voice-duration">${initialDurText}</span></div></div></div>${fallbackHtml}</div>`;
   }
 
   function buildLocalFilePreviewHtml(fileObj, previewUrl) {
@@ -3113,8 +3133,9 @@
     if (mime.startsWith("video/") && previewUrl) {
       return `<div class="chat-media-wrap"><video src="${previewUrl}" controls class="chat-media-video"></video></div>`;
     }
-    if ((mime.startsWith("audio/") || /\.(mp3|wav|m4a|ogg|aac)$/i.test(name)) && previewUrl) {
-      return buildVoicePlayerHtml(previewUrl, "");
+    if ((mime.startsWith("audio/") || /\.(mp3|wav|m4a|ogg|aac|webm)$/i.test(name)) && previewUrl) {
+      const durSec = Number(fileObj.durationSec) || extractVoiceDurationFromText(name);
+      return buildVoicePlayerHtml(previewUrl, "", durSec);
     }
     return `<div class="chat-media-wrap"><span class="chat-file-card">📎 ${safeName}</span></div>`;
   }
@@ -3136,9 +3157,10 @@
     const fileLabelMatch = escapedRaw.match(new RegExp(`夾帶檔案\\(([^)]+)\\)\\]\\s*網址：${cleanUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
     const displayFileName = fileLabelMatch && fileLabelMatch[1] ? fileLabelMatch[1] : "開啟雲端檔案";
     const isStickerHint = /傳送LINE貼圖|傳送之貼圖|LINE_Sticker_/i.test(escapedRaw) || cleanUrl.includes("stickershop.line-scdn.net");
-    const isAudioHint = /\.(mp3|wav|m4a|ogg|aac)/i.test(displayFileName + " " + escapedRaw) ||
+    const isAudioHint = /\.(mp3|wav|m4a|ogg|aac|webm)|voice_/i.test(displayFileName + " " + escapedRaw) ||
       (msgObj && msgObj.mimeType && String(msgObj.mimeType).startsWith("audio/"));
     const isDocHint = /\.(pdf|doc|docx|xls|xlsx|ppt|pptx|txt|csv|zip|rar)$/i.test(displayFileName);
+    const knownDurSec = extractVoiceDurationFromText(displayFileName + " " + escapedRaw);
 
     if (driveId) {
       if (isStickerHint) {
@@ -3146,7 +3168,7 @@
         return `<div class="chat-media-wrap"><img src="${stickerThumbUrl}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display:none;">↗ 開啟貼圖檔案</a></div>`;
       }
       if (isAudioHint) {
-        return buildVoicePlayerHtml(`https://drive.google.com/uc?export=download&id=${driveId}`, cleanUrl);
+        return buildVoicePlayerHtml(`https://drive.google.com/uc?export=download&id=${driveId}`, cleanUrl, knownDurSec);
       }
       if (isDocHint) {
         return `<div class="chat-media-wrap"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card">↗ ${escapeHtmlText(displayFileName)}</a></div>`;
@@ -3160,11 +3182,11 @@
     if (/^data:image\/|\.(jpg|jpeg|png|gif|webp|bmp)(\?.*)?$/i.test(cleanUrl) || cleanUrl.includes("lh3.googleusercontent.com")) {
       return `<div class="chat-media-wrap"><img src="${cleanUrl}" alt="圖片預覽" class="chat-media-img" onclick="openMediaLightbox(this.src)"></div>`;
     }
-    if (/\.(mp4|webm|mov)(\?.*)?$/i.test(cleanUrl)) {
+    if (/\.(mp4|mov)(\?.*)?$/i.test(cleanUrl)) {
       return `<div class="chat-media-wrap"><video src="${cleanUrl}" controls class="chat-media-video"></video></div>`;
     }
-    if (/^data:audio\/|\.(mp3|wav|m4a|ogg|aac)(\?.*)?$/i.test(cleanUrl)) {
-      return buildVoicePlayerHtml(cleanUrl, cleanUrl);
+    if (/^data:audio\/|\.(mp3|wav|m4a|ogg|aac|webm)(\?.*)?$/i.test(cleanUrl)) {
+      return buildVoicePlayerHtml(cleanUrl, cleanUrl, knownDurSec);
     }
     return `<div class="chat-media-wrap"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card">↗ 開啟附件連結</a></div>`;
   }
@@ -3210,10 +3232,13 @@
       ? `<div class="sticker-caption-note">${escapeHtmlText(stickerSummaryMatch[1].trim())}</div>`
       : "";
 
-    // 含多媒體時，保留老闆/助理/用戶真實文字，僅略過系統自動附加的檔案與貼圖解析段落
+    // 含多媒體時，保留老闆/助理/用戶真實文字，僅略過系統自動附加的檔案網址、語音逐字稿與系統占位提示
     if (hasMultimedia) {
       const cleanedText = rawStr
-        .replace(/\[系統通知：[^\]]*\][\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
+        .replace(/\[系統通知：[^\]]*\][^\n]*/g, '')
+        .replace(/\[用戶傳送了 \d+ 個多媒體\/檔案：[^\]]*\]/g, '')
+        .replace(/\[(?:老闆|助理)傳送了 \d+ 個圖片\/檔案：[^\]]*\]/g, '')
+        .replace(/\[解析紀錄\]：[\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
         .replace(/\[貼圖解析紀錄\]：[\s\S]*/g, '')
         .replace(/【(?:老闆|助理)上傳之檔案】：[^\n]*/g, '')
         .replace(/【(?:老闆|助理)上傳之檔案解析】：[\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
@@ -3342,13 +3367,14 @@
       const mime = item.mimeType || '';
       const safeName = escapeHtmlText(item.fileName || `附件_${idx + 1}`);
       const isImg = mime.startsWith('image/') && item.previewUrl;
-      const isAudio = (mime.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|aac)$/i.test(item.fileName || '')) && item.previewUrl;
+      const isAudio = (mime.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|aac|webm)$/i.test(item.fileName || '')) && item.previewUrl;
 
       let innerHtml = '';
       if (isImg) {
         innerHtml = `<img src="${item.previewUrl}" alt="${safeName}" class="pending-thumb-img" onclick="openMediaLightbox(this.src)">`;
       } else if (isAudio) {
-        innerHtml = buildVoicePlayerHtml(item.previewUrl, '');
+        const durSec = Number(item.durationSec) || extractVoiceDurationFromText(item.fileName || '');
+        innerHtml = buildVoicePlayerHtml(item.previewUrl, '', durSec);
       } else {
         innerHtml = `<div class="pending-file-label">${safeName}</div>`;
       }
@@ -3398,6 +3424,8 @@
   let recordingStream = null;
   let recordingTimer = null;
   let recordingSeconds = 0;
+  let recordingStartMs = 0;
+  let recordingAccumulatedMs = 0;
   let activeMicBtn = null;
   let activeRecordBar = null;
   let isRecordingCanceled = false;
@@ -3422,6 +3450,8 @@
         recordingStream = stream;
         audioChunks = [];
         recordingSeconds = 0;
+        recordingAccumulatedMs = 0;
+        recordingStartMs = Date.now();
         isRecordingCanceled = false;
         activeMicBtn = btn;
 
@@ -3440,6 +3470,8 @@
         };
 
         mediaRecorder.onstop = () => {
+          const finalTotalMs = recordingAccumulatedMs + (recordingStartMs > 0 ? (Date.now() - recordingStartMs) : 0);
+          const recordedDurationSec = Math.max(1, Math.round(finalTotalMs / 1000));
           cleanupRecordingUi();
           if (isRecordingCanceled || audioChunks.length === 0) return;
 
@@ -3447,7 +3479,8 @@
           const ext = cleanMime.includes('mp4') ? 'mp4' : 'webm';
           const blob = new Blob(audioChunks, { type: cleanMime });
           const now = new Date();
-          const fileName = `voice_${now.getHours()}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}.${ext}`;
+          const timeTag = `${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+          const fileName = `voice_${timeTag}_${recordedDurationSec}s.${ext}`;
 
           const reader = new FileReader();
           reader.onload = function(ev) {
@@ -3455,6 +3488,7 @@
             pendingFileObjs.push({
               fileName: fileName,
               mimeType: cleanMime,
+              durationSec: recordedDurationSec,
               previewUrl: dataUrl,
               base64: dataUrl.split(',')[1] || ''
             });
@@ -3470,14 +3504,15 @@
 
         recordingTimer = setInterval(() => {
           if (mediaRecorder && mediaRecorder.state === 'recording') {
-            recordingSeconds++;
+            const elapsedMs = recordingAccumulatedMs + (Date.now() - recordingStartMs);
+            recordingSeconds = Math.floor(elapsedMs / 1000);
             updateRecordBarTime();
           }
-        }, 1000);
+        }, 250);
       })
       .catch(err => {
         console.error("無法開啟麥克風:", err);
-        alert("無法存取麥克風，請確認瀏覽器已允許麥克風權限。");
+        showGxToast("無法存取麥克風，請確認瀏覽器已允許麥克風權限。");
       });
   }
 
@@ -3517,12 +3552,15 @@
     const label = activeRecordBar ? activeRecordBar.querySelector('.voice-record-label') : null;
 
     if (mediaRecorder.state === 'recording') {
+      recordingAccumulatedMs += (Date.now() - recordingStartMs);
+      recordingStartMs = 0;
       mediaRecorder.pause();
       ctrlBtn.innerHTML = recResumeSvg;
       ctrlBtn.title = "繼續";
       if (dot) dot.classList.add('paused');
       if (label) label.innerText = "已暫停";
     } else if (mediaRecorder.state === 'paused') {
+      recordingStartMs = Date.now();
       mediaRecorder.resume();
       ctrlBtn.innerHTML = recPauseSvg;
       ctrlBtn.title = "暫停";
