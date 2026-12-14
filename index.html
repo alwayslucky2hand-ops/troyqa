@@ -6197,15 +6197,47 @@ let crmCache = { clients: [], summary: {} };
   }
 
 
+  function getUserLatestMessageMs(u) {
+    let maxMs = Number(u && u.lastMessageTime) || 0;
+    const history = (u && u.userId && localChatCache[u.userId]) ? localChatCache[u.userId] : [];
+    for (let i = history.length - 1; i >= 0; i--) {
+      const txt = String((history[i] && history[i].text) || '');
+      const matches = txt.matchAll(/\[(\d{4})[-\/](\d{2})[-\/](\d{2})\s+(\d{2}):(\d{2}):(\d{2})\]/g);
+      for (const m of matches) {
+        const ms = new Date(
+          parseInt(m[1], 10),
+          parseInt(m[2], 10) - 1,
+          parseInt(m[3], 10),
+          parseInt(m[4], 10),
+          parseInt(m[5], 10),
+          parseInt(m[6], 10)
+        ).getTime();
+        if (!isNaN(ms) && ms > maxMs) {
+          maxMs = ms;
+        }
+      }
+      if (maxMs > 0 && i < history.length - 2) break;
+    }
+    return maxMs;
+  }
+
   function renderUserList() {
     const listEl = document.getElementById('user-list');
-    const uniqueUsers = [];
-    const seenIds = new Set();
+    const userMap = new Map();
     localUserCache.forEach(u => {
-      if (!seenIds.has(u.userId)) {
-        seenIds.add(u.userId);
-        uniqueUsers.push(u);
+      if (!u || !u.userId) return;
+      const latestMs = getUserLatestMessageMs(u);
+      const enrichedUser = { ...u, _computedLatestMs: latestMs };
+      const existing = userMap.get(u.userId);
+      if (!existing || latestMs > existing._computedLatestMs) {
+        userMap.set(u.userId, enrichedUser);
       }
+    });
+
+    const uniqueUsers = Array.from(userMap.values()).sort((a, b) => {
+      const diff = (b._computedLatestMs || 0) - (a._computedLatestMs || 0);
+      if (diff !== 0) return diff;
+      return (b._rowId || 0) - (a._rowId || 0);
     });
 
 
@@ -6462,6 +6494,9 @@ let crmCache = { clients: [], summary: {} };
     if (!localChatCache[selectedUserId]) localChatCache[selectedUserId] = [];
     localChatCache[selectedUserId].push({ sender: 'admin', text: displayMsg || `[真人客服傳送了 ${filesToSend.length} 個檔案]` });
     readHistoryLength[selectedUserId] = localChatCache[selectedUserId].length;
+    const activeUserItem = localUserCache.find(u => u.userId === selectedUserId);
+    if (activeUserItem) activeUserItem.lastMessageTime = Date.now();
+    renderUserList();
 
 
     const payload = {
