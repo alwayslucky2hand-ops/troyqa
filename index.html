@@ -3559,8 +3559,12 @@
 
     if (driveId) {
       if (isStickerHint) {
-        const stickerThumbUrl = `https://drive.google.com/thumbnail?id=${driveId}&sz=w400`;
-        return `<div class="chat-media-wrap"><img src="${stickerThumbUrl}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display:none;">開啟貼圖檔案</a></div>`;
+        const stickerIdMatch = (displayFileName + " " + escapedRaw).match(/LINE_Sticker_(\d+)/i);
+        const stickerCdnFallback = stickerIdMatch && stickerIdMatch[1]
+          ? `https://stickershop.line-scdn.net/stickershop/v1/sticker/${stickerIdMatch[1]}/ANDROID/sticker.png`
+          : `https://drive.google.com/thumbnail?id=${driveId}&sz=w400`;
+        const driveThumbUrl = `https://drive.google.com/thumbnail?id=${driveId}&sz=w400`;
+        return `<div class="chat-media-wrap"><img src="${stickerCdnFallback}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)" onerror="if(this.src!=='${driveThumbUrl}'){this.src='${driveThumbUrl}';}else{this.style.display='none';}"></div>`;
       }
       if (isAudioHint) {
         return buildVoicePlayerHtml(`https://drive.google.com/uc?export=download&id=${driveId}`, cleanUrl, knownDurSec);
@@ -3572,7 +3576,14 @@
       return `<div class="chat-media-wrap"><img src="${thumbUrl}" alt="${escapeHtmlText(displayFileName)}" class="chat-media-img" onclick="openMediaLightbox(this.src)" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display:none;">${escapeHtmlText(displayFileName)}</a></div>`;
     }
     if (isStickerHint) {
-      return `<div class="chat-media-wrap"><img src="${cleanUrl}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)"></div>`;
+      const stickerIdFromUrl = cleanUrl.match(/\/sticker\/(\d+)\//);
+      const fallbackAndroidUrl = stickerIdFromUrl && stickerIdFromUrl[1]
+        ? `https://stickershop.line-scdn.net/stickershop/v1/sticker/${stickerIdFromUrl[1]}/ANDROID/sticker.png`
+        : "";
+      const onErrorAttr = fallbackAndroidUrl
+        ? ` onerror="if(this.src!=='${fallbackAndroidUrl}'){this.src='${fallbackAndroidUrl}';}"`
+        : "";
+      return `<div class="chat-media-wrap"><img src="${cleanUrl}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)"${onErrorAttr}></div>`;
     }
     if (/^data:image\/|\.(jpg|jpeg|png|gif|webp|bmp)(\?.*)?$/i.test(cleanUrl) || cleanUrl.includes("lh3.googleusercontent.com")) {
       return `<div class="chat-media-wrap"><img src="${cleanUrl}" alt="圖片預覽" class="chat-media-img" onclick="openMediaLightbox(this.src)"></div>`;
@@ -3590,6 +3601,7 @@
     if (!url) return false;
     const cleanUrl = url.replace(/[)"'<>]+$/g, "");
     if (extractDriveFileId(cleanUrl)) return true;
+    if (cleanUrl.includes("stickershop.line-scdn.net")) return true;
     if (/^data:(image|audio|video)\/|\.(jpg|jpeg|png|gif|webp|bmp|mp4|webm|mov|mp3|wav|m4a|ogg|aac)(\?.*)?$/i.test(cleanUrl)) return true;
     if (cleanUrl.includes("lh3.googleusercontent.com")) return true;
     return false;
@@ -3600,6 +3612,13 @@
     const urls = new Set();
     const textMatches = rawStr.match(/https?:\/\/[^\s<>"']+/g) || [];
     textMatches.forEach(u => urls.add(u.replace(/[)"'<>]+$/g, "")));
+
+    if (urls.size === 0) {
+      const embeddedStickerMatch = rawStr.match(/LINE_Sticker_(\d+)/i);
+      if (embeddedStickerMatch && embeddedStickerMatch[1]) {
+        urls.add(`https://stickershop.line-scdn.net/stickershop/v1/sticker/${embeddedStickerMatch[1]}/ANDROID/sticker.png`);
+      }
+    }
 
     if (msgObj) {
       ['fileUrl', 'mediaUrl', 'imageUrl', 'attachmentUrl'].forEach(k => {
@@ -3615,37 +3634,41 @@
       if (isMultimediaUrl(u)) hasMultimedia = true;
       if (u.includes("stickershop.line-scdn.net")) {
         const cleanStickerUrl = u.replace(/[)"'<>]+$/g, "");
+        const stickerIdFromUrl = cleanStickerUrl.match(/\/sticker\/(\d+)\//);
+        const fallbackAndroidUrl = stickerIdFromUrl && stickerIdFromUrl[1]
+          ? `https://stickershop.line-scdn.net/stickershop/v1/sticker/${stickerIdFromUrl[1]}/ANDROID/sticker.png`
+          : "";
+        const onErrorAttr = fallbackAndroidUrl
+          ? ` onerror="if(this.src!=='${fallbackAndroidUrl}'){this.src='${fallbackAndroidUrl}';}"`
+          : "";
         hasMultimedia = true;
-        mediaHtml += `<div class="chat-media-wrap"><img src="${cleanStickerUrl}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)"></div>`;
+        mediaHtml += `<div class="chat-media-wrap"><img src="${cleanStickerUrl}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)"${onErrorAttr}></div>`;
       } else {
         mediaHtml += buildRemoteMediaPreviewHtml(u, rawStr, msgObj);
       }
     });
 
-    const stickerSummaryMatch = rawStr.match(/(?:\[貼圖解析紀錄\]|【(?:老闆|助理)傳送之貼圖解析】)：\s*([^\n]+(?:\n(?!\[|【)[^\n]+)*)/);
-    const stickerCaptionHtml = stickerSummaryMatch && stickerSummaryMatch[1]
-      ? `<div class="sticker-caption-note">${escapeHtmlText(stickerSummaryMatch[1].trim())}</div>`
-      : "";
+    const cleanVisibleText = rawStr
+      .replace(/\[系統提示：[^\]]*\]/g, '')
+      .replace(/\[系統通知：[^\]]*\][^\n]*/g, '')
+      .replace(/\[用戶傳送了 \d+ 個多媒體\/檔案：[^\]]*\]/g, '')
+      .replace(/\[(?:老闆|助理)傳送了 \d+ 個圖片\/檔案：[^\]]*\]/g, '')
+      .replace(/\[解析紀錄\]：[\s\S]*?(?=\n\[|\n【|$)/g, '')
+      .replace(/\[貼圖解析紀錄\]：[\s\S]*?(?=\n\[|\n【|$)/g, '')
+      .replace(/【(?:老闆|助理)上傳之檔案(?:\([^)]*\))?】：[^\n]*/g, '')
+      .replace(/【(?:老闆|助理)上傳之檔案解析】：[\s\S]*?(?=\n\[|\n【|$)/g, '')
+      .replace(/\[(?:老闆|助理)上傳之檔案解析\]：[\s\S]*?(?=\n\[|\n【|$)/g, '')
+      .replace(/【(?:老闆|助理)傳送之貼圖】：[^\n]*/g, '')
+      .replace(/【(?:老闆|助理)傳送之貼圖解析】：[\s\S]*?(?=\n\[|\n【|$)/g, '')
+      .replace(/【(?:老闆|助理)文字訊息】：\s*/g, '')
+      .replace(/https?:\/\/[^\s<>"']+/g, '')
+      .trim();
 
     if (hasMultimedia) {
-      const cleanedText = rawStr
-        .replace(/\[系統通知：[^\]]*\][^\n]*/g, '')
-        .replace(/\[用戶傳送了 \d+ 個多媒體\/檔案：[^\]]*\]/g, '')
-        .replace(/\[(?:老闆|助理)傳送了 \d+ 個圖片\/檔案：[^\]]*\]/g, '')
-        .replace(/\[解析紀錄\]：[\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
-        .replace(/\[貼圖解析紀錄\]：[\s\S]*/g, '')
-        .replace(/【(?:老闆|助理)上傳之檔案(?:\([^)]*\))?】：[^\n]*/g, '')
-        .replace(/【(?:老闆|助理)上傳之檔案解析】：[\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
-        .replace(/\[(?:老闆|助理)上傳之檔案解析\]：[\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
-        .replace(/【(?:老闆|助理)傳送之貼圖】：[^\n]*/g, '')
-        .replace(/【(?:老闆|助理)傳送之貼圖解析】：[\s\S]*?(?=【(?:老闆|助理)文字訊息】|$)/g, '')
-        .replace(/【(?:老闆|助理)文字訊息】：\s*/g, '')
-        .replace(/https?:\/\/[^\s<>"']+/g, '')
-        .trim();
-      return (cleanedText ? stripMarkdown(cleanedText) + '<br>' : '') + mediaHtml + stickerCaptionHtml;
+      return (cleanVisibleText ? stripMarkdown(cleanVisibleText) + '<br>' : '') + mediaHtml;
     }
 
-    return stripMarkdown(rawStr) + mediaHtml + stickerCaptionHtml;
+    return stripMarkdown(cleanVisibleText) + mediaHtml;
   }
 
 
