@@ -2527,6 +2527,7 @@
   <button id="drawer-btn-admin" class="drawer-nav-btn active" onclick="switchTab('admin')" title="訊息" aria-label="訊息">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
     <span>訊息</span>
+    <span id="drawer-unread-badge" class="gx-unread-badge" style="margin-left: auto;" aria-live="polite"></span>
   </button>
   <button id="drawer-btn-client" class="drawer-nav-btn" onclick="switchTab('client')" title="測試" aria-label="測試">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
@@ -7855,6 +7856,22 @@ let crmCache = { clients: [], summary: {} };
     }
   }
 
+  function isStandaloneWebApp() {
+    var byMedia = false;
+    try {
+      byMedia = Boolean(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    } catch (e) {}
+    var byIosNav = Boolean(window.navigator && window.navigator.standalone === true);
+    return byMedia || byIosNav;
+  }
+
+  function isIosDevice() {
+    var ua = (navigator && navigator.userAgent) ? navigator.userAgent : '';
+    var platform = (navigator && navigator.platform) ? navigator.platform : '';
+    var touchPoints = (navigator && navigator.maxTouchPoints) ? navigator.maxTouchPoints : 0;
+    return /iPad|iPhone|iPod/.test(ua) || (platform === 'MacIntel' && touchPoints > 1);
+  }
+
   function updateBadgePermButtonUI() {
     const btns = [
       document.getElementById('desktop-badge-perm-btn'),
@@ -7869,14 +7886,20 @@ let crmCache = { clients: [], summary: {} };
     let titleMsg = '點擊開啟桌面紅點數字通知';
     let iconHtml = bellSvg;
 
-    if (isEmbedded || typeof Notification === 'undefined') {
-      titleMsg = '請透過獨立 HTTPS 網址加入主畫面以啟用桌面紅點通知';
+    if (isEmbedded) {
+      titleMsg = '請透過獨立網址加入主畫面以啟用桌面紅點通知';
+    } else if (typeof Notification === 'undefined') {
+      if (isIosDevice() && !isStandaloneWebApp()) {
+        titleMsg = '請從桌面主畫面圖示開啟，再點擊開啟紅點通知';
+      } else {
+        titleMsg = '目前瀏覽器不支援通知與桌面紅點授權';
+      }
     } else if (Notification.permission === 'granted') {
       stateClass = 'is-granted';
       titleMsg = '桌面紅點數字通知已開啟';
     } else if (Notification.permission === 'denied') {
       stateClass = 'is-denied';
-      titleMsg = '通知權限已被阻擋，請至手機或瀏覽器設定重新開啟';
+      titleMsg = '通知權限已被阻擋，請至手機設定重新開啟';
       iconHtml = bellOffSvg;
     }
 
@@ -7896,7 +7919,11 @@ let crmCache = { clients: [], summary: {} };
       return;
     }
     if (typeof Notification === 'undefined') {
-      showGxToast('目前瀏覽器不支援通知與桌面紅點授權。');
+      if (isIosDevice() && !isStandaloneWebApp()) {
+        showGxToast('請改從桌面「AI特助」圖示全螢幕開啟，再點一次鈴鐺授權。');
+      } else {
+        showGxToast('目前瀏覽器不支援通知與桌面紅點授權。');
+      }
       return;
     }
     if (Notification.permission === 'granted') {
@@ -7907,7 +7934,7 @@ let crmCache = { clients: [], summary: {} };
     }
     if (Notification.permission === 'denied') {
       updateBadgePermButtonUI();
-      showGxToast('通知權限已被阻擋，請至手機系統設定開啟此網站通知。');
+      showGxToast('通知權限已被阻擋，請至手機設定開啟此 App 通知與標記。');
       return;
     }
 
@@ -7915,12 +7942,13 @@ let crmCache = { clients: [], summary: {} };
       updateBadgePermButtonUI();
       if (result === 'granted') {
         applyNativeAppBadge(lastTotalUnreadCount);
+        setTimeout(() => { applyNativeAppBadge(lastTotalUnreadCount); }, 300);
         showGxToast('已開啟桌面紅點數字通知。');
       } else {
-        showGxToast('尚未允許通知權限，桌面紅點數字可能無法顯示。');
+        showGxToast('尚未允許通知權限，桌面紅點數字無法顯示。');
       }
     }).catch(() => {
-      showGxToast('無法取得通知授權，請確認是否已加入主畫面開啟。');
+      showGxToast('無法取得通知授權，請確認是否從桌面圖示全螢幕開啟。');
     });
   }
 
@@ -7956,19 +7984,25 @@ let crmCache = { clients: [], summary: {} };
     };
 
     if (isTopLevelHttps) {
-      fetch('./manifest.json', { method: 'HEAD' })
-        .then(res => {
-          if (res.ok && !document.getElementById('gx-dynamic-manifest')) {
-            const link = document.createElement('link');
-            link.id = 'gx-dynamic-manifest';
-            link.rel = 'manifest';
-            link.href = './manifest.json';
-            document.head.appendChild(link);
-          } else {
-            mountFallbackManifest();
-          }
-        })
-        .catch(() => mountFallbackManifest());
+      if (!document.getElementById('gx-dynamic-manifest')) {
+        const link = document.createElement('link');
+        link.id = 'gx-dynamic-manifest';
+        link.rel = 'manifest';
+        link.href = './manifest.json';
+        link.onerror = () => {
+          if (link.parentNode) link.parentNode.removeChild(link);
+          mountFallbackManifest();
+        };
+        document.head.appendChild(link);
+      }
+
+      if (!document.getElementById('gx-apple-title')) {
+        const metaTitle = document.createElement('meta');
+        metaTitle.id = 'gx-apple-title';
+        metaTitle.name = 'apple-mobile-web-app-title';
+        metaTitle.content = 'AI特助';
+        document.head.appendChild(metaTitle);
+      }
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js')
@@ -7977,16 +8011,35 @@ let crmCache = { clients: [], summary: {} };
             applyNativeAppBadge(lastTotalUnreadCount);
           })
           .catch(() => {});
+
+        if (navigator.serviceWorker.ready) {
+          navigator.serviceWorker.ready
+            .then(reg => {
+              gxSwRegistration = reg;
+              applyNativeAppBadge(lastTotalUnreadCount);
+            })
+            .catch(() => {});
+        }
       }
     } else {
       mountFallbackManifest();
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && (currentUserRole === 'boss' || currentUserRole === 'assistant')) {
+      if (currentUserRole !== 'boss' && currentUserRole !== 'assistant') return;
+      if (document.visibilityState === 'hidden') {
+        applyNativeAppBadge(lastTotalUnreadCount);
+      } else if (document.visibilityState === 'visible') {
         syncActiveChatReadIfVisible();
         fetchDataBundle(true);
         updateBadgePermButtonUI();
+        applyNativeAppBadge(lastTotalUnreadCount);
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (currentUserRole === 'boss' || currentUserRole === 'assistant') {
+        applyNativeAppBadge(lastTotalUnreadCount);
       }
     });
 
@@ -7998,6 +8051,7 @@ let crmCache = { clients: [], summary: {} };
           updateUnreadBadgeDomNodes(synced, false);
           syncDocumentTitleWithBadge(synced);
           updateDynamicIcons(synced);
+          applyNativeAppBadge(synced);
         }
       }
     });
