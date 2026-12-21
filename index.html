@@ -1088,6 +1088,7 @@
     padding: 0;
     border-radius: 14px;
     max-width: min(300px, 75%);
+    flex-shrink: 0;
   }
 
   .chat-media-wrap {
@@ -1097,6 +1098,7 @@
     gap: 6px;
     max-width: 100%;
     min-width: 0;
+    flex-shrink: 0;
   }
 
   .chat-media-wrap:first-child {
@@ -1119,8 +1121,14 @@
 
   .chat-media-img.is-loading {
     width: min(220px, 64vw);
+    min-width: 160px;
     height: 150px;
+    min-height: 112px;
     object-fit: cover;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24' fill='none' stroke='%23b5bec9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpolyline points='21 15 16 10 5 21'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 32px 32px;
     animation: gxMediaPulse 1.4s infinite ease-in-out;
   }
 
@@ -1130,6 +1138,7 @@
     min-width: 0;
     min-height: 0;
     background-color: #ffffff;
+    background-image: none;
     animation: none;
     opacity: 1;
   }
@@ -1154,11 +1163,16 @@
   .chat-sticker-img.is-loading {
     border-radius: 14px;
     background-color: #f4f6f9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='%23b5bec9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2' ry='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpolyline points='21 15 16 10 5 21'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 28px 28px;
     animation: gxMediaPulse 1.4s infinite ease-in-out;
   }
 
   .chat-sticker-img.is-loaded {
     background-color: transparent;
+    background-image: none;
     animation: none;
   }
 
@@ -3739,6 +3753,10 @@
 
   function handleChatImgLoad(imgEl) {
     if (!imgEl) return;
+    if (imgEl.complete && imgEl.naturalWidth === 0) {
+      handleChatImgError(imgEl);
+      return;
+    }
     imgEl.classList.remove('is-loading');
     imgEl.classList.add('is-loaded');
   }
@@ -3793,21 +3811,29 @@
   function getChatImgFallbackUrls(imgEl) {
     const driveId = imgEl.dataset.driveId || '';
     const stickerId = imgEl.dataset.stickerId || '';
+    const viewUrl = imgEl.dataset.viewUrl || '';
     const isSticker = imgEl.dataset.isSticker === '1';
     const list = [];
+    const pushUnique = (u) => {
+      if (u && !list.includes(u)) list.push(u);
+    };
 
     if (isSticker && stickerId) {
-      list.push(`https://stickershop.line-scdn.net/stickershop/v1/sticker/${stickerId}/iPhone/sticker@2x.png`);
-      list.push(`https://stickershop.line-scdn.net/stickershop/v1/sticker/${stickerId}/ANDROID/sticker.png`);
+      pushUnique(`https://stickershop.line-scdn.net/stickershop/v1/sticker/${stickerId}/iPhone/sticker@2x.png`);
+      pushUnique(`https://stickershop.line-scdn.net/stickershop/v1/sticker/${stickerId}/ANDROID/sticker.png`);
+      pushUnique(`https://stickershop.line-scdn.net/stickershop/v1/sticker/${stickerId}/iPhone/sticker.png`);
     }
     if (driveId) {
       const sizeTag = isSticker ? 'w400' : 'w1000';
       const thumbTag = isSticker ? 'w400' : 'w1000';
-      list.push(`https://lh3.googleusercontent.com/d/${driveId}=${sizeTag}`);
-      list.push(`https://drive.google.com/thumbnail?id=${driveId}&sz=${thumbTag}`);
+      pushUnique(`https://lh3.googleusercontent.com/d/${driveId}=${sizeTag}`);
+      pushUnique(`https://drive.google.com/thumbnail?id=${driveId}&sz=${thumbTag}`);
       if (!isSticker) {
-        list.push(`https://drive.google.com/uc?export=view&id=${driveId}`);
+        pushUnique(`https://drive.google.com/uc?export=view&id=${driveId}`);
       }
+    }
+    if (isSticker && viewUrl && viewUrl.includes('stickershop.line-scdn.net')) {
+      pushUnique(viewUrl);
     }
     return list;
   }
@@ -3856,6 +3882,8 @@
     mediaImgs.forEach(img => {
       if (img.complete && img.naturalWidth > 0) {
         handleChatImgLoad(img);
+      } else if (img.complete && img.naturalWidth === 0) {
+        handleChatImgError(img);
       }
     });
 
@@ -3870,14 +3898,20 @@
     const cleanUrl = url.replace(/[)"'<>\]，。、]+$/g, "");
     const driveId = extractDriveFileId(cleanUrl);
     const escapedRaw = String(rawText || "");
+    const metaTextForDetect = escapedRaw
+      .replace(/\[解析紀錄\]：[\s\S]*?(?=\n\[|\n【|$)/g, '')
+      .replace(/\[貼圖解析紀錄\]：[\s\S]*?(?=\n\[|\n【|$)/g, '')
+      .replace(/【(?:老闆|助理)上傳之檔案解析】：[\s\S]*?(?=\n\[|\n【|$)/g, '')
+      .replace(/\[(?:老闆|助理)上傳之檔案解析\]：[\s\S]*?(?=\n\[|\n【|$)/g, '')
+      .replace(/【(?:老闆|助理)傳送之貼圖解析】：[\s\S]*?(?=\n\[|\n【|$)/g, '');
     const escapedUrlPattern = cleanUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const fileLabelMatch = escapedRaw.match(new RegExp(`(?:夾帶檔案|客戶上傳檔案|上傳之檔案)(?:\\(\\d+\\/\\d+\\))?(?:\\(([^)]+)\\))?[】\\]]*\\s*(?:網址)?：\\s*${escapedUrlPattern}`));
+    const fileLabelMatch = metaTextForDetect.match(new RegExp(`(?:夾帶檔案|客戶上傳檔案|客戶傳送LINE貼圖|上傳之檔案)(?:\\(\\d+\\/\\d+\\))?(?:\\(([^)]+)\\))?[】\\]]*\\s*(?:網址)?：\\s*${escapedUrlPattern}`));
     const displayFileName = fileLabelMatch && fileLabelMatch[1] ? fileLabelMatch[1] : "開啟雲端檔案";
-    const isStickerHint = /傳送LINE貼圖|傳送之貼圖|LINE_Sticker_/i.test(escapedRaw) || cleanUrl.includes("stickershop.line-scdn.net");
-    const isAudioHint = /\.(mp3|wav|m4a|ogg|aac|webm)|voice_|語音逐字稿/i.test(displayFileName + " " + escapedRaw) ||
+    const isStickerHint = /傳送LINE貼圖|傳送之貼圖|LINE_Sticker_/i.test(displayFileName + " " + metaTextForDetect) || cleanUrl.includes("stickershop.line-scdn.net");
+    const isAudioHint = /\.(mp3|wav|m4a|ogg|aac|webm)|voice_/i.test(displayFileName + " " + cleanUrl) ||
       (msgObj && msgObj.mimeType && String(msgObj.mimeType).startsWith("audio/"));
     const isDocHint = /\.(pdf|doc|docx|xls|xlsx|ppt|pptx|txt|csv|zip|rar)$/i.test(displayFileName);
-    const knownDurSec = extractVoiceDurationFromText(displayFileName + " " + escapedRaw);
+    const knownDurSec = extractVoiceDurationFromText(displayFileName + " " + metaTextForDetect);
 
     if (driveId && isAudioHint) {
       return buildVoicePlayerHtml(`https://drive.google.com/uc?export=download&id=${driveId}`, cleanUrl, knownDurSec);
@@ -3887,7 +3921,7 @@
     }
 
     if (isStickerHint) {
-      const stickerIdMatch = (cleanUrl + " " + displayFileName + " " + escapedRaw).match(/(?:\/sticker\/|LINE_Sticker_)(\d+)/i);
+      const stickerIdMatch = (cleanUrl + " " + displayFileName + " " + metaTextForDetect).match(/(?:\/sticker\/|LINE_Sticker_)(\d+)/i);
       const stickerId = stickerIdMatch && stickerIdMatch[1] ? stickerIdMatch[1] : "";
       const cachedSticker = driveId ? driveMediaDataCache.get(driveId) : "";
       if (cachedSticker) {
@@ -7147,7 +7181,24 @@ let crmCache = { clients: [], summary: {} };
     }
 
     history.forEach(msg => {
-      const timeData = processMessageContent(msg.text);
+      const rawMsgText = (msg && msg.text) ? String(msg.text) : '';
+      if (msg.sender === 'client' && (
+        rawMsgText.includes('[系統提示：真人主動介入聯繫]') ||
+        rawMsgText.includes('[系統提示：CRM系統發送群發訊息]')
+      )) {
+        return;
+      }
+
+      const timeData = processMessageContent(rawMsgText);
+      let formattedText = formatMessageWithPreview(timeData.text, msg);
+      formattedText = formattedText.replace(/\[真人客服\]/g, `<strong>${adminIcon}真人接管回覆：</strong><br>`);
+
+      const plainCheck = formattedText.replace(/<[^>]*>/g, '').trim();
+      const hasMediaNode = /<(img|video|audio|a)\b/i.test(formattedText);
+      if (!plainCheck && !hasMediaNode) {
+        return;
+      }
+
       if (timeData.date !== lastAdminDate) {
         const dateDiv = document.createElement('div');
         dateDiv.className = 'date-divider';
@@ -7162,7 +7213,7 @@ let crmCache = { clients: [], summary: {} };
 
       const bubble = document.createElement('div');
       bubble.classList.add('msg-bubble');
-     
+
       if (msg.sender === 'client') {
         bubble.classList.add('msg-client');
       } else if (msg.sender === 'ai') {
@@ -7170,13 +7221,10 @@ let crmCache = { clients: [], summary: {} };
       } else {
         bubble.classList.add('msg-admin');
       }
-     
-      let formattedText = formatMessageWithPreview(timeData.text, msg);
-      formattedText = formattedText.replace(/\[真人客服\]/g, `<strong>${adminIcon}真人接管回覆：</strong><br>`);
-     
+
       bubble.innerHTML = formattedText;
       finalizeBubbleMediaLayout(bubble);
-     
+
       const timeDiv = document.createElement('div');
       timeDiv.className = 'msg-time';
       timeDiv.innerText = timeData.time;
