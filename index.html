@@ -3716,12 +3716,13 @@
   const fallbackFileSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>';
 
   function escapeAttrSafe(str) {
+    var amp = String.fromCharCode(38);
     return String(str || '')
-      .replace(/&/g, '&')
-      .replace(/"/g, '"')
-      .replace(/</g, '<')
-      .replace(/>/g, '>')
-      .replace(/'/g, ''');
+      .replace(/&/g, amp + 'amp;')
+      .replace(/"/g, amp + 'quot;')
+      .replace(/</g, amp + 'lt;')
+      .replace(/>/g, amp + 'gt;')
+      .replace(/'/g, amp + '#39;');
   }
 
   function extractDriveFileId(url) {
@@ -4655,11 +4656,12 @@ let crmCache = { clients: [], summary: {} };
   }
 
   function escapeHtmlText(str) {
+    var amp = String.fromCharCode(38);
     return String(str || '')
-      .replace(/&/g, '&')
-      .replace(/</g, '<')
-      .replace(/>/g, '>')
-      .replace(/"/g, '"');
+      .replace(/&/g, amp + 'amp;')
+      .replace(/</g, amp + 'lt;')
+      .replace(/>/g, amp + 'gt;')
+      .replace(/"/g, amp + 'quot;');
   }
 
   function formatCurrencyTwd(num) {
@@ -7685,32 +7687,30 @@ let crmCache = { clients: [], summary: {} };
   }
 
   function updateDynamicIcons(count) {
-    if (lastRenderedIconBadgeCount === 0) return;
+    if (typeof lastRenderedIconBadgeCount !== 'undefined' && lastRenderedIconBadgeCount === 0) {
+      return;
+    }
     lastRenderedIconBadgeCount = 0;
 
-    const faviconUrl = renderAppIconPng(64, 0);
-    if (faviconUrl) {
-      let faviconEl = document.getElementById('gx-dynamic-favicon');
-      if (!faviconEl) {
-        faviconEl = document.createElement('link');
-        faviconEl.id = 'gx-dynamic-favicon';
-        faviconEl.rel = 'icon';
-        faviconEl.type = 'image/png';
-        document.head.appendChild(faviconEl);
-      }
-      faviconEl.href = faviconUrl;
-    }
+    var iconSpecs = [
+      { id: 'gx-dynamic-favicon', rel: 'icon', type: 'image/png', size: 64 },
+      { id: 'gx-apple-touch-icon', rel: 'apple-touch-icon', type: '', size: 180 }
+    ];
 
-    const appleUrl = renderAppIconPng(180, 0);
-    if (appleUrl) {
-      let appleEl = document.getElementById('gx-apple-touch-icon');
-      if (!appleEl) {
-        appleEl = document.createElement('link');
-        appleEl.id = 'gx-apple-touch-icon';
-        appleEl.rel = 'apple-touch-icon';
-        document.head.appendChild(appleEl);
+    for (var i = 0; i < iconSpecs.length; i++) {
+      var spec = iconSpecs[i];
+      var iconUrl = renderAppIconPng(spec.size, 0);
+      if (!iconUrl) continue;
+
+      var linkEl = document.getElementById(spec.id);
+      if (!linkEl) {
+        linkEl = document.createElement('link');
+        linkEl.id = spec.id;
+        linkEl.rel = spec.rel;
+        if (spec.type) linkEl.type = spec.type;
+        document.head.appendChild(linkEl);
       }
-      appleEl.href = appleUrl;
+      linkEl.href = iconUrl;
     }
   }
 
