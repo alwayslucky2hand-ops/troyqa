@@ -1082,39 +1082,117 @@
     font-weight: bold;
   }
 
+  .msg-bubble.msg-media-only {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    border-radius: 14px;
+    max-width: min(300px, 75%);
+  }
+
   .chat-media-wrap {
     margin-top: 8px;
     display: flex;
     flex-direction: column;
     gap: 6px;
     max-width: 100%;
+    min-width: 0;
+  }
+
+  .chat-media-wrap:first-child {
+    margin-top: 0;
   }
 
   .chat-media-img {
     display: block;
-    max-width: 100%;
-    max-height: 240px;
+    max-width: min(280px, 100%);
+    max-height: 320px;
     width: auto;
     height: auto;
     object-fit: contain;
-    border-radius: 10px;
+    border-radius: 14px;
     border: 1px solid var(--border-light);
+    background-color: #f4f6f9;
     cursor: zoom-in;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.22s ease;
+  }
+
+  .chat-media-img.is-loading {
+    width: min(220px, 64vw);
+    height: 150px;
+    object-fit: cover;
+    animation: gxMediaPulse 1.4s infinite ease-in-out;
+  }
+
+  .chat-media-img.is-loaded {
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    background-color: #ffffff;
+    animation: none;
+    opacity: 1;
   }
 
   .chat-media-img:hover {
-    opacity: 0.9;
+    opacity: 0.92;
   }
 
   .chat-sticker-img {
     display: block;
+    width: 124px;
+    height: 124px;
+    min-width: 88px;
+    min-height: 88px;
     max-width: 132px;
     max-height: 132px;
-    width: auto;
-    height: auto;
     object-fit: contain;
+    background-color: transparent;
     cursor: zoom-in;
+  }
+
+  .chat-sticker-img.is-loading {
+    border-radius: 14px;
+    background-color: #f4f6f9;
+    animation: gxMediaPulse 1.4s infinite ease-in-out;
+  }
+
+  .chat-sticker-img.is-loaded {
+    background-color: transparent;
+    animation: none;
+  }
+
+  .chat-media-fallback {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    background-color: #fafafa;
+    color: #555;
+    font-size: 13px;
+    line-height: 1.4;
+    text-decoration: none;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    box-sizing: border-box;
+  }
+
+  a.chat-media-fallback {
+    color: var(--gx-blue);
+  }
+
+  a.chat-media-fallback:hover {
+    background-color: #f0f6fc;
+    border-color: var(--gx-blue);
+  }
+
+  @keyframes gxMediaPulse {
+    0% { opacity: 0.6; }
+    50% { opacity: 1; }
+    100% { opacity: 0.6; }
   }
 
   .sticker-caption-note {
@@ -1460,7 +1538,11 @@
     .chat-area { width: 100%; height: 100%; }
     .back-btn { display: inline-flex; align-items: center; justify-content: center; }
     .chat-messages { padding: 14px 12px; gap: 12px; }
-    .msg-bubble { max-width: 84%; padding: 10px 14px; font-size: clamp(0.9rem, 3.8vw, 1rem); overflow-wrap: break-word; word-break: break-word; }
+    .msg-bubble { max-width: 84%; padding: 10px 14px; font-size: clamp(0.9rem, 3.8vw, 1rem); overflow-wrap: break-word; word-break: break-word; min-width: 0; }
+    .msg-bubble.msg-media-only { max-width: min(260px, 74vw); padding: 0; }
+    .chat-media-img { max-width: min(250px, 70vw); max-height: 300px; }
+    .chat-media-img.is-loading { width: min(210px, 60vw); height: 144px; }
+    .chat-sticker-img { width: 112px; height: 112px; }
     .user-item { padding: 14px 16px; gap: 10px; }
     .user-name { font-size: clamp(0.9rem, 3.8vw, 1rem); }
 
@@ -3628,22 +3710,166 @@
     return `<div class="chat-media-wrap"><span class="chat-file-card"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>${safeName}</span></div>`;
   }
 
+  const driveMediaDataCache = new Map();
+  const driveMediaInflightMap = new Map();
+  const fallbackImgSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>';
+  const fallbackFileSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>';
+
+  function escapeAttrSafe(str) {
+    return String(str || '')
+      .replace(/&/g, '&')
+      .replace(/"/g, '"')
+      .replace(/</g, '<')
+      .replace(/>/g, '>')
+      .replace(/'/g, ''');
+  }
+
   function extractDriveFileId(url) {
     if (!url) return "";
     const dMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
     if (dMatch && dMatch[1]) return dMatch[1];
+    const lh3Match = url.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+    if (lh3Match && lh3Match[1]) return lh3Match[1];
     const idMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
     if (idMatch && idMatch[1]) return idMatch[1];
     return "";
   }
 
+  function handleChatImgLoad(imgEl) {
+    if (!imgEl) return;
+    imgEl.classList.remove('is-loading');
+    imgEl.classList.add('is-loaded');
+  }
+
+  function replaceImgWithFallbackCard(imgEl, isNonImageFile) {
+    const wrap = imgEl ? imgEl.closest('.chat-media-wrap') : null;
+    if (!wrap) return;
+    const viewUrl = imgEl.dataset.viewUrl || '';
+    const isSticker = imgEl.dataset.isSticker === '1';
+    const rawLabel = imgEl.dataset.label || '';
+    const displayLabel = isNonImageFile
+      ? (rawLabel || '開啟雲端檔案')
+      : (isSticker ? '貼圖無法預覽' : (rawLabel && rawLabel !== '開啟雲端檔案' ? rawLabel : '開啟原始圖片'));
+    const iconSvg = isNonImageFile ? fallbackFileSvg : fallbackImgSvg;
+
+    if (viewUrl) {
+      wrap.innerHTML = `<a href="${escapeAttrSafe(viewUrl)}" target="_blank" rel="noopener noreferrer" class="chat-media-fallback">${iconSvg}<span>${escapeHtmlText(displayLabel)}</span></a>`;
+    } else {
+      wrap.innerHTML = `<span class="chat-media-fallback">${iconSvg}<span>${escapeHtmlText(displayLabel)}</span></span>`;
+    }
+
+    const bubbleEl = wrap.closest('.msg-bubble');
+    if (bubbleEl) {
+      bubbleEl.classList.remove('msg-media-only');
+    }
+  }
+
+  function fetchDriveMediaViaBackend(driveId) {
+    if (driveMediaDataCache.has(driveId)) {
+      return Promise.resolve({ ok: true, dataUrl: driveMediaDataCache.get(driveId) });
+    }
+    if (driveMediaInflightMap.has(driveId)) {
+      return driveMediaInflightMap.get(driveId);
+    }
+    const req = requestBackend({ action: 'get_drive_media_data', fileId: driveId })
+      .then(res => {
+        driveMediaInflightMap.delete(driveId);
+        if (res && res.ok && res.dataUrl) {
+          driveMediaDataCache.set(driveId, res.dataUrl);
+          return res;
+        }
+        return res || { ok: false, reason: 'empty' };
+      })
+      .catch(() => {
+        driveMediaInflightMap.delete(driveId);
+        return { ok: false, reason: 'network_error' };
+      });
+    driveMediaInflightMap.set(driveId, req);
+    return req;
+  }
+
+  function getChatImgFallbackUrls(imgEl) {
+    const driveId = imgEl.dataset.driveId || '';
+    const stickerId = imgEl.dataset.stickerId || '';
+    const isSticker = imgEl.dataset.isSticker === '1';
+    const list = [];
+
+    if (isSticker && stickerId) {
+      list.push(`https://stickershop.line-scdn.net/stickershop/v1/sticker/${stickerId}/iPhone/sticker@2x.png`);
+      list.push(`https://stickershop.line-scdn.net/stickershop/v1/sticker/${stickerId}/ANDROID/sticker.png`);
+    }
+    if (driveId) {
+      const sizeTag = isSticker ? 'w400' : 'w1000';
+      const thumbTag = isSticker ? 'w400' : 'w1000';
+      list.push(`https://lh3.googleusercontent.com/d/${driveId}=${sizeTag}`);
+      list.push(`https://drive.google.com/thumbnail?id=${driveId}&sz=${thumbTag}`);
+      if (!isSticker) {
+        list.push(`https://drive.google.com/uc?export=view&id=${driveId}`);
+      }
+    }
+    return list;
+  }
+
+  function handleChatImgError(imgEl) {
+    if (!imgEl) return;
+    const state = imgEl.dataset.step || '0';
+    if (state === 'fetching' || state === 'done') return;
+
+    const currentIdx = parseInt(state, 10) || 0;
+    const chain = getChatImgFallbackUrls(imgEl);
+    const nextIdx = currentIdx + 1;
+
+    if (nextIdx < chain.length) {
+      imgEl.dataset.step = String(nextIdx);
+      imgEl.src = chain[nextIdx];
+      return;
+    }
+
+    const driveId = imgEl.dataset.driveId || '';
+    if (driveId) {
+      imgEl.dataset.step = 'fetching';
+      fetchDriveMediaViaBackend(driveId).then(res => {
+        if (!document.body.contains(imgEl)) return;
+        if (res && res.ok && res.dataUrl) {
+          imgEl.dataset.step = 'done';
+          imgEl.src = res.dataUrl;
+          handleChatImgLoad(imgEl);
+        } else {
+          imgEl.dataset.step = 'done';
+          replaceImgWithFallbackCard(imgEl, Boolean(res && res.reason === 'not_image'));
+        }
+      });
+      return;
+    }
+
+    imgEl.dataset.step = 'done';
+    replaceImgWithFallbackCard(imgEl, false);
+  }
+
+  function finalizeBubbleMediaLayout(bubbleEl) {
+    if (!bubbleEl) return;
+    const mediaImgs = bubbleEl.querySelectorAll('img.chat-media-img, img.chat-sticker-img');
+    if (mediaImgs.length === 0) return;
+
+    mediaImgs.forEach(img => {
+      if (img.complete && img.naturalWidth > 0) {
+        handleChatImgLoad(img);
+      }
+    });
+
+    const visibleText = (bubbleEl.textContent || '').trim();
+    if (!visibleText) {
+      bubbleEl.classList.add('msg-media-only');
+    }
+  }
+
   function buildRemoteMediaPreviewHtml(url, rawText, msgObj) {
     if (!url) return "";
-    const cleanUrl = url.replace(/[)"'<>]+$/g, "");
+    const cleanUrl = url.replace(/[)"'<>\]，。、]+$/g, "");
     const driveId = extractDriveFileId(cleanUrl);
     const escapedRaw = String(rawText || "");
     const escapedUrlPattern = cleanUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const fileLabelMatch = escapedRaw.match(new RegExp(`(?:夾帶檔案|客戶上傳檔案|上傳之檔案)(?:\\(([^)]+)\\))?[】\\]]*\\s*(?:網址)?：\\s*${escapedUrlPattern}`));
+    const fileLabelMatch = escapedRaw.match(new RegExp(`(?:夾帶檔案|客戶上傳檔案|上傳之檔案)(?:\\(\\d+\\/\\d+\\))?(?:\\(([^)]+)\\))?[】\\]]*\\s*(?:網址)?：\\s*${escapedUrlPattern}`));
     const displayFileName = fileLabelMatch && fileLabelMatch[1] ? fileLabelMatch[1] : "開啟雲端檔案";
     const isStickerHint = /傳送LINE貼圖|傳送之貼圖|LINE_Sticker_/i.test(escapedRaw) || cleanUrl.includes("stickershop.line-scdn.net");
     const isAudioHint = /\.(mp3|wav|m4a|ogg|aac|webm)|voice_|語音逐字稿/i.test(displayFileName + " " + escapedRaw) ||
@@ -3651,49 +3877,50 @@
     const isDocHint = /\.(pdf|doc|docx|xls|xlsx|ppt|pptx|txt|csv|zip|rar)$/i.test(displayFileName);
     const knownDurSec = extractVoiceDurationFromText(displayFileName + " " + escapedRaw);
 
-    if (driveId) {
-      if (isStickerHint) {
-        const stickerIdMatch = (displayFileName + " " + escapedRaw).match(/LINE_Sticker_(\d+)/i);
-        const stickerCdnFallback = stickerIdMatch && stickerIdMatch[1]
-          ? `https://stickershop.line-scdn.net/stickershop/v1/sticker/${stickerIdMatch[1]}/ANDROID/sticker.png`
-          : `https://drive.google.com/thumbnail?id=${driveId}&sz=w400`;
-        const driveThumbUrl = `https://drive.google.com/thumbnail?id=${driveId}&sz=w400`;
-        return `<div class="chat-media-wrap"><img src="${stickerCdnFallback}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)" onerror="if(this.src!=='${driveThumbUrl}'){this.src='${driveThumbUrl}';}else{this.style.display='none';}"></div>`;
-      }
-      if (isAudioHint) {
-        return buildVoicePlayerHtml(`https://drive.google.com/uc?export=download&id=${driveId}`, cleanUrl, knownDurSec);
-      }
-      if (isDocHint) {
-        return `<div class="chat-media-wrap"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card">${escapeHtmlText(displayFileName)}</a></div>`;
-      }
-      const thumbUrl = `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`;
-      return `<div class="chat-media-wrap"><img src="${thumbUrl}" alt="${escapeHtmlText(displayFileName)}" class="chat-media-img" onclick="openMediaLightbox(this.src)" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card" style="display:none;">${escapeHtmlText(displayFileName)}</a></div>`;
+    if (driveId && isAudioHint) {
+      return buildVoicePlayerHtml(`https://drive.google.com/uc?export=download&id=${driveId}`, cleanUrl, knownDurSec);
     }
+    if (driveId && isDocHint) {
+      return `<div class="chat-media-wrap"><a href="${escapeAttrSafe(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="chat-file-card">${escapeHtmlText(displayFileName)}</a></div>`;
+    }
+
     if (isStickerHint) {
-      const stickerIdFromUrl = cleanUrl.match(/\/sticker\/(\d+)\//);
-      const fallbackAndroidUrl = stickerIdFromUrl && stickerIdFromUrl[1]
-        ? `https://stickershop.line-scdn.net/stickershop/v1/sticker/${stickerIdFromUrl[1]}/ANDROID/sticker.png`
-        : "";
-      const onErrorAttr = fallbackAndroidUrl
-        ? ` onerror="if(this.src!=='${fallbackAndroidUrl}'){this.src='${fallbackAndroidUrl}';}"`
-        : "";
-      return `<div class="chat-media-wrap"><img src="${cleanUrl}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)"${onErrorAttr}></div>`;
+      const stickerIdMatch = (cleanUrl + " " + displayFileName + " " + escapedRaw).match(/(?:\/sticker\/|LINE_Sticker_)(\d+)/i);
+      const stickerId = stickerIdMatch && stickerIdMatch[1] ? stickerIdMatch[1] : "";
+      const cachedSticker = driveId ? driveMediaDataCache.get(driveId) : "";
+      if (cachedSticker) {
+        return `<div class="chat-media-wrap"><img src="${escapeAttrSafe(cachedSticker)}" alt="LINE貼圖" class="chat-sticker-img is-loaded" referrerpolicy="no-referrer" decoding="async" onclick="openMediaLightbox(this.src)"></div>`;
+      }
+      const initialStickerSrc = stickerId
+        ? `https://stickershop.line-scdn.net/stickershop/v1/sticker/${stickerId}/iPhone/sticker@2x.png`
+        : (driveId ? `https://lh3.googleusercontent.com/d/${driveId}=w400` : cleanUrl);
+      return `<div class="chat-media-wrap"><img src="${escapeAttrSafe(initialStickerSrc)}" alt="LINE貼圖" class="chat-sticker-img is-loading" data-is-sticker="1" data-sticker-id="${escapeAttrSafe(stickerId)}" data-drive-id="${escapeAttrSafe(driveId)}" data-view-url="${escapeAttrSafe(cleanUrl)}" data-label="LINE貼圖" data-step="0" referrerpolicy="no-referrer" decoding="async" onclick="openMediaLightbox(this.src)" onload="handleChatImgLoad(this)" onerror="handleChatImgError(this)"></div>`;
     }
+
+    if (driveId) {
+      const cachedImg = driveMediaDataCache.get(driveId);
+      if (cachedImg) {
+        return `<div class="chat-media-wrap"><img src="${escapeAttrSafe(cachedImg)}" alt="${escapeAttrSafe(displayFileName)}" class="chat-media-img is-loaded" referrerpolicy="no-referrer" decoding="async" onclick="openMediaLightbox(this.src)"></div>`;
+      }
+      const initialImgSrc = `https://lh3.googleusercontent.com/d/${driveId}=w1000`;
+      return `<div class="chat-media-wrap"><img src="${escapeAttrSafe(initialImgSrc)}" alt="${escapeAttrSafe(displayFileName)}" class="chat-media-img is-loading" data-is-sticker="0" data-drive-id="${escapeAttrSafe(driveId)}" data-view-url="${escapeAttrSafe(cleanUrl)}" data-label="${escapeAttrSafe(displayFileName)}" data-step="0" referrerpolicy="no-referrer" decoding="async" onclick="openMediaLightbox(this.src)" onload="handleChatImgLoad(this)" onerror="handleChatImgError(this)"></div>`;
+    }
+
     if (/^data:image\/|\.(jpg|jpeg|png|gif|webp|bmp)(\?.*)?$/i.test(cleanUrl) || cleanUrl.includes("lh3.googleusercontent.com")) {
-      return `<div class="chat-media-wrap"><img src="${cleanUrl}" alt="圖片預覽" class="chat-media-img" onclick="openMediaLightbox(this.src)"></div>`;
+      return `<div class="chat-media-wrap"><img src="${escapeAttrSafe(cleanUrl)}" alt="圖片預覽" class="chat-media-img is-loading" data-is-sticker="0" data-view-url="${escapeAttrSafe(cleanUrl)}" data-label="開啟原始圖片" data-step="0" referrerpolicy="no-referrer" decoding="async" onclick="openMediaLightbox(this.src)" onload="handleChatImgLoad(this)" onerror="handleChatImgError(this)"></div>`;
     }
     if (/\.(mp4|mov)(\?.*)?$/i.test(cleanUrl)) {
-      return `<div class="chat-media-wrap"><video src="${cleanUrl}" controls class="chat-media-video"></video></div>`;
+      return `<div class="chat-media-wrap"><video src="${escapeAttrSafe(cleanUrl)}" controls playsinline class="chat-media-video"></video></div>`;
     }
     if (/^data:audio\/|\.(mp3|wav|m4a|ogg|aac|webm)(\?.*)?$/i.test(cleanUrl)) {
       return buildVoicePlayerHtml(cleanUrl, cleanUrl, knownDurSec);
     }
-    return `<div class="chat-media-wrap"><a href="${cleanUrl}" target="_blank" rel="noopener noreferrer" class="chat-file-card">開啟附件連結</a></div>`;
+    return `<div class="chat-media-wrap"><a href="${escapeAttrSafe(cleanUrl)}" target="_blank" rel="noopener noreferrer" class="chat-file-card">開啟附件連結</a></div>`;
   }
 
   function isMultimediaUrl(url) {
     if (!url) return false;
-    const cleanUrl = url.replace(/[)"'<>]+$/g, "");
+    const cleanUrl = url.replace(/[)"'<>\]，。、]+$/g, "");
     if (extractDriveFileId(cleanUrl)) return true;
     if (cleanUrl.includes("stickershop.line-scdn.net")) return true;
     if (/^data:(image|audio|video)\/|\.(jpg|jpeg|png|gif|webp|bmp|mp4|webm|mov|mp3|wav|m4a|ogg|aac)(\?.*)?$/i.test(cleanUrl)) return true;
@@ -3705,7 +3932,7 @@
     const rawStr = String(rawText || "");
     const urls = new Set();
     const textMatches = rawStr.match(/https?:\/\/[^\s<>"']+/g) || [];
-    textMatches.forEach(u => urls.add(u.replace(/[)"'<>]+$/g, "")));
+    textMatches.forEach(u => urls.add(u.replace(/[)"'<>\]，。、]+$/g, "")));
 
     if (urls.size === 0) {
       const embeddedStickerMatch = rawStr.match(/LINE_Sticker_(\d+)/i);
@@ -3726,20 +3953,7 @@
     let hasMultimedia = false;
     urls.forEach(u => {
       if (isMultimediaUrl(u)) hasMultimedia = true;
-      if (u.includes("stickershop.line-scdn.net")) {
-        const cleanStickerUrl = u.replace(/[)"'<>]+$/g, "");
-        const stickerIdFromUrl = cleanStickerUrl.match(/\/sticker\/(\d+)\//);
-        const fallbackAndroidUrl = stickerIdFromUrl && stickerIdFromUrl[1]
-          ? `https://stickershop.line-scdn.net/stickershop/v1/sticker/${stickerIdFromUrl[1]}/ANDROID/sticker.png`
-          : "";
-        const onErrorAttr = fallbackAndroidUrl
-          ? ` onerror="if(this.src!=='${fallbackAndroidUrl}'){this.src='${fallbackAndroidUrl}';}"`
-          : "";
-        hasMultimedia = true;
-        mediaHtml += `<div class="chat-media-wrap"><img src="${cleanStickerUrl}" alt="LINE貼圖" class="chat-sticker-img" onclick="openMediaLightbox(this.src)"${onErrorAttr}></div>`;
-      } else {
-        mediaHtml += buildRemoteMediaPreviewHtml(u, rawStr, msgObj);
-      }
+      mediaHtml += buildRemoteMediaPreviewHtml(u, rawStr, msgObj);
     });
 
     const cleanVisibleText = rawStr
@@ -3760,6 +3974,15 @@
 
     if (hasMultimedia) {
       return (cleanVisibleText ? stripMarkdown(cleanVisibleText) + '<br>' : '') + mediaHtml;
+    }
+
+    if (!cleanVisibleText) {
+      if (/貼圖/.test(rawStr)) {
+        return `<div class="chat-media-wrap"><span class="chat-media-fallback">${fallbackImgSvg}<span>貼圖無法預覽</span></span></div>`;
+      }
+      if (/檔案儲存失敗|未設定存檔資料夾|上傳檔案|上傳之檔案|夾帶檔案/.test(rawStr)) {
+        return `<div class="chat-media-wrap"><span class="chat-media-fallback">${fallbackImgSvg}<span>圖片未成功存檔，暫無預覽</span></span></div>`;
+      }
     }
 
     return stripMarkdown(cleanVisibleText) + mediaHtml;
@@ -4351,6 +4574,7 @@
           bubble.classList.add('msg-ai');
         }
         bubble.innerHTML = formatMessageWithPreview(timeData.text, msg).replace(/\[真人客服\]|\[CRM系統發送\]/g, '');
+        finalizeBubbleMediaLayout(bubble);
            
         const timeDiv = document.createElement('div');
         timeDiv.className = 'msg-time';
@@ -4397,6 +4621,7 @@
         } else {
             bubble.innerHTML = formatMessageWithPreview(timeData.text, msg);
         }
+        finalizeBubbleMediaLayout(bubble);
 
         const timeDiv = document.createElement('div');
         timeDiv.className = 'msg-time';
@@ -6947,6 +7172,7 @@ let crmCache = { clients: [], summary: {} };
       formattedText = formattedText.replace(/\[真人客服\]/g, `<strong>${adminIcon}真人接管回覆：</strong><br>`);
      
       bubble.innerHTML = formattedText;
+      finalizeBubbleMediaLayout(bubble);
      
       const timeDiv = document.createElement('div');
       timeDiv.className = 'msg-time';
@@ -7459,10 +7685,10 @@ let crmCache = { clients: [], summary: {} };
   }
 
   function updateDynamicIcons(count) {
-    if (count === lastRenderedIconBadgeCount) return;
-    lastRenderedIconBadgeCount = count;
+    if (lastRenderedIconBadgeCount === 0) return;
+    lastRenderedIconBadgeCount = 0;
 
-    const faviconUrl = renderAppIconPng(64, count);
+    const faviconUrl = renderAppIconPng(64, 0);
     if (faviconUrl) {
       let faviconEl = document.getElementById('gx-dynamic-favicon');
       if (!faviconEl) {
@@ -7475,7 +7701,7 @@ let crmCache = { clients: [], summary: {} };
       faviconEl.href = faviconUrl;
     }
 
-    const appleUrl = renderAppIconPng(180, count);
+    const appleUrl = renderAppIconPng(180, 0);
     if (appleUrl) {
       let appleEl = document.getElementById('gx-apple-touch-icon');
       if (!appleEl) {
