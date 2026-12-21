@@ -3014,6 +3014,8 @@
           ? '助理戰情室 - 麥肯錫高階戰略顧問'
           : '老闆戰情室 - 麥肯錫高階戰略顧問';
         switchTab('admin');
+        updateBadgePermButtonUI();
+        bindAutoBadgeAuthOnFirstGesture_();
         fetchDataBundle(false);
         loadWarRoomHistory();
         pollingInterval = setInterval(() => { fetchDataBundle(true); }, 5000);
@@ -3023,6 +3025,7 @@
         document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active-tab'));
         document.getElementById('view-client').classList.add('active-tab');
         document.getElementById('client-chat-title').innerText = systemBotName;
+        resetUnreadBadgeOnLogout();
         loadClientHistory(currentUserEmail);
       }
     }
@@ -5664,6 +5667,110 @@
   let currentUserRole = "";
 
 
+  var gxAutoBadgeAttempted = false;
+  var gxPendingPermFeedback = false;
+  var gxLastAuthPermResult = '';
+  var gxAutoBadgeGestureBound = false;
+  var gxAutoBadgeGestureHandler = null;
+
+  function gxRequestNotifyPermissionSafe_(onDone) {
+    if (window.top !== window.self || typeof Notification === 'undefined') {
+      if (typeof onDone === 'function') onDone('unsupported');
+      return;
+    }
+    if (Notification.permission === 'granted' || Notification.permission === 'denied') {
+      if (typeof onDone === 'function') onDone(Notification.permission);
+      return;
+    }
+
+    var handled = false;
+    var finish = function(result) {
+      if (handled) return;
+      handled = true;
+      var finalPerm = result || Notification.permission || 'default';
+      if (typeof onDone === 'function') onDone(finalPerm);
+    };
+
+    try {
+      var maybePromise = Notification.requestPermission(function(cbResult) {
+        finish(cbResult);
+      });
+      if (maybePromise && typeof maybePromise.then === 'function') {
+        maybePromise.then(function(pResult) {
+          finish(pResult);
+        }).catch(function() {
+          finish(Notification.permission || 'default');
+        });
+      }
+    } catch (err) {
+      try {
+        var fallbackPromise = Notification.requestPermission();
+        if (fallbackPromise && typeof fallbackPromise.then === 'function') {
+          fallbackPromise.then(function(pResult) {
+            finish(pResult);
+          }).catch(function() {
+            finish(Notification.permission || 'default');
+          });
+        } else {
+          finish(Notification.permission || 'default');
+        }
+      } catch (err2) {
+        finish('unsupported');
+      }
+    }
+  }
+
+  function gxSyncBadgeAfterPermission_(perm, showFeedback) {
+    updateBadgePermButtonUI();
+    if (currentUserRole !== 'boss' && currentUserRole !== 'assistant') {
+      return;
+    }
+    if (perm === 'granted') {
+      applyNativeAppBadge(lastTotalUnreadCount);
+      setTimeout(function() {
+        applyNativeAppBadge(lastTotalUnreadCount);
+      }, 350);
+      if ('serviceWorker' in navigator && navigator.serviceWorker.ready) {
+        navigator.serviceWorker.ready.then(function(reg) {
+          gxSwRegistration = reg;
+          applyNativeAppBadge(lastTotalUnreadCount);
+        }).catch(function() {});
+      }
+      if (showFeedback) {
+        showGxToast('已開啟桌面未讀數字顯示。');
+      }
+    } else if (perm === 'denied' && showFeedback) {
+      showGxToast('尚未允許通知權限，請至手機設定開啟此 App 通知與標記。');
+    }
+  }
+
+  function bindAutoBadgeAuthOnFirstGesture_() {
+    if (gxAutoBadgeGestureBound) return;
+    if (window.top !== window.self || typeof Notification === 'undefined') return;
+    if (Notification.permission !== 'default') return;
+
+    gxAutoBadgeGestureBound = true;
+    gxAutoBadgeGestureHandler = function(event) {
+      if (currentUserRole !== 'boss' && currentUserRole !== 'assistant') {
+        return;
+      }
+      var targetEl = event && event.target ? event.target : null;
+      if (targetEl && typeof targetEl.closest === 'function' && targetEl.closest('.badge-perm-btn')) {
+        return;
+      }
+      document.removeEventListener('click', gxAutoBadgeGestureHandler, false);
+      gxAutoBadgeGestureBound = false;
+      if (Notification.permission === 'default') {
+        gxRequestNotifyPermissionSafe_(function(perm) {
+          gxSyncBadgeAfterPermission_(perm, true);
+        });
+      } else {
+        gxSyncBadgeAfterPermission_(Notification.permission, false);
+      }
+    };
+    document.addEventListener('click', gxAutoBadgeGestureHandler, false);
+  }
+
   function performLogin() {
     const name = document.getElementById('login-name').value.trim();
     const email = document.getElementById('login-email').value.trim();
@@ -5678,6 +5785,24 @@
       msgEl.innerText = "請輸入有效的 Email 格式。";
       return;
     }
+
+
+    var prevPermBeforeLogin = (typeof Notification !== 'undefined') ? Notification.permission : 'unsupported';
+    gxPendingPermFeedback = (prevPermBeforeLogin === 'default');
+    gxLastAuthPermResult = '';
+    if (prevPermBeforeLogin === 'default') {
+      gxAutoBadgeAttempted = true;
+    }
+    gxRequestNotifyPermissionSafe_(function(perm) {
+      gxLastAuthPermResult = perm;
+      if (currentUserRole === 'boss' || currentUserRole === 'assistant') {
+        var shouldToast = gxPendingPermFeedback && (perm === 'granted' || perm === 'denied');
+        gxPendingPermFeedback = false;
+        gxSyncBadgeAfterPermission_(perm, shouldToast);
+      } else {
+        updateBadgePermButtonUI();
+      }
+    });
 
 
     msgEl.innerText = "驗證中，請稍候...";
@@ -5704,15 +5829,31 @@
           ? '助理戰情室 - 麥肯錫高階戰略顧問'
           : '老闆戰情室 - 麥肯錫高階戰略顧問';
         switchTab('admin');
+        if (gxLastAuthPermResult) {
+          var needToast = gxPendingPermFeedback && (gxLastAuthPermResult === 'granted' || gxLastAuthPermResult === 'denied');
+          gxPendingPermFeedback = false;
+          gxSyncBadgeAfterPermission_(gxLastAuthPermResult, needToast);
+        } else {
+          updateBadgePermButtonUI();
+        }
+        if (typeof Notification === 'undefined' && typeof isIosDevice === 'function' && isIosDevice() && typeof isStandaloneWebApp === 'function' && !isStandaloneWebApp()) {
+          showGxToast('請將本頁加入桌面主畫面並全螢幕開啟，以啟用未讀紅點數字。');
+        }
+        if (!gxAutoBadgeAttempted && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+          bindAutoBadgeAuthOnFirstGesture_();
+        }
         fetchDataBundle(false);
         loadWarRoomHistory();
         pollingInterval = setInterval(() => { fetchDataBundle(true); }, 5000);
       } else {
+        gxPendingPermFeedback = false;
+        gxLastAuthPermResult = '';
         document.body.classList.remove('has-mobile-nav');
         document.getElementById('tab-navbar').style.display = 'none';
         document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active-tab'));
         document.getElementById('view-client').classList.add('active-tab');
         document.getElementById('client-chat-title').innerText = systemBotName;
+        resetUnreadBadgeOnLogout();
         loadClientHistory(currentUserEmail);
       }
        
@@ -5720,6 +5861,8 @@
       msgEl.innerText = "";
     })
     .catch(err => {
+      gxPendingPermFeedback = false;
+      gxLastAuthPermResult = '';
       msgEl.innerText = "系統連線異常，請稍後再試。";
       document.getElementById('login-btn').disabled = false;
       console.error(err);
