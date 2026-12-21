@@ -1371,6 +1371,638 @@
     background: rgba(255, 255, 255, 0.3);
   }
 
+  .pending-thumb-img {
+    cursor: pointer;
+  }
+
+   
+  .gx-ed-overlay {
+    display: none;
+    position: fixed;
+    top: var(--vv-top, 0px);
+    left: 0;
+    width: 100%;
+    height: 100dvh;
+    height: var(--app-height, 100dvh);
+    background-color: rgba(11, 12, 15, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 10050;
+    flex-direction: column;
+    overflow: hidden;
+    padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .gx-ed-overlay.active {
+    display: flex;
+  }
+
+  .gx-ed-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 58px;
+    padding: 8px 12px;
+    flex-shrink: 0;
+    z-index: 6;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .gx-ed-top-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .gx-ed-icon-btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background-color: rgba(24, 26, 32, 0.78);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, transform 0.12s ease;
+  }
+
+  .gx-ed-icon-btn:hover:not(:disabled) {
+    background-color: rgba(58, 124, 184, 0.35);
+    border-color: rgba(255, 255, 255, 0.55);
+  }
+
+  .gx-ed-icon-btn:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  .gx-ed-icon-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .gx-ed-icon-btn.is-active {
+    background-color: var(--gx-blue);
+    border-color: var(--gx-blue);
+    color: #ffffff;
+  }
+
+  .gx-ed-icon-btn.is-danger {
+    color: #ff6b63;
+    border-color: rgba(255, 107, 99, 0.45);
+  }
+
+  .gx-ed-icon-btn.is-danger:hover:not(:disabled) {
+    background-color: rgba(211, 47, 47, 0.28);
+    border-color: #ff6b63;
+  }
+
+  .gx-ed-icon-btn.is-send {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: var(--gx-blue);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  }
+
+  .gx-ed-icon-btn.is-send:hover:not(:disabled) {
+    background-color: var(--gx-blue);
+    border-color: var(--gx-blue);
+    color: #ffffff;
+  }
+
+  .gx-ed-icon-btn.is-confirm {
+    background-color: var(--gx-green);
+    border-color: var(--gx-green);
+    color: #1f2b09;
+  }
+
+  .gx-ed-workspace {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .gx-ed-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 64px 8px 12px;
+    box-sizing: border-box;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  .gx-ed-canvas {
+    display: block;
+    border-radius: 10px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.48);
+    touch-action: none;
+    background-color: #16181d;
+    max-width: none;
+  }
+
+   
+  .gx-ed-rail {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    z-index: 8;
+    max-height: calc(100% - 12px);
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 2px;
+  }
+
+  .gx-ed-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+   
+  .gx-ed-crop-layer {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .gx-ed-crop-layer.active {
+    display: block;
+  }
+
+  .gx-ed-crop-box {
+    position: absolute;
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.56);
+    pointer-events: auto;
+    touch-action: none;
+    cursor: move;
+    box-sizing: border-box;
+  }
+
+  .gx-ed-crop-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.32) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.32) 1px, transparent 1px);
+    background-size: 33.333% 33.333%;
+    background-position: -0.5px -0.5px;
+  }
+
+  .gx-ed-crop-handle {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    touch-action: none;
+    pointer-events: auto;
+    box-sizing: border-box;
+  }
+
+  .gx-ed-crop-handle::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-color: #ffffff;
+    border-style: solid;
+    border-width: 0;
+  }
+
+  .gx-ed-crop-handle[data-handle="nw"] { top: -10px; left: -10px; cursor: nwse-resize; }
+  .gx-ed-crop-handle[data-handle="nw"]::after { top: 8px; left: 8px; border-top-width: 3.5px; border-left-width: 3.5px; }
+
+  .gx-ed-crop-handle[data-handle="ne"] { top: -10px; right: -10px; cursor: nesw-resize; }
+  .gx-ed-crop-handle[data-handle="ne"]::after { top: 8px; right: 8px; border-top-width: 3.5px; border-right-width: 3.5px; }
+
+  .gx-ed-crop-handle[data-handle="sw"] { bottom: -10px; left: -10px; cursor: nesw-resize; }
+  .gx-ed-crop-handle[data-handle="sw"]::after { bottom: 8px; left: 8px; border-bottom-width: 3.5px; border-left-width: 3.5px; }
+
+  .gx-ed-crop-handle[data-handle="se"] { bottom: -10px; right: -10px; cursor: nwse-resize; }
+  .gx-ed-crop-handle[data-handle="se"]::after { bottom: 8px; right: 8px; border-bottom-width: 3.5px; border-right-width: 3.5px; }
+
+   
+  .gx-ed-subpanel {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 14px;
+    background-color: rgba(18, 20, 26, 0.92);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+    z-index: 7;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .gx-ed-subpanel.active {
+    display: flex;
+  }
+
+  .gx-ed-subrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .gx-ed-swatch {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .gx-ed-swatch.is-active {
+    border-color: #ffffff;
+    transform: scale(1.14);
+    box-shadow: 0 0 0 2px var(--gx-blue);
+  }
+
+  .gx-ed-size-btn {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background-color: rgba(255, 255, 255, 0.08);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .gx-ed-size-btn.is-active {
+    border-color: var(--gx-blue);
+    background-color: rgba(58, 124, 184, 0.34);
+  }
+
+  .gx-ed-size-dot {
+    border-radius: 50%;
+    background-color: #ffffff;
+    display: block;
+  }
+
+  .gx-ed-field-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .gx-ed-label-2 {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .gx-ed-select {
+    min-height: 40px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background-color: rgba(32, 35, 42, 0.96);
+    color: #ffffff;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+  }
+
+  .gx-ed-filter-strip {
+    display: flex;
+    align-items: center;
+    justify-content: safe center;
+    gap: 10px;
+    overflow-x: auto;
+    width: 100%;
+    padding: 2px 0;
+    scrollbar-width: none;
+  }
+
+  .gx-ed-filter-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gx-ed-filter-btn {
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+    min-height: 54px;
+    border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    background-color: #1c1f26;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .gx-ed-filter-btn.is-active {
+    border-color: var(--gx-blue);
+    transform: scale(1.06);
+  }
+
+  .gx-ed-filter-btn canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+   
+  .gx-ed-bottombar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 68px;
+    padding: 10px 14px;
+    flex-shrink: 0;
+    z-index: 6;
+    background-color: rgba(11, 12, 15, 0.92);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .gx-ed-bottom-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+   
+  .gx-ed-text-modal {
+    display: none;
+    position: fixed;
+    top: var(--vv-top, 0px);
+    left: 0;
+    width: 100%;
+    height: 100dvh;
+    height: var(--app-height, 100dvh);
+    background-color: rgba(0, 0, 0, 0.68);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 10080;
+    align-items: center;
+    justify-content: center;
+    padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+    box-sizing: border-box;
+  }
+
+  .gx-ed-text-modal.active {
+    display: flex;
+  }
+
+  .gx-ed-text-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: 100%;
+    overflow-y: auto;
+    background-color: #1c1f26;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-sizing: border-box;
+  }
+
+  .gx-ed-text-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .gx-ed-textarea {
+    width: 100%;
+    min-height: 92px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1.5;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+    box-sizing: border-box;
+  }
+
+  .gx-ed-textarea:focus {
+    border-color: var(--gx-blue);
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .gx-ed-bg-chip {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 10px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .gx-ed-bg-chip.is-active {
+    border-color: var(--gx-blue);
+    box-shadow: 0 0 0 2px rgba(58, 124, 184, 0.35);
+  }
+
+  .gx-ed-text-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  @media (min-width: 769px) {
+    .gx-ed-stage {
+      padding: 14px 80px;
+    }
+    .gx-ed-rail {
+      right: 18px;
+      gap: 12px;
+    }
+  }
+
+  @media (max-height: 580px) {
+    .gx-ed-rail {
+      gap: 6px;
+    }
+    .gx-ed-topbar {
+      min-height: 52px;
+      padding: 4px 10px;
+    }
+    .gx-ed-bottombar {
+      min-height: 58px;
+      padding: 6px 12px;
+    }
+  }
+
+   
+  .gx-ed-ocr-modal {
+    display: none;
+    position: fixed;
+    top: var(--vv-top, 0px);
+    left: 0;
+    width: 100%;
+    height: 100dvh;
+    height: var(--app-height, 100dvh);
+    background-color: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 10090;
+    align-items: center;
+    justify-content: center;
+    padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+    box-sizing: border-box;
+  }
+
+  .gx-ed-ocr-modal.active {
+    display: flex;
+  }
+
+  .gx-ed-ocr-card {
+    width: 100%;
+    max-width: 480px;
+    max-height: 100%;
+    overflow-y: auto;
+    background-color: #1c1f26;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    box-sizing: border-box;
+  }
+
+  .gx-ed-ocr-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .gx-ed-ocr-status {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.85);
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .gx-ed-ocr-status.active {
+    display: flex;
+  }
+
+  .gx-ed-ocr-spinner {
+    width: 18px;
+    height: 18px;
+    min-width: 18px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-top-color: var(--gx-blue);
+    animation: gxEdSpin 0.8s linear infinite;
+  }
+
+  @keyframes gxEdSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .gx-ed-ocr-textarea {
+    width: 100%;
+    min-height: 160px;
+    max-height: 46dvh;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1.6;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+    box-sizing: border-box;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .gx-ed-ocr-textarea:focus {
+    border-color: var(--gx-blue);
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .gx-ed-ocr-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
   .icon-btn.recording svg {
     stroke: #d32f2f;
     animation: pulse 1.2s infinite;
@@ -3305,6 +3937,268 @@
   <img id="lightbox-img" src="" alt="放大預覽">
 </div>
 
+<div id="gx-img-editor" class="gx-ed-overlay" role="dialog" aria-modal="true" aria-label="圖片編輯器">
+  <div class="gx-ed-topbar">
+    <div class="gx-ed-top-group">
+      <button type="button" id="gx-ed-back-btn" class="gx-ed-icon-btn" onclick="gxEdHandleBack()" title="返回或取消目前工具" aria-label="返回或取消目前工具">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <button type="button" id="gx-ed-undo-btn" class="gx-ed-icon-btn" onclick="gxEdUndo()" disabled title="復原上一步" aria-label="復原上一步">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+      </button>
+      <button type="button" id="gx-ed-redo-btn" class="gx-ed-icon-btn" onclick="gxEdRedo()" disabled title="重做下一步" aria-label="重做下一步">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+      </button>
+    </div>
+    <div class="gx-ed-top-group">
+      <button type="button" id="gx-ed-del-item-btn" class="gx-ed-icon-btn is-danger" onclick="gxEdDeleteSelectedItem()" style="display: none;" title="取消並刪除選取之文字或標記" aria-label="取消並刪除選取之文字或標記">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+      </button>
+      <button type="button" id="gx-ed-close-btn" class="gx-ed-icon-btn" onclick="closePendingImageEditor()" title="關閉編輯器" aria-label="關閉編輯器">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="gx-ed-workspace">
+    <div id="gx-ed-stage" class="gx-ed-stage">
+      <canvas id="gx-ed-canvas" class="gx-ed-canvas"></canvas>
+      <div id="gx-ed-crop-layer" class="gx-ed-crop-layer">
+        <div id="gx-ed-crop-box" class="gx-ed-crop-box" data-handle="move">
+          <div class="gx-ed-crop-grid"></div>
+          <div class="gx-ed-crop-handle" data-handle="nw"></div>
+          <div class="gx-ed-crop-handle" data-handle="ne"></div>
+          <div class="gx-ed-crop-handle" data-handle="sw"></div>
+          <div class="gx-ed-crop-handle" data-handle="se"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gx-ed-rail" aria-label="圖片編輯工具列">
+      <button type="button" id="gx-ed-tool-crop" class="gx-ed-icon-btn" onclick="gxEdSetTool('crop')" title="裁切與旋轉" aria-label="裁切與旋轉">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"></path><path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"></path></svg>
+      </button>
+      <button type="button" id="gx-ed-tool-stamp" class="gx-ed-icon-btn" onclick="gxEdSetTool('stamp')" title="向量標記貼圖" aria-label="向量標記貼圖">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"></path><circle cx="9" cy="10" r="0.8" fill="currentColor"></circle><circle cx="15" cy="10" r="0.8" fill="currentColor"></circle></svg>
+      </button>
+      <button type="button" id="gx-ed-tool-text" class="gx-ed-icon-btn" onclick="gxEdSetTool('text')" title="新增或編輯文字" aria-label="新增或編輯文字">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+      </button>
+      <button type="button" id="gx-ed-tool-draw" class="gx-ed-icon-btn" onclick="gxEdSetTool('draw')" title="線條塗鴉與橡皮擦" aria-label="線條塗鴉與橡皮擦">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path></svg>
+      </button>
+      <button type="button" id="gx-ed-tool-mosaic" class="gx-ed-icon-btn" onclick="gxEdSetTool('mosaic')" title="馬賽克模糊遮蔽" aria-label="馬賽克模糊遮蔽">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><rect x="3" y="3" width="6" height="6" fill="currentColor"></rect><rect x="15" y="3" width="6" height="6" fill="currentColor"></rect><rect x="9" y="9" width="6" height="6" fill="currentColor"></rect><rect x="3" y="15" width="6" height="6" fill="currentColor"></rect><rect x="15" y="15" width="6" height="6" fill="currentColor"></rect></svg>
+      </button>
+      <button type="button" id="gx-ed-tool-filter" class="gx-ed-icon-btn" onclick="gxEdSetTool('filter')" title="濾鏡色調調整" aria-label="濾鏡色調調整">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"></circle><circle cx="8" cy="15" r="5"></circle><circle cx="16" cy="15" r="5"></circle></svg>
+      </button>
+      <button type="button" id="gx-ed-tool-ocr" class="gx-ed-icon-btn" onclick="gxEdRunOcr()" title="轉為文字" aria-label="轉為文字">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2"></path><path d="M17 4h2a1 1 0 0 1 1 1v2"></path><path d="M20 17v2a1 1 0 0 1-1 1h-2"></path><path d="M7 20H5a1 1 0 0 1-1-1v-2"></path><line x1="8" y1="9" x2="16" y2="9"></line><line x1="8" y1="12" x2="16" y2="12"></line><line x1="8" y1="15" x2="13" y2="15"></line></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="gx-ed-subpanel-crop" class="gx-ed-subpanel">
+    <div class="gx-ed-subrow">
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdRotate(-1)" title="向左旋轉90度" aria-label="向左旋轉90度">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 2v6h6"></path><path d="M2.66 15.57a10 10 0 1 0 .57-8.38"></path></svg>
+      </button>
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdRotate(1)" title="向右旋轉90度" aria-label="向右旋轉90度">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6"></path><path d="M21.34 15.57a10 10 0 1 1-.57-8.38"></path></svg>
+      </button>
+      <label class="gx-ed-field-inline" for="gx-ed-crop-aspect">
+        <span class="gx-ed-label-2">比例</span>
+        <select id="gx-ed-crop-aspect" class="gx-ed-select" onchange="gxEdChangeCropAspect(this.value)">
+          <option value="free">自由比例</option>
+          <option value="1">1:1</option>
+          <option value="0.8">4:5</option>
+          <option value="1.7777778">16:9</option>
+          <option value="0.5625">9:16</option>
+        </select>
+      </label>
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdCancelCrop()" title="取消裁切" aria-label="取消裁切">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <button type="button" class="gx-ed-icon-btn is-confirm" onclick="gxEdCommitCrop()" title="套用裁切" aria-label="套用裁切">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="gx-ed-subpanel-stamp" class="gx-ed-subpanel">
+    <div class="gx-ed-subrow">
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdAddStamp('circle')" title="加入圓圈標記" aria-label="加入圓圈標記">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"></circle></svg>
+      </button>
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdAddStamp('rect')" title="加入方框標記" aria-label="加入方框標記">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="2"></rect></svg>
+      </button>
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdAddStamp('arrow')" title="加入箭頭標記" aria-label="加入箭頭標記">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="19" x2="19" y2="5"></line><polyline points="10 5 19 5 19 14"></polyline></svg>
+      </button>
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdAddStamp('check')" title="加入勾選標記" aria-label="加入勾選標記">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdAddStamp('cross')" title="加入叉號標記" aria-label="加入叉號標記">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdAddStamp('star')" title="加入星號標記" aria-label="加入星號標記">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+      </button>
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdResizeSelected(-0.02)" title="縮小標記" aria-label="縮小標記">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdResizeSelected(0.02)" title="放大標記" aria-label="放大標記">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
+    </div>
+    <div id="gx-ed-stamp-colors" class="gx-ed-subrow"></div>
+  </div>
+
+  <div id="gx-ed-subpanel-text" class="gx-ed-subpanel">
+    <div class="gx-ed-subrow">
+      <button type="button" class="gx-ed-icon-btn is-active" onclick="gxEdOpenTextModal(false)" title="新增文字" aria-label="新增文字">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
+      <button type="button" id="gx-ed-text-edit-btn" class="gx-ed-icon-btn" onclick="gxEdOpenTextModal(true)" disabled title="修改選取文字" aria-label="修改選取文字">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+      </button>
+      <button type="button" id="gx-ed-text-minus-btn" class="gx-ed-icon-btn" onclick="gxEdResizeSelected(-0.012)" disabled title="縮小文字" aria-label="縮小文字">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
+      <button type="button" id="gx-ed-text-plus-btn" class="gx-ed-icon-btn" onclick="gxEdResizeSelected(0.012)" disabled title="放大文字" aria-label="放大文字">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
+      <button type="button" id="gx-ed-text-bg-btn" class="gx-ed-icon-btn" onclick="gxEdCycleSelectedTextBg()" disabled title="切換文字底色" aria-label="切換文字底色">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"></rect><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+      </button>
+      <button type="button" id="gx-ed-text-del-btn" class="gx-ed-icon-btn is-danger" onclick="gxEdDeleteSelectedItem()" disabled title="取消並刪除選取文字" aria-label="取消並刪除選取文字">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+      </button>
+    </div>
+    <div id="gx-ed-text-colors" class="gx-ed-subrow"></div>
+  </div>
+
+  <div id="gx-ed-subpanel-draw" class="gx-ed-subpanel">
+    <div class="gx-ed-subrow">
+      <button type="button" id="gx-ed-draw-pen-btn" class="gx-ed-icon-btn is-active" onclick="gxEdSetDrawMode('pen')" title="畫筆繪製線條" aria-label="畫筆繪製線條">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>
+      </button>
+      <button type="button" id="gx-ed-draw-erase-btn" class="gx-ed-icon-btn" onclick="gxEdSetDrawMode('erase')" title="橡皮擦擦除線條" aria-label="橡皮擦擦除線條">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l6.6 6.6a1 1 0 0 1 0 1.4L14 20"></path><path d="M6.5 12.5l5 5"></path></svg>
+      </button>
+      <button type="button" class="gx-ed-size-btn" data-dsize="0.006" onclick="gxEdSetBrushSize(0.006, this)" title="細線條" aria-label="細線條"><span class="gx-ed-size-dot" style="width:6px;height:6px;"></span></button>
+      <button type="button" class="gx-ed-size-btn is-active" data-dsize="0.012" onclick="gxEdSetBrushSize(0.012, this)" title="中線條" aria-label="中線條"><span class="gx-ed-size-dot" style="width:11px;height:11px;"></span></button>
+      <button type="button" class="gx-ed-size-btn" data-dsize="0.022" onclick="gxEdSetBrushSize(0.022, this)" title="粗線條" aria-label="粗線條"><span class="gx-ed-size-dot" style="width:17px;height:17px;"></span></button>
+      <button type="button" class="gx-ed-size-btn" data-dsize="0.036" onclick="gxEdSetBrushSize(0.036, this)" title="特粗線條" aria-label="特粗線條"><span class="gx-ed-size-dot" style="width:23px;height:23px;"></span></button>
+      <button type="button" class="gx-ed-icon-btn is-danger" onclick="gxEdClearDrawLayer()" title="清空所有塗鴉線條" aria-label="清空所有塗鴉線條">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+      </button>
+    </div>
+    <div id="gx-ed-draw-colors" class="gx-ed-subrow"></div>
+  </div>
+
+  <div id="gx-ed-subpanel-mosaic" class="gx-ed-subpanel">
+    <div class="gx-ed-subrow">
+      <button type="button" id="gx-ed-mosaic-paint-btn" class="gx-ed-icon-btn is-active" onclick="gxEdSetMosaicMode('paint')" title="塗抹馬賽克" aria-label="塗抹馬賽克">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"></rect><rect x="3" y="3" width="6" height="6" fill="currentColor"></rect><rect x="9" y="9" width="6" height="6" fill="currentColor"></rect><rect x="15" y="15" width="6" height="6" fill="currentColor"></rect></svg>
+      </button>
+      <button type="button" id="gx-ed-mosaic-erase-btn" class="gx-ed-icon-btn" onclick="gxEdSetMosaicMode('erase')" title="擦除馬賽克" aria-label="擦除馬賽克">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l6.6 6.6a1 1 0 0 1 0 1.4L14 20"></path><path d="M6.5 12.5l5 5"></path></svg>
+      </button>
+      <button type="button" class="gx-ed-size-btn" data-msize="0.025" onclick="gxEdSetMosaicSize(0.025, this)" title="小範圍遮蔽" aria-label="小範圍遮蔽"><span class="gx-ed-size-dot" style="width:9px;height:9px;"></span></button>
+      <button type="button" class="gx-ed-size-btn is-active" data-msize="0.045" onclick="gxEdSetMosaicSize(0.045, this)" title="中範圍遮蔽" aria-label="中範圍遮蔽"><span class="gx-ed-size-dot" style="width:15px;height:15px;"></span></button>
+      <button type="button" class="gx-ed-size-btn" data-msize="0.075" onclick="gxEdSetMosaicSize(0.075, this)" title="大範圍遮蔽" aria-label="大範圍遮蔽"><span class="gx-ed-size-dot" style="width:22px;height:22px;"></span></button>
+      <button type="button" class="gx-ed-icon-btn is-danger" onclick="gxEdClearMosaicLayer()" title="清空所有馬賽克" aria-label="清空所有馬賽克">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="gx-ed-subpanel-filter" class="gx-ed-subpanel">
+    <div id="gx-ed-filter-strip" class="gx-ed-filter-strip"></div>
+  </div>
+
+  <div class="gx-ed-bottombar">
+    <div class="gx-ed-bottom-group">
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdDownload()" title="下載編輯後圖片" aria-label="下載編輯後圖片">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      </button>
+    </div>
+    <div class="gx-ed-bottom-group">
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdSaveToPending()" title="套用回預備區" aria-label="套用回預備區">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+      <button type="button" class="gx-ed-icon-btn is-send" onclick="gxEdDirectSend()" title="直接發送出去" aria-label="直接發送出去">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="gx-ed-text-modal" class="gx-ed-text-modal" onclick="if(event.target===this) gxEdCloseTextModal()">
+  <div class="gx-ed-text-card">
+    <div class="gx-ed-text-field">
+      <label class="gx-ed-label-2" for="gx-ed-text-input">文字</label>
+      <textarea id="gx-ed-text-input" class="gx-ed-textarea" placeholder="請輸入要壓在圖片上的文字內容。"></textarea>
+    </div>
+    <div class="gx-ed-text-field">
+      <span class="gx-ed-label-2">顏色</span>
+      <div id="gx-ed-modal-colors" class="gx-ed-subrow" style="justify-content: flex-start;"></div>
+    </div>
+    <div class="gx-ed-text-field">
+      <span class="gx-ed-label-2">底色</span>
+      <div id="gx-ed-modal-bgs" class="gx-ed-subrow" style="justify-content: flex-start;">
+        <button type="button" class="gx-ed-bg-chip" data-bg="none" onclick="gxEdSetModalBg('none')" style="background:transparent;" title="無底色" aria-label="無底色">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ffffff" stroke-width="2"><line x1="4" y1="20" x2="20" y2="4"></line></svg>
+        </button>
+        <button type="button" class="gx-ed-bg-chip" data-bg="dark" onclick="gxEdSetModalBg('dark')" style="background:rgba(20,22,26,0.92);" title="深色底襯" aria-label="深色底襯"></button>
+        <button type="button" class="gx-ed-bg-chip" data-bg="white" onclick="gxEdSetModalBg('white')" style="background:#ffffff;" title="白色底襯" aria-label="白色底襯"></button>
+        <button type="button" class="gx-ed-bg-chip" data-bg="blue" onclick="gxEdSetModalBg('blue')" style="background:#3A7CB8;" title="藍色底襯" aria-label="藍色底襯"></button>
+      </div>
+    </div>
+    <div class="gx-ed-text-actions">
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdCloseTextModal()" title="取消" aria-label="取消">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <button type="button" class="gx-ed-icon-btn is-confirm" onclick="gxEdConfirmTextModal()" title="確認文字" aria-label="確認文字">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="gx-ed-ocr-modal" class="gx-ed-ocr-modal" role="dialog" aria-modal="true" aria-label="文字辨識結果" onclick="if(event.target===this) gxEdCloseOcrModal()">
+  <div class="gx-ed-ocr-card">
+    <div class="gx-ed-ocr-header">
+      <span class="gx-ed-label-2">結果</span>
+      <button type="button" class="gx-ed-icon-btn" onclick="gxEdCloseOcrModal()" title="關閉" aria-label="關閉">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div id="gx-ed-ocr-status" class="gx-ed-ocr-status">
+      <span id="gx-ed-ocr-spinner" class="gx-ed-ocr-spinner"></span>
+      <span id="gx-ed-ocr-status-text">正在辨識圖片中的文字內容，請稍候。</span>
+    </div>
+    <div class="gx-ed-text-field">
+      <label class="gx-ed-label-2" for="gx-ed-ocr-input">文字</label>
+      <textarea id="gx-ed-ocr-input" class="gx-ed-ocr-textarea" placeholder="請檢視或微調辨識出的圖片文字內容。"></textarea>
+    </div>
+    <div class="gx-ed-ocr-actions">
+      <button type="button" id="gx-ed-ocr-copy-btn" class="gx-ed-icon-btn" onclick="gxEdCopyOcrText()" disabled title="複製文字" aria-label="複製文字">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </button>
+      <button type="button" id="gx-ed-ocr-stamp-btn" class="gx-ed-icon-btn" onclick="gxEdApplyOcrToImage()" disabled title="貼到圖片上" aria-label="貼到圖片上">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+      </button>
+      <button type="button" id="gx-ed-ocr-insert-btn" class="gx-ed-icon-btn is-confirm" onclick="gxEdInsertOcrToChat()" disabled title="帶入訊息輸入框" aria-label="帶入訊息輸入框">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 10 4 15 9 20"></polyline><path d="M20 4v7a4 4 0 0 1-4 4H4"></path></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
 <input type="file" id="global-file-upload" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" style="display: none;" onchange="handleFileUpload(event)">
 <input type="file" id="global-file-replace" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip" style="display: none;" onchange="handleReplaceFileUpload(event)">
 
@@ -3586,8 +4480,1674 @@
   }
 
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') closeMediaLightbox();
+    if (e.key !== 'Escape') return;
+    var ocrModal = document.getElementById('gx-ed-ocr-modal');
+    if (ocrModal && ocrModal.classList.contains('active')) {
+      gxEdCloseOcrModal();
+      return;
+    }
+    var textModal = document.getElementById('gx-ed-text-modal');
+    if (textModal && textModal.classList.contains('active')) {
+      gxEdCloseTextModal();
+      return;
+    }
+    var editor = document.getElementById('gx-img-editor');
+    if (editor && editor.classList.contains('active')) {
+      gxEdHandleBack();
+      return;
+    }
+    closeMediaLightbox();
   });
+
+  
+  
+  
+  var GX_ED_MAX_DIM = 1440;
+  var GX_ED_MAX_HISTORY = 15;
+  var GX_ED_COLORS = [
+    { hex: '#FF3B30', name: '紅色' },
+    { hex: '#E9D53D', name: '黃色' },
+    { hex: '#A3C644', name: '綠色' },
+    { hex: '#3A7CB8', name: '藍色' },
+    { hex: '#623D8A', name: '紫色' },
+    { hex: '#FFFFFF', name: '白色' },
+    { hex: '#14161A', name: '黑色' }
+  ];
+  var GX_ED_FILTERS = [
+    { key: 'none', name: '原圖' },
+    { key: 'vivid', name: '鮮明' },
+    { key: 'warm', name: '暖陽' },
+    { key: 'cool', name: '冷調' },
+    { key: 'mono', name: '黑白' },
+    { key: 'soft', name: '柔光' }
+  ];
+  var GX_ED_BG_CYCLE = ['dark', 'white', 'blue', 'none'];
+
+  var gxEd = {
+    bound: false,
+    isOpen: false,
+    busy: false,
+    pendingIndex: -1,
+    activeTab: 'admin',
+    fileName: 'edited_image.jpg',
+    tool: 'none',
+    baseDataUrl: '',
+    baseImg: null,
+    baseW: 1,
+    baseH: 1,
+    dispW: 1,
+    dispH: 1,
+    filteredCanvas: null,
+    mosaicSourceCanvas: null,
+    drawCanvas: null,
+    mosaicCanvas: null,
+    texts: [],
+    stamps: [],
+    filter: 'none',
+    selectedKind: '',
+    selectedId: '',
+    drawMode: 'pen',
+    drawColor: '#FF3B30',
+    brushRatio: 0.012,
+    mosaicMode: 'paint',
+    mosaicRatio: 0.045,
+    stampColor: '#FF3B30',
+    modalEditExisting: false,
+    modalColor: '#FFFFFF',
+    modalBg: 'dark',
+    cropRect: { x: 0.06, y: 0.06, w: 0.88, h: 0.88 },
+    cropAspect: 'free',
+    undoStack: [],
+    redoStack: [],
+    pointerActive: false,
+    pointerAction: '',
+    lastPt: null,
+    dragStart: null,
+    dragOrigin: null,
+    dragMoved: false,
+    cropDragState: null,
+    lastTapInfo: { id: '', time: 0 }
+  };
+
+  function gxEdGenId() {
+    return 'gx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function gxEdCreateCanvas(w, h) {
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w));
+    c.height = Math.max(1, Math.round(h));
+    return c;
+  }
+
+  function gxEdLoadImage(src) {
+    return new Promise(function(resolve, reject) {
+      var img = new Image();
+      img.onload = function() { resolve(img); };
+      img.onerror = function() { reject(new Error('image_load_failed')); };
+      img.src = src;
+    });
+  }
+
+  function gxEdBuildSwatches(containerId, activeHex, onPick) {
+    var box = document.getElementById(containerId);
+    if (!box) return;
+    box.innerHTML = '';
+    for (var i = 0; i < GX_ED_COLORS.length; i++) {
+      (function(colorInfo) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'gx-ed-swatch' + (colorInfo.hex.toLowerCase() === String(activeHex).toLowerCase() ? ' is-active' : '');
+        btn.style.backgroundColor = colorInfo.hex;
+        btn.title = colorInfo.name;
+        btn.setAttribute('aria-label', colorInfo.name);
+        btn.onclick = function() { onPick(colorInfo.hex); };
+        box.appendChild(btn);
+      })(GX_ED_COLORS[i]);
+    }
+  }
+
+  function gxEdRefreshColorStrips() {
+    gxEdBuildSwatches('gx-ed-draw-colors', gxEd.drawColor, function(hex) {
+      gxEd.drawColor = hex;
+      if (gxEd.drawMode === 'erase') gxEdSetDrawMode('pen');
+      gxEdRefreshColorStrips();
+    });
+    gxEdBuildSwatches('gx-ed-stamp-colors', gxEd.stampColor, function(hex) {
+      gxEd.stampColor = hex;
+      var sItem = gxEdFindSelected('stamp');
+      if (sItem) {
+        sItem.color = hex;
+        gxEdPushSnapshot();
+        gxEdRender();
+      }
+      gxEdRefreshColorStrips();
+    });
+    var activeText = gxEdFindSelected('text');
+    var tColor = activeText ? activeText.color : gxEd.modalColor;
+    gxEdBuildSwatches('gx-ed-text-colors', tColor, function(hex) {
+      gxEd.modalColor = hex;
+      var cur = gxEdFindSelected('text');
+      if (cur) {
+        cur.color = hex;
+        gxEdPushSnapshot();
+        gxEdRender();
+      }
+      gxEdRefreshColorStrips();
+    });
+    gxEdBuildSwatches('gx-ed-modal-colors', gxEd.modalColor, function(hex) {
+      gxEd.modalColor = hex;
+      gxEdRefreshColorStrips();
+    });
+  }
+
+  function gxEdBindEvents() {
+    if (gxEd.bound) return;
+    gxEd.bound = true;
+
+    var canvas = document.getElementById('gx-ed-canvas');
+    if (canvas) {
+      canvas.addEventListener('pointerdown', gxEdOnCanvasPointerDown);
+      canvas.addEventListener('pointermove', gxEdOnCanvasPointerMove);
+      canvas.addEventListener('pointerup', gxEdOnCanvasPointerUp);
+      canvas.addEventListener('pointercancel', gxEdOnCanvasPointerUp);
+    }
+
+    var cropBox = document.getElementById('gx-ed-crop-box');
+    if (cropBox) {
+      cropBox.addEventListener('pointerdown', gxEdOnCropPointerDown);
+      cropBox.addEventListener('pointermove', gxEdOnCropPointerMove);
+      cropBox.addEventListener('pointerup', gxEdOnCropPointerUp);
+      cropBox.addEventListener('pointercancel', gxEdOnCropPointerUp);
+    }
+
+    window.addEventListener('resize', function() {
+      if (gxEd.isOpen) {
+        gxEdLayoutCanvas();
+        gxEdRender();
+      }
+    });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function() {
+        if (gxEd.isOpen) {
+          gxEdLayoutCanvas();
+          gxEdRender();
+        }
+      });
+    }
+  }
+
+  function openPendingImageEditor(idx) {
+    if (!Array.isArray(pendingFileObjs) || idx < 0 || idx >= pendingFileObjs.length) return;
+    var item = pendingFileObjs[idx];
+    if (!item || !item.previewUrl || !String(item.mimeType || '').startsWith('image/')) return;
+
+    gxEdBindEvents();
+
+    var activeTabEl = document.querySelector('.tab-content.active-tab');
+    if (activeTabEl && activeTabEl.id === 'view-client') gxEd.activeTab = 'client';
+    else if (activeTabEl && activeTabEl.id === 'view-warroom') gxEd.activeTab = 'warroom';
+    else gxEd.activeTab = 'admin';
+
+    gxEd.pendingIndex = idx;
+    gxEd.fileName = item.fileName || 'image.jpg';
+    gxEd.tool = 'none';
+    gxEd.texts = [];
+    gxEd.stamps = [];
+    gxEd.filter = 'none';
+    gxEd.selectedKind = '';
+    gxEd.selectedId = '';
+    gxEd.drawMode = 'pen';
+    gxEd.mosaicMode = 'paint';
+    gxEd.cropAspect = 'free';
+    gxEd.cropRect = { x: 0.06, y: 0.06, w: 0.88, h: 0.88 };
+    gxEd.undoStack = [];
+    gxEd.redoStack = [];
+    gxEd.busy = true;
+
+    gxEdLoadImage(item.previewUrl).then(function(img) {
+      var nw = img.naturalWidth || img.width || 1;
+      var nh = img.naturalHeight || img.height || 1;
+      var scale = Math.min(1, GX_ED_MAX_DIM / Math.max(nw, nh));
+      var w = Math.max(1, Math.round(nw * scale));
+      var h = Math.max(1, Math.round(nh * scale));
+
+      var initCanvas = gxEdCreateCanvas(w, h);
+      var ictx = initCanvas.getContext('2d');
+      ictx.drawImage(img, 0, 0, w, h);
+
+      gxEd.baseW = w;
+      gxEd.baseH = h;
+      gxEd.baseDataUrl = initCanvas.toDataURL('image/jpeg', 0.92);
+      gxEd.drawCanvas = gxEdCreateCanvas(w, h);
+      gxEd.mosaicCanvas = gxEdCreateCanvas(w, h);
+
+      return gxEdLoadImage(gxEd.baseDataUrl);
+    }).then(function(normImg) {
+      gxEd.baseImg = normImg;
+      gxEdRebuildFilteredBase();
+      gxEdPushSnapshot();
+
+      var overlay = document.getElementById('gx-img-editor');
+      overlay.classList.add('active');
+      gxEd.isOpen = true;
+      gxEd.busy = false;
+
+      gxEdRefreshColorStrips();
+      gxEdSyncToolUI();
+      setTimeout(function() {
+        gxEdLayoutCanvas();
+        gxEdRender();
+      }, 20);
+    }).catch(function() {
+      gxEd.busy = false;
+      showGxToast('圖片載入失敗，無法開啟編輯器。');
+    });
+  }
+
+  function closePendingImageEditor() {
+    var overlay = document.getElementById('gx-img-editor');
+    if (overlay) overlay.classList.remove('active');
+    gxEdCloseOcrModal();
+    gxEdCloseTextModal();
+    gxEd.isOpen = false;
+    gxEd.tool = 'none';
+    gxEd.selectedKind = '';
+    gxEd.selectedId = '';
+    var cropLayer = document.getElementById('gx-ed-crop-layer');
+    if (cropLayer) cropLayer.classList.remove('active');
+  }
+
+  function gxEdHandleBack() {
+    if (gxEd.tool !== 'none') {
+      if (gxEd.tool === 'crop') {
+        gxEdCancelCrop();
+      } else {
+        gxEdSetTool('none');
+      }
+      return;
+    }
+    closePendingImageEditor();
+  }
+
+  function gxEdApplyPixelFilter(ctx, w, h, filterKey) {
+    if (!filterKey || filterKey === 'none') return;
+    var imgData;
+    try {
+      imgData = ctx.getImageData(0, 0, w, h);
+    } catch (e) {
+      return;
+    }
+    var d = imgData.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var r = d[i];
+      var g = d[i + 1];
+      var b = d[i + 2];
+      if (filterKey === 'vivid') {
+        r = (r - 128) * 1.14 + 128;
+        g = (g - 128) * 1.14 + 128;
+        b = (b - 128) * 1.14 + 128;
+        var avg = (r + g + b) / 3;
+        r = avg + (r - avg) * 1.22;
+        g = avg + (g - avg) * 1.22;
+        b = avg + (b - avg) * 1.22;
+      } else if (filterKey === 'warm') {
+        r += 18;
+        g += 7;
+        b -= 15;
+      } else if (filterKey === 'cool') {
+        r -= 14;
+        g += 4;
+        b += 20;
+      } else if (filterKey === 'mono') {
+        var lum = r * 0.299 + g * 0.587 + b * 0.114;
+        r = lum;
+        g = lum;
+        b = lum;
+      } else if (filterKey === 'soft') {
+        r = r * 0.9 + 22;
+        g = g * 0.9 + 20;
+        b = b * 0.9 + 18;
+      }
+      d[i] = r < 0 ? 0 : (r > 255 ? 255 : r);
+      d[i + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+      d[i + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function gxEdRebuildFilteredBase() {
+    if (!gxEd.baseImg) return;
+    var fc = gxEdCreateCanvas(gxEd.baseW, gxEd.baseH);
+    var fctx = fc.getContext('2d');
+    fctx.drawImage(gxEd.baseImg, 0, 0, gxEd.baseW, gxEd.baseH);
+    gxEdApplyPixelFilter(fctx, gxEd.baseW, gxEd.baseH, gxEd.filter);
+    gxEd.filteredCanvas = fc;
+
+    var blockSize = Math.max(8, Math.round(Math.min(gxEd.baseW, gxEd.baseH) * 0.022));
+    var sw = Math.max(1, Math.round(gxEd.baseW / blockSize));
+    var sh = Math.max(1, Math.round(gxEd.baseH / blockSize));
+    var mc = gxEdCreateCanvas(sw, sh);
+    var mctx = mc.getContext('2d');
+    mctx.drawImage(fc, 0, 0, sw, sh);
+    gxEd.mosaicSourceCanvas = mc;
+  }
+
+  function gxEdPushSnapshot() {
+    if (!gxEd.baseDataUrl || !gxEd.drawCanvas || !gxEd.mosaicCanvas) return;
+    var snap = {
+      baseDataUrl: gxEd.baseDataUrl,
+      baseW: gxEd.baseW,
+      baseH: gxEd.baseH,
+      drawDataUrl: gxEd.drawCanvas.toDataURL('image/png'),
+      mosaicDataUrl: gxEd.mosaicCanvas.toDataURL('image/png'),
+      texts: JSON.parse(JSON.stringify(gxEd.texts || [])),
+      stamps: JSON.parse(JSON.stringify(gxEd.stamps || [])),
+      filter: gxEd.filter || 'none'
+    };
+    gxEd.undoStack.push(snap);
+    if (gxEd.undoStack.length > GX_ED_MAX_HISTORY) {
+      gxEd.undoStack.shift();
+    }
+    gxEd.redoStack = [];
+    gxEdSyncHistoryButtons();
+  }
+
+  function gxEdRestoreSnapshot(snap) {
+    if (!snap || gxEd.busy) return;
+    gxEd.busy = true;
+    Promise.all([
+      gxEdLoadImage(snap.baseDataUrl),
+      gxEdLoadImage(snap.drawDataUrl),
+      gxEdLoadImage(snap.mosaicDataUrl)
+    ]).then(function(imgs) {
+      gxEd.baseImg = imgs[0];
+      gxEd.baseDataUrl = snap.baseDataUrl;
+      gxEd.baseW = snap.baseW;
+      gxEd.baseH = snap.baseH;
+      gxEd.drawCanvas = gxEdCreateCanvas(snap.baseW, snap.baseH);
+      gxEd.drawCanvas.getContext('2d').drawImage(imgs[1], 0, 0, snap.baseW, snap.baseH);
+      gxEd.mosaicCanvas = gxEdCreateCanvas(snap.baseW, snap.baseH);
+      gxEd.mosaicCanvas.getContext('2d').drawImage(imgs[2], 0, 0, snap.baseW, snap.baseH);
+      gxEd.texts = JSON.parse(JSON.stringify(snap.texts || []));
+      gxEd.stamps = JSON.parse(JSON.stringify(snap.stamps || []));
+      gxEd.filter = snap.filter || 'none';
+      gxEd.selectedKind = '';
+      gxEd.selectedId = '';
+      gxEdRebuildFilteredBase();
+      gxEd.busy = false;
+      gxEdSyncHistoryButtons();
+      gxEdSyncItemButtons();
+      gxEdLayoutCanvas();
+      gxEdRender();
+      if (gxEd.tool === 'filter') gxEdRenderFilterThumbs();
+    }).catch(function() {
+      gxEd.busy = false;
+    });
+  }
+
+  function gxEdUndo() {
+    if (gxEd.busy || gxEd.undoStack.length <= 1) return;
+    var cur = gxEd.undoStack.pop();
+    gxEd.redoStack.push(cur);
+    gxEdRestoreSnapshot(gxEd.undoStack[gxEd.undoStack.length - 1]);
+  }
+
+  function gxEdRedo() {
+    if (gxEd.busy || gxEd.redoStack.length === 0) return;
+    var next = gxEd.redoStack.pop();
+    gxEd.undoStack.push(next);
+    gxEdRestoreSnapshot(next);
+  }
+
+  function gxEdSyncHistoryButtons() {
+    var undoBtn = document.getElementById('gx-ed-undo-btn');
+    var redoBtn = document.getElementById('gx-ed-redo-btn');
+    if (undoBtn) undoBtn.disabled = gxEd.undoStack.length <= 1;
+    if (redoBtn) redoBtn.disabled = gxEd.redoStack.length === 0;
+  }
+
+  function gxEdSetTool(toolName) {
+    var next = (gxEd.tool === toolName && toolName !== 'none') ? 'none' : toolName;
+    gxEd.tool = next;
+    if (next === 'crop') {
+      gxEd.cropRect = { x: 0.06, y: 0.06, w: 0.88, h: 0.88 };
+      gxEd.cropAspect = 'free';
+      var sel = document.getElementById('gx-ed-crop-aspect');
+      if (sel) sel.value = 'free';
+      gxEd.selectedKind = '';
+      gxEd.selectedId = '';
+    } else if (next === 'draw') {
+      gxEd.selectedKind = '';
+      gxEd.selectedId = '';
+    } else if (next === 'mosaic') {
+      gxEd.selectedKind = '';
+      gxEd.selectedId = '';
+    } else if (next === 'filter') {
+      gxEdRenderFilterThumbs();
+    }
+    gxEdSyncToolUI();
+    gxEdLayoutCanvas();
+    gxEdRender();
+  }
+
+  function gxEdSyncToolUI() {
+    var toolIds = ['crop', 'stamp', 'text', 'draw', 'mosaic', 'filter'];
+    for (var i = 0; i < toolIds.length; i++) {
+      var k = toolIds[i];
+      var railBtn = document.getElementById('gx-ed-tool-' + k);
+      var subPanel = document.getElementById('gx-ed-subpanel-' + k);
+      if (railBtn) railBtn.classList.toggle('is-active', gxEd.tool === k);
+      if (subPanel) subPanel.classList.toggle('active', gxEd.tool === k);
+    }
+    var cropLayer = document.getElementById('gx-ed-crop-layer');
+    if (cropLayer) cropLayer.classList.toggle('active', gxEd.tool === 'crop');
+    gxEdSyncItemButtons();
+  }
+
+  function gxEdSyncItemButtons() {
+    var hasSel = Boolean(gxEd.selectedId && gxEd.selectedKind);
+    var isTextSel = Boolean(hasSel && gxEd.selectedKind === 'text');
+    var topDel = document.getElementById('gx-ed-del-item-btn');
+    if (topDel) topDel.style.display = hasSel ? 'inline-flex' : 'none';
+
+    var editBtn = document.getElementById('gx-ed-text-edit-btn');
+    var minusBtn = document.getElementById('gx-ed-text-minus-btn');
+    var plusBtn = document.getElementById('gx-ed-text-plus-btn');
+    var bgBtn = document.getElementById('gx-ed-text-bg-btn');
+    var delBtn = document.getElementById('gx-ed-text-del-btn');
+    if (editBtn) editBtn.disabled = !isTextSel;
+    if (minusBtn) minusBtn.disabled = !isTextSel;
+    if (plusBtn) plusBtn.disabled = !isTextSel;
+    if (bgBtn) bgBtn.disabled = !isTextSel;
+    if (delBtn) delBtn.disabled = !isTextSel;
+  }
+
+  function gxEdLayoutCanvas() {
+    var stage = document.getElementById('gx-ed-stage');
+    var canvas = document.getElementById('gx-ed-canvas');
+    if (!stage || !canvas || !gxEd.baseW || !gxEd.baseH) return;
+
+    var cs = window.getComputedStyle(stage);
+    var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    var padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    var availW = Math.max(120, stage.clientWidth - padX);
+    var availH = Math.max(120, stage.clientHeight - padY);
+
+    var scale = Math.min(availW / gxEd.baseW, availH / gxEd.baseH);
+    var dispW = Math.max(1, Math.round(gxEd.baseW * scale));
+    var dispH = Math.max(1, Math.round(gxEd.baseH * scale));
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    gxEd.dispW = dispW;
+    gxEd.dispH = dispH;
+    canvas.style.width = dispW + 'px';
+    canvas.style.height = dispH + 'px';
+    canvas.width = Math.max(1, Math.round(dispW * dpr));
+    canvas.height = Math.max(1, Math.round(dispH * dpr));
+
+    if (gxEd.tool === 'crop') {
+      gxEdUpdateCropBoxDOM();
+    }
+  }
+
+  function gxEdGetTextMetrics(ctx, t, targetW, targetH) {
+    var minSide = Math.min(targetW, targetH);
+    var fontSize = Math.max(12, Math.round(minSide * (t.sizeRatio || 0.065)));
+    ctx.font = '600 ' + fontSize + 'px "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif';
+    var lines = String(t.text || '').split('\n');
+    var maxLineW = 0;
+    for (var i = 0; i < lines.length; i++) {
+      var w = ctx.measureText(lines[i] || ' ').width;
+      if (w > maxLineW) maxLineW = w;
+    }
+    var lineH = Math.round(fontSize * 1.3);
+    var padX = Math.round(fontSize * 0.45);
+    var padY = Math.round(fontSize * 0.25);
+    var boxW = maxLineW + padX * 2;
+    var boxH = lines.length * lineH + padY * 2;
+    return {
+      fontSize: fontSize,
+      lines: lines,
+      lineH: lineH,
+      padX: padX,
+      padY: padY,
+      boxW: boxW,
+      boxH: boxH,
+      cx: t.x * targetW,
+      cy: t.y * targetH
+    };
+  }
+
+  function gxEdDrawStampShape(ctx, s, targetW, targetH) {
+    var minSide = Math.min(targetW, targetH);
+    var r = Math.max(16, Math.round(minSide * (s.sizeRatio || 0.11)));
+    var cx = s.x * targetW;
+    var cy = s.y * targetH;
+    var lw = Math.max(3, Math.round(r * 0.15));
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = s.color || '#FF3B30';
+    ctx.fillStyle = s.color || '#FF3B30';
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = 'rgba(0,0,0,0.28)';
+    ctx.shadowBlur = Math.max(2, lw * 0.8);
+
+    if (s.type === 'circle') {
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.78, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (s.type === 'rect') {
+      drawRoundedRectPath(ctx, -r * 0.85, -r * 0.65, r * 1.7, r * 1.3, r * 0.16);
+      ctx.stroke();
+    } else if (s.type === 'arrow') {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.78, r * 0.78);
+      ctx.lineTo(r * 0.72, -r * 0.72);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(r * 0.05, -r * 0.74);
+      ctx.lineTo(r * 0.74, -r * 0.74);
+      ctx.lineTo(r * 0.74, -r * 0.05);
+      ctx.stroke();
+    } else if (s.type === 'check') {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.68, r * 0.05);
+      ctx.lineTo(-r * 0.16, r * 0.58);
+      ctx.lineTo(r * 0.75, -r * 0.54);
+      ctx.stroke();
+    } else if (s.type === 'cross') {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.62, -r * 0.62);
+      ctx.lineTo(r * 0.62, r * 0.62);
+      ctx.moveTo(r * 0.62, -r * 0.62);
+      ctx.lineTo(-r * 0.62, r * 0.62);
+      ctx.stroke();
+    } else if (s.type === 'star') {
+      ctx.beginPath();
+      for (var p = 0; p < 10; p++) {
+        var ang = (Math.PI / 5) * p - Math.PI / 2;
+        var rad = (p % 2 === 0) ? r * 0.88 : r * 0.4;
+        var px = Math.cos(ang) * rad;
+        var py = Math.sin(ang) * rad;
+        if (p === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+    ctx.restore();
+    return { cx: cx, cy: cy, boxW: r * 2, boxH: r * 2 };
+  }
+
+  function gxEdCompositeToCanvas(ctx, targetW, targetH, showSelection) {
+    ctx.clearRect(0, 0, targetW, targetH);
+    if (gxEd.filteredCanvas) {
+      ctx.drawImage(gxEd.filteredCanvas, 0, 0, targetW, targetH);
+    } else if (gxEd.baseImg) {
+      ctx.drawImage(gxEd.baseImg, 0, 0, targetW, targetH);
+    }
+    if (gxEd.mosaicCanvas) {
+      ctx.drawImage(gxEd.mosaicCanvas, 0, 0, targetW, targetH);
+    }
+    if (gxEd.drawCanvas) {
+      ctx.drawImage(gxEd.drawCanvas, 0, 0, targetW, targetH);
+    }
+
+    for (var sIdx = 0; sIdx < gxEd.stamps.length; sIdx++) {
+      var st = gxEd.stamps[sIdx];
+      var sBox = gxEdDrawStampShape(ctx, st, targetW, targetH);
+      if (showSelection && gxEd.selectedKind === 'stamp' && gxEd.selectedId === st.id) {
+        gxEdDrawSelectionBox(ctx, sBox.cx, sBox.cy, sBox.boxW + 10, sBox.boxH + 10);
+      }
+    }
+
+    for (var tIdx = 0; tIdx < gxEd.texts.length; tIdx++) {
+      var t = gxEd.texts[tIdx];
+      var m = gxEdGetTextMetrics(ctx, t, targetW, targetH);
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '600 ' + m.fontSize + 'px "PingFang TC", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif';
+
+      if (t.bgMode === 'dark' || t.bgMode === 'white' || t.bgMode === 'blue') {
+        drawRoundedRectPath(ctx, m.cx - m.boxW / 2, m.cy - m.boxH / 2, m.boxW, m.boxH, Math.max(8, m.fontSize * 0.34));
+        if (t.bgMode === 'dark') ctx.fillStyle = 'rgba(20, 22, 26, 0.8)';
+        else if (t.bgMode === 'white') ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+        else ctx.fillStyle = '#3A7CB8';
+        ctx.fill();
+      } else {
+        ctx.shadowColor = String(t.color).toLowerCase() === '#14161a' ? 'rgba(255,255,255,0.65)' : 'rgba(0,0,0,0.62)';
+        ctx.shadowBlur = Math.max(3, m.fontSize * 0.16);
+      }
+
+      ctx.fillStyle = t.color || '#FFFFFF';
+      var startY = m.cy - ((m.lines.length - 1) * m.lineH) / 2;
+      for (var ln = 0; ln < m.lines.length; ln++) {
+        ctx.fillText(m.lines[ln], m.cx, startY + ln * m.lineH);
+      }
+      ctx.restore();
+
+      if (showSelection && gxEd.selectedKind === 'text' && gxEd.selectedId === t.id) {
+        gxEdDrawSelectionBox(ctx, m.cx, m.cy, m.boxW + 10, m.boxH + 10);
+      }
+    }
+  }
+
+  function gxEdDrawSelectionBox(ctx, cx, cy, w, h) {
+    ctx.save();
+    ctx.strokeStyle = '#3A7CB8';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 6]);
+    drawRoundedRectPath(ctx, cx - w / 2, cy - h / 2, w, h, 10);
+    ctx.stroke();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function gxEdRender() {
+    var canvas = document.getElementById('gx-ed-canvas');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    gxEdCompositeToCanvas(ctx, canvas.width, canvas.height, gxEd.tool !== 'crop');
+  }
+
+  function gxEdFindSelected(kind) {
+    if (!gxEd.selectedId || (kind && gxEd.selectedKind !== kind)) return null;
+    var arr = gxEd.selectedKind === 'stamp' ? gxEd.stamps : gxEd.texts;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].id === gxEd.selectedId) return arr[i];
+    }
+    return null;
+  }
+
+  function gxEdHitTestItem(normX, normY) {
+    var canvas = document.getElementById('gx-ed-canvas');
+    if (!canvas) return null;
+    var ctx = canvas.getContext('2d');
+    var targetW = gxEd.baseW;
+    var targetH = gxEd.baseH;
+    var px = normX * targetW;
+    var py = normY * targetH;
+    var pad = Math.max(18, Math.min(targetW, targetH) * 0.03);
+
+    for (var i = gxEd.texts.length - 1; i >= 0; i--) {
+      var t = gxEd.texts[i];
+      var m = gxEdGetTextMetrics(ctx, t, targetW, targetH);
+      if (Math.abs(px - m.cx) <= m.boxW / 2 + pad && Math.abs(py - m.cy) <= m.boxH / 2 + pad) {
+        return { kind: 'text', item: t };
+      }
+    }
+    for (var j = gxEd.stamps.length - 1; j >= 0; j--) {
+      var s = gxEd.stamps[j];
+      var half = Math.max(16, Math.round(Math.min(targetW, targetH) * (s.sizeRatio || 0.11)));
+      if (Math.abs(px - s.x * targetW) <= half + pad && Math.abs(py - s.y * targetH) <= half + pad) {
+        return { kind: 'stamp', item: s };
+      }
+    }
+    return null;
+  }
+
+  function gxEdGetPointerNorm(e) {
+    var canvas = document.getElementById('gx-ed-canvas');
+    var rect = canvas.getBoundingClientRect();
+    var nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+    var ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+    return { nx: nx, ny: ny, ix: nx * gxEd.baseW, iy: ny * gxEd.baseH };
+  }
+
+  function gxEdStrokeOnLayer(targetCanvas, fromPt, toPt, mode, color, radiusPx) {
+    if (!targetCanvas) return;
+    var ctx = targetCanvas.getContext('2d');
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(2, radiusPx * 2);
+    if (mode === 'erase') {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.strokeStyle = 'rgba(0,0,0,1)';
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = color;
+    }
+    ctx.beginPath();
+    ctx.moveTo(fromPt.ix, fromPt.iy);
+    if (fromPt.ix === toPt.ix && fromPt.iy === toPt.iy) {
+      ctx.lineTo(toPt.ix + 0.1, toPt.iy + 0.1);
+    } else {
+      ctx.lineTo(toPt.ix, toPt.iy);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function gxEdPaintMosaicSegment(fromPt, toPt, radiusPx, isErase) {
+    if (!gxEd.mosaicCanvas || !gxEd.mosaicSourceCanvas) return;
+    if (isErase) {
+      gxEdStrokeOnLayer(gxEd.mosaicCanvas, fromPt, toPt, 'erase', '#000', radiusPx);
+      return;
+    }
+    var mctx = gxEd.mosaicCanvas.getContext('2d');
+    var dx = toPt.ix - fromPt.ix;
+    var dy = toPt.iy - fromPt.iy;
+    var dist = Math.hypot(dx, dy);
+    var step = Math.max(4, radiusPx * 0.45);
+    var count = Math.max(1, Math.ceil(dist / step));
+    for (var i = 0; i <= count; i++) {
+      var ratio = i / count;
+      var px = fromPt.ix + dx * ratio;
+      var py = fromPt.iy + dy * ratio;
+      mctx.save();
+      mctx.globalCompositeOperation = 'source-over';
+      mctx.beginPath();
+      mctx.arc(px, py, radiusPx, 0, Math.PI * 2);
+      mctx.clip();
+      mctx.imageSmoothingEnabled = false;
+      mctx.drawImage(gxEd.mosaicSourceCanvas, 0, 0, gxEd.baseW, gxEd.baseH);
+      mctx.restore();
+    }
+  }
+
+  function gxEdOnCanvasPointerDown(e) {
+    if (gxEd.busy || gxEd.tool === 'crop') return;
+    e.preventDefault();
+    var canvas = e.currentTarget;
+    if (canvas && typeof canvas.setPointerCapture === 'function') {
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+
+    var pt = gxEdGetPointerNorm(e);
+    gxEd.pointerActive = true;
+    gxEd.dragMoved = false;
+
+    if (gxEd.tool === 'draw') {
+      gxEd.pointerAction = 'draw';
+      gxEd.lastPt = pt;
+      var dr = Math.max(2, Math.min(gxEd.baseW, gxEd.baseH) * gxEd.brushRatio * 0.5);
+      gxEdStrokeOnLayer(gxEd.drawCanvas, pt, pt, gxEd.drawMode, gxEd.drawColor, dr);
+      if (gxEd.drawMode === 'erase') {
+        gxEdPaintMosaicSegment(pt, pt, dr * 1.4, true);
+      }
+      gxEdRender();
+      return;
+    }
+
+    if (gxEd.tool === 'mosaic') {
+      gxEd.pointerAction = 'mosaic';
+      gxEd.lastPt = pt;
+      var mr = Math.max(10, Math.min(gxEd.baseW, gxEd.baseH) * gxEd.mosaicRatio);
+      gxEdPaintMosaicSegment(pt, pt, mr, gxEd.mosaicMode === 'erase');
+      gxEdRender();
+      return;
+    }
+
+    var hit = gxEdHitTestItem(pt.nx, pt.ny);
+    if (hit) {
+      gxEd.selectedKind = hit.kind;
+      gxEd.selectedId = hit.item.id;
+      gxEd.pointerAction = 'drag_item';
+      gxEd.dragStart = pt;
+      gxEd.dragOrigin = { x: hit.item.x, y: hit.item.y };
+      gxEdRefreshColorStrips();
+      gxEdSyncItemButtons();
+      gxEdRender();
+    } else {
+      gxEd.selectedKind = '';
+      gxEd.selectedId = '';
+      gxEd.pointerAction = '';
+      gxEdSyncItemButtons();
+      gxEdRender();
+    }
+  }
+
+  function gxEdOnCanvasPointerMove(e) {
+    if (!gxEd.pointerActive || gxEd.busy) return;
+    e.preventDefault();
+    var pt = gxEdGetPointerNorm(e);
+
+    if (gxEd.pointerAction === 'draw' && gxEd.lastPt) {
+      var dr = Math.max(2, Math.min(gxEd.baseW, gxEd.baseH) * gxEd.brushRatio * 0.5);
+      gxEdStrokeOnLayer(gxEd.drawCanvas, gxEd.lastPt, pt, gxEd.drawMode, gxEd.drawColor, dr);
+      if (gxEd.drawMode === 'erase') {
+        gxEdPaintMosaicSegment(gxEd.lastPt, pt, dr * 1.4, true);
+      }
+      gxEd.lastPt = pt;
+      gxEd.dragMoved = true;
+      gxEdRender();
+    } else if (gxEd.pointerAction === 'mosaic' && gxEd.lastPt) {
+      var mr = Math.max(10, Math.min(gxEd.baseW, gxEd.baseH) * gxEd.mosaicRatio);
+      gxEdPaintMosaicSegment(gxEd.lastPt, pt, mr, gxEd.mosaicMode === 'erase');
+      gxEd.lastPt = pt;
+      gxEd.dragMoved = true;
+      gxEdRender();
+    } else if (gxEd.pointerAction === 'drag_item' && gxEd.dragStart && gxEd.dragOrigin) {
+      var dx = pt.nx - gxEd.dragStart.nx;
+      var dy = pt.ny - gxEd.dragStart.ny;
+      if (Math.hypot(dx * gxEd.dispW, dy * gxEd.dispH) > 4) {
+        gxEd.dragMoved = true;
+      }
+      var sel = gxEdFindSelected();
+      if (sel) {
+        sel.x = Math.max(0.03, Math.min(0.97, gxEd.dragOrigin.x + dx));
+        sel.y = Math.max(0.03, Math.min(0.97, gxEd.dragOrigin.y + dy));
+        gxEdRender();
+      }
+    }
+  }
+
+  function gxEdOnCanvasPointerUp() {
+    if (!gxEd.pointerActive) return;
+    var action = gxEd.pointerAction;
+    var moved = gxEd.dragMoved;
+    gxEd.pointerActive = false;
+    gxEd.pointerAction = '';
+    gxEd.lastPt = null;
+
+    if (action === 'draw' || action === 'mosaic') {
+      gxEdPushSnapshot();
+    } else if (action === 'drag_item') {
+      if (moved) {
+        gxEdPushSnapshot();
+      } else if (gxEd.selectedKind === 'text' && gxEd.selectedId) {
+        var now = Date.now();
+        if (gxEd.lastTapInfo.id === gxEd.selectedId && (now - gxEd.lastTapInfo.time) < 420) {
+          gxEdOpenTextModal(true);
+          gxEd.lastTapInfo = { id: '', time: 0 };
+        } else {
+          gxEd.lastTapInfo = { id: gxEd.selectedId, time: now };
+        }
+      }
+    }
+  }
+
+  
+  function gxEdSetDrawMode(mode) {
+    gxEd.drawMode = mode === 'erase' ? 'erase' : 'pen';
+    var penBtn = document.getElementById('gx-ed-draw-pen-btn');
+    var eraseBtn = document.getElementById('gx-ed-draw-erase-btn');
+    if (penBtn) penBtn.classList.toggle('is-active', gxEd.drawMode === 'pen');
+    if (eraseBtn) eraseBtn.classList.toggle('is-active', gxEd.drawMode === 'erase');
+  }
+
+  function gxEdSetBrushSize(ratio, btnEl) {
+    gxEd.brushRatio = Number(ratio) || 0.012;
+    document.querySelectorAll('#gx-ed-subpanel-draw .gx-ed-size-btn').forEach(function(b) {
+      b.classList.toggle('is-active', b === btnEl);
+    });
+  }
+
+  function gxEdClearDrawLayer() {
+    if (!gxEd.drawCanvas) return;
+    gxEd.drawCanvas.getContext('2d').clearRect(0, 0, gxEd.baseW, gxEd.baseH);
+    gxEdPushSnapshot();
+    gxEdRender();
+    showGxToast('已清除塗鴉線條。');
+  }
+
+  
+  function gxEdSetMosaicMode(mode) {
+    gxEd.mosaicMode = mode === 'erase' ? 'erase' : 'paint';
+    var paintBtn = document.getElementById('gx-ed-mosaic-paint-btn');
+    var eraseBtn = document.getElementById('gx-ed-mosaic-erase-btn');
+    if (paintBtn) paintBtn.classList.toggle('is-active', gxEd.mosaicMode === 'paint');
+    if (eraseBtn) eraseBtn.classList.toggle('is-active', gxEd.mosaicMode === 'erase');
+  }
+
+  function gxEdSetMosaicSize(ratio, btnEl) {
+    gxEd.mosaicRatio = Number(ratio) || 0.045;
+    document.querySelectorAll('#gx-ed-subpanel-mosaic .gx-ed-size-btn').forEach(function(b) {
+      b.classList.toggle('is-active', b === btnEl);
+    });
+  }
+
+  function gxEdClearMosaicLayer() {
+    if (!gxEd.mosaicCanvas) return;
+    gxEd.mosaicCanvas.getContext('2d').clearRect(0, 0, gxEd.baseW, gxEd.baseH);
+    gxEdPushSnapshot();
+    gxEdRender();
+    showGxToast('已清除馬賽克遮蔽。');
+  }
+
+  
+  function gxEdOpenTextModal(editSelected) {
+    var modal = document.getElementById('gx-ed-text-modal');
+    var input = document.getElementById('gx-ed-text-input');
+    if (!modal || !input) return;
+
+    var curText = editSelected ? gxEdFindSelected('text') : null;
+    if (curText) {
+      gxEd.modalEditExisting = true;
+      input.value = curText.text || '';
+      gxEd.modalColor = curText.color || '#FFFFFF';
+      gxEd.modalBg = curText.bgMode || 'dark';
+    } else {
+      gxEd.modalEditExisting = false;
+      input.value = '';
+      if (!gxEd.modalColor) gxEd.modalColor = '#FFFFFF';
+      if (!gxEd.modalBg) gxEd.modalBg = 'dark';
+    }
+
+    gxEdRefreshColorStrips();
+    gxEdSyncModalBgUI();
+    modal.classList.add('active');
+    setTimeout(function() { input.focus(); }, 60);
+  }
+
+  function gxEdCloseTextModal() {
+    var modal = document.getElementById('gx-ed-text-modal');
+    if (modal) modal.classList.remove('active');
+  }
+
+  function gxEdSetModalBg(bgMode) {
+    gxEd.modalBg = bgMode || 'none';
+    if (bgMode === 'white' && String(gxEd.modalColor).toLowerCase() === '#ffffff') {
+      gxEd.modalColor = '#14161A';
+    } else if ((bgMode === 'dark' || bgMode === 'blue') && String(gxEd.modalColor).toLowerCase() === '#14161a') {
+      gxEd.modalColor = '#FFFFFF';
+    }
+    gxEdRefreshColorStrips();
+    gxEdSyncModalBgUI();
+  }
+
+  function gxEdSyncModalBgUI() {
+    document.querySelectorAll('#gx-ed-modal-bgs .gx-ed-bg-chip').forEach(function(chip) {
+      chip.classList.toggle('is-active', chip.getAttribute('data-bg') === gxEd.modalBg);
+    });
+  }
+
+  function gxEdConfirmTextModal() {
+    var input = document.getElementById('gx-ed-text-input');
+    var val = input ? String(input.value || '').trim() : '';
+    if (!val) {
+      if (gxEd.modalEditExisting) {
+        gxEdDeleteSelectedItem();
+      }
+      gxEdCloseTextModal();
+      return;
+    }
+
+    if (gxEd.modalEditExisting) {
+      var cur = gxEdFindSelected('text');
+      if (cur) {
+        cur.text = val;
+        cur.color = gxEd.modalColor;
+        cur.bgMode = gxEd.modalBg;
+      }
+    } else {
+      var newId = gxEdGenId();
+      gxEd.texts.push({
+        id: newId,
+        text: val,
+        x: 0.5,
+        y: 0.5,
+        color: gxEd.modalColor,
+        bgMode: gxEd.modalBg,
+        sizeRatio: 0.065
+      });
+      gxEd.selectedKind = 'text';
+      gxEd.selectedId = newId;
+    }
+
+    gxEdCloseTextModal();
+    gxEdSyncItemButtons();
+    gxEdRefreshColorStrips();
+    gxEdPushSnapshot();
+    gxEdRender();
+  }
+
+  function gxEdCycleSelectedTextBg() {
+    var cur = gxEdFindSelected('text');
+    if (!cur) return;
+    var idx = GX_ED_BG_CYCLE.indexOf(cur.bgMode || 'none');
+    cur.bgMode = GX_ED_BG_CYCLE[(idx + 1) % GX_ED_BG_CYCLE.length];
+    if (cur.bgMode === 'white' && String(cur.color).toLowerCase() === '#ffffff') {
+      cur.color = '#14161A';
+    } else if ((cur.bgMode === 'dark' || cur.bgMode === 'blue') && String(cur.color).toLowerCase() === '#14161a') {
+      cur.color = '#FFFFFF';
+    }
+    gxEdPushSnapshot();
+    gxEdRender();
+  }
+
+  function gxEdAddStamp(stampType) {
+    var newId = gxEdGenId();
+    gxEd.stamps.push({
+      id: newId,
+      type: stampType,
+      x: 0.5,
+      y: 0.5,
+      color: gxEd.stampColor,
+      sizeRatio: 0.11
+    });
+    gxEd.selectedKind = 'stamp';
+    gxEd.selectedId = newId;
+    gxEdSyncItemButtons();
+    gxEdPushSnapshot();
+    gxEdRender();
+  }
+
+  function gxEdResizeSelected(delta) {
+    var sel = gxEdFindSelected();
+    if (!sel) return;
+    var minVal = gxEd.selectedKind === 'stamp' ? 0.05 : 0.028;
+    var maxVal = gxEd.selectedKind === 'stamp' ? 0.36 : 0.18;
+    sel.sizeRatio = Math.max(minVal, Math.min(maxVal, (sel.sizeRatio || 0.065) + delta));
+    gxEdPushSnapshot();
+    gxEdRender();
+  }
+
+  function gxEdDeleteSelectedItem() {
+    if (!gxEd.selectedId) return;
+    if (gxEd.selectedKind === 'text') {
+      gxEd.texts = gxEd.texts.filter(function(t) { return t.id !== gxEd.selectedId; });
+    } else if (gxEd.selectedKind === 'stamp') {
+      gxEd.stamps = gxEd.stamps.filter(function(s) { return s.id !== gxEd.selectedId; });
+    }
+    gxEd.selectedKind = '';
+    gxEd.selectedId = '';
+    gxEdSyncItemButtons();
+    gxEdPushSnapshot();
+    gxEdRender();
+    showGxToast('已刪除選取項目。');
+  }
+
+  
+  function gxEdRenderFilterThumbs() {
+    var strip = document.getElementById('gx-ed-filter-strip');
+    if (!strip || !gxEd.baseImg) return;
+    strip.innerHTML = '';
+
+    var thumbSize = 54;
+    for (var i = 0; i < GX_ED_FILTERS.length; i++) {
+      (function(flt) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'gx-ed-filter-btn' + (gxEd.filter === flt.key ? ' is-active' : '');
+        btn.title = flt.name;
+        btn.setAttribute('aria-label', flt.name);
+
+        var tc = gxEdCreateCanvas(thumbSize, thumbSize);
+        var tctx = tc.getContext('2d');
+        var srcMin = Math.min(gxEd.baseW, gxEd.baseH);
+        var sx = (gxEd.baseW - srcMin) / 2;
+        var sy = (gxEd.baseH - srcMin) / 2;
+        tctx.drawImage(gxEd.baseImg, sx, sy, srcMin, srcMin, 0, 0, thumbSize, thumbSize);
+        gxEdApplyPixelFilter(tctx, thumbSize, thumbSize, flt.key);
+
+        btn.appendChild(tc);
+        btn.onclick = function() {
+          gxEd.filter = flt.key;
+          gxEdRebuildFilteredBase();
+          gxEdPushSnapshot();
+          gxEdRender();
+          gxEdRenderFilterThumbs();
+        };
+        strip.appendChild(btn);
+      })(GX_ED_FILTERS[i]);
+    }
+  }
+
+  
+  function gxEdUpdateCropBoxDOM() {
+    var stage = document.getElementById('gx-ed-stage');
+    var canvas = document.getElementById('gx-ed-canvas');
+    var box = document.getElementById('gx-ed-crop-box');
+    if (!stage || !canvas || !box) return;
+
+    var sRect = stage.getBoundingClientRect();
+    var cRect = canvas.getBoundingClientRect();
+    var offsetX = cRect.left - sRect.left;
+    var offsetY = cRect.top - sRect.top;
+
+    box.style.left = (offsetX + gxEd.cropRect.x * cRect.width) + 'px';
+    box.style.top = (offsetY + gxEd.cropRect.y * cRect.height) + 'px';
+    box.style.width = (gxEd.cropRect.w * cRect.width) + 'px';
+    box.style.height = (gxEd.cropRect.h * cRect.height) + 'px';
+  }
+
+  function gxEdChangeCropAspect(aspectVal) {
+    gxEd.cropAspect = aspectVal || 'free';
+    if (gxEd.cropAspect !== 'free') {
+      var targetR = parseFloat(gxEd.cropAspect);
+      if (targetR > 0) {
+        var imgR = gxEd.baseW / Math.max(1, gxEd.baseH);
+        var w = 0.86;
+        var h = (w * imgR) / targetR;
+        if (h > 0.86) {
+          h = 0.86;
+          w = (h * targetR) / imgR;
+        }
+        gxEd.cropRect = {
+          x: Math.max(0, (1 - w) / 2),
+          y: Math.max(0, (1 - h) / 2),
+          w: Math.min(1, w),
+          h: Math.min(1, h)
+        };
+      }
+    }
+    gxEdUpdateCropBoxDOM();
+  }
+
+  function gxEdOnCropPointerDown(e) {
+    if (gxEd.tool !== 'crop' || gxEd.busy) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var handleEl = e.target.closest('[data-handle]');
+    var handle = handleEl ? handleEl.getAttribute('data-handle') : 'move';
+    var cropBox = document.getElementById('gx-ed-crop-box');
+    if (cropBox && typeof cropBox.setPointerCapture === 'function') {
+      try { cropBox.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    gxEd.cropDragState = {
+      handle: handle,
+      startX: e.clientX,
+      startY: e.clientY,
+      origin: {
+        x: gxEd.cropRect.x,
+        y: gxEd.cropRect.y,
+        w: gxEd.cropRect.w,
+        h: gxEd.cropRect.h
+      }
+    };
+  }
+
+  function gxEdOnCropPointerMove(e) {
+    if (!gxEd.cropDragState) return;
+    e.preventDefault();
+    var canvas = document.getElementById('gx-ed-canvas');
+    var cRect = canvas.getBoundingClientRect();
+    var dx = (e.clientX - gxEd.cropDragState.startX) / Math.max(1, cRect.width);
+    var dy = (e.clientY - gxEd.cropDragState.startY) / Math.max(1, cRect.height);
+    var o = gxEd.cropDragState.origin;
+    var h = gxEd.cropDragState.handle;
+    var minFrac = 0.12;
+    var x = o.x;
+    var y = o.y;
+    var w = o.w;
+    var ht = o.h;
+
+    if (h === 'move') {
+      x = Math.max(0, Math.min(1 - w, o.x + dx));
+      y = Math.max(0, Math.min(1 - ht, o.y + dy));
+    } else {
+      var right = o.x + o.w;
+      var bottom = o.y + o.h;
+      if (h === 'nw' || h === 'sw') {
+        x = Math.max(0, Math.min(right - minFrac, o.x + dx));
+        w = right - x;
+      }
+      if (h === 'ne' || h === 'se') {
+        w = Math.max(minFrac, Math.min(1 - o.x, o.w + dx));
+      }
+      if (h === 'nw' || h === 'ne') {
+        y = Math.max(0, Math.min(bottom - minFrac, o.y + dy));
+        ht = bottom - y;
+      }
+      if (h === 'sw' || h === 'se') {
+        ht = Math.max(minFrac, Math.min(1 - o.y, o.h + dy));
+      }
+
+      if (gxEd.cropAspect !== 'free') {
+        var targetR = parseFloat(gxEd.cropAspect);
+        var imgR = gxEd.baseW / Math.max(1, gxEd.baseH);
+        if (targetR > 0) {
+          var newH = (w * imgR) / targetR;
+          if (y + newH > 1) {
+            newH = 1 - y;
+            w = (newH * targetR) / imgR;
+          }
+          if (h === 'nw' || h === 'ne') {
+            y = Math.max(0, bottom - newH);
+            ht = bottom - y;
+          } else {
+            ht = Math.max(minFrac, newH);
+          }
+          if (h === 'nw' || h === 'sw') {
+            x = Math.max(0, right - w);
+            w = right - x;
+          }
+        }
+      }
+    }
+
+    gxEd.cropRect = { x: x, y: y, w: w, h: ht };
+    gxEdUpdateCropBoxDOM();
+  }
+
+  function gxEdOnCropPointerUp() {
+    gxEd.cropDragState = null;
+  }
+
+  function gxEdCancelCrop() {
+    gxEd.tool = 'none';
+    gxEdSyncToolUI();
+    gxEdLayoutCanvas();
+    gxEdRender();
+  }
+
+  function gxEdRotate(dir) {
+    if (gxEd.busy || !gxEd.baseImg) return;
+    gxEd.busy = true;
+
+    var oldW = gxEd.baseW;
+    var oldH = gxEd.baseH;
+    var newW = oldH;
+    var newH = oldW;
+
+    var rotateCanvas = function(srcImgOrCanvas) {
+      var rc = gxEdCreateCanvas(newW, newH);
+      var rctx = rc.getContext('2d');
+      rctx.save();
+      if (dir > 0) {
+        rctx.translate(newW, 0);
+        rctx.rotate(Math.PI / 2);
+      } else {
+        rctx.translate(0, newH);
+        rctx.rotate(-Math.PI / 2);
+      }
+      rctx.drawImage(srcImgOrCanvas, 0, 0, oldW, oldH);
+      rctx.restore();
+      return rc;
+    };
+
+    var newBase = rotateCanvas(gxEd.baseImg);
+    var newDraw = rotateCanvas(gxEd.drawCanvas);
+    var newMosaic = rotateCanvas(gxEd.mosaicCanvas);
+    var newBaseUrl = newBase.toDataURL('image/jpeg', 0.92);
+
+    var mapCoord = function(item) {
+      var ox = item.x;
+      var oy = item.y;
+      if (dir > 0) {
+        item.x = 1 - oy;
+        item.y = ox;
+      } else {
+        item.x = oy;
+        item.y = 1 - ox;
+      }
+    };
+    gxEd.texts.forEach(mapCoord);
+    gxEd.stamps.forEach(mapCoord);
+
+    gxEdLoadImage(newBaseUrl).then(function(img) {
+      gxEd.baseImg = img;
+      gxEd.baseDataUrl = newBaseUrl;
+      gxEd.baseW = newW;
+      gxEd.baseH = newH;
+      gxEd.drawCanvas = newDraw;
+      gxEd.mosaicCanvas = newMosaic;
+      gxEd.cropRect = { x: 0.06, y: 0.06, w: 0.88, h: 0.88 };
+      gxEdRebuildFilteredBase();
+      gxEdPushSnapshot();
+      gxEd.busy = false;
+      gxEdLayoutCanvas();
+      gxEdRender();
+    }).catch(function() {
+      gxEd.busy = false;
+    });
+  }
+
+  function gxEdCommitCrop() {
+    if (gxEd.busy || !gxEd.baseImg) return;
+    gxEd.busy = true;
+
+    var r = gxEd.cropRect;
+    var oldW = gxEd.baseW;
+    var oldH = gxEd.baseH;
+    var sx = Math.round(r.x * oldW);
+    var sy = Math.round(r.y * oldH);
+    var sw = Math.max(20, Math.round(r.w * oldW));
+    var sh = Math.max(20, Math.round(r.h * oldH));
+
+    var outScale = Math.min(1, GX_ED_MAX_DIM / Math.max(sw, sh));
+    var newW = Math.max(20, Math.round(sw * outScale));
+    var newH = Math.max(20, Math.round(sh * outScale));
+
+    var sliceCanvas = function(src) {
+      var c = gxEdCreateCanvas(newW, newH);
+      c.getContext('2d').drawImage(src, sx, sy, sw, sh, 0, 0, newW, newH);
+      return c;
+    };
+
+    var newBase = sliceCanvas(gxEd.baseImg);
+    var newDraw = sliceCanvas(gxEd.drawCanvas);
+    var newMosaic = sliceCanvas(gxEd.mosaicCanvas);
+    var newBaseUrl = newBase.toDataURL('image/jpeg', 0.92);
+
+    var oldMin = Math.min(oldW, oldH);
+    var newMin = Math.min(newW, newH);
+    var remapList = function(list) {
+      var kept = [];
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        var nx = (it.x - r.x) / Math.max(0.01, r.w);
+        var ny = (it.y - r.y) / Math.max(0.01, r.h);
+        if (nx >= -0.18 && nx <= 1.18 && ny >= -0.18 && ny <= 1.18) {
+          it.x = Math.max(0.04, Math.min(0.96, nx));
+          it.y = Math.max(0.04, Math.min(0.96, ny));
+          it.sizeRatio = (it.sizeRatio * oldMin * outScale) / Math.max(1, newMin);
+          kept.push(it);
+        }
+      }
+      return kept;
+    };
+    gxEd.texts = remapList(gxEd.texts);
+    gxEd.stamps = remapList(gxEd.stamps);
+
+    gxEdLoadImage(newBaseUrl).then(function(img) {
+      gxEd.baseImg = img;
+      gxEd.baseDataUrl = newBaseUrl;
+      gxEd.baseW = newW;
+      gxEd.baseH = newH;
+      gxEd.drawCanvas = newDraw;
+      gxEd.mosaicCanvas = newMosaic;
+      gxEd.tool = 'none';
+      gxEdRebuildFilteredBase();
+      gxEdPushSnapshot();
+      gxEd.busy = false;
+      gxEdSyncToolUI();
+      gxEdLayoutCanvas();
+      gxEdRender();
+      showGxToast('已套用裁切範圍。');
+    }).catch(function() {
+      gxEd.busy = false;
+    });
+  }
+
+  
+  function gxEdExportDataUrl() {
+    var outCanvas = gxEdCreateCanvas(gxEd.baseW, gxEd.baseH);
+    var octx = outCanvas.getContext('2d');
+    gxEdCompositeToCanvas(octx, gxEd.baseW, gxEd.baseH, false);
+    return outCanvas.toDataURL('image/jpeg', 0.88);
+  }
+
+  function gxEdBuildOutputFileName() {
+    var base = String(gxEd.fileName || 'image').replace(/\.[^.]+$/, '').replace(/_edited$/, '');
+    return (base || 'image') + '_edited.jpg';
+  }
+
+  function gxEdDataUrlToBlob(dataUrl) {
+    var parts = String(dataUrl || '').split(',');
+    var mimeMatch = (parts[0] || '').match(/:(.*?);/);
+    var mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    var binary = atob(parts[1] || '');
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mime });
+  }
+
+  function gxEdTriggerAnchorDownload(blob, fileName) {
+    var objUrl = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = objUrl;
+    a.download = fileName;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function() { URL.revokeObjectURL(objUrl); }, 2000);
+    showGxToast('已開始下載編輯後圖片。');
+  }
+
+  function gxEdDownload() {
+    if (gxEd.busy || !gxEd.baseImg) return;
+    var dataUrl = gxEdExportDataUrl();
+    var blob = gxEdDataUrlToBlob(dataUrl);
+    var fileName = gxEdBuildOutputFileName();
+
+    if (typeof isIosDevice === 'function' && isIosDevice() && typeof File === 'function' && navigator.share) {
+      try {
+        var fileObj = new File([blob], fileName, { type: 'image/jpeg' });
+        if (!navigator.canShare || navigator.canShare({ files: [fileObj] })) {
+          navigator.share({ files: [fileObj] }).catch(function(err) {
+            if (!err || err.name !== 'AbortError') {
+              gxEdTriggerAnchorDownload(blob, fileName);
+            }
+          });
+          return;
+        }
+      } catch (e) {}
+    }
+
+    gxEdTriggerAnchorDownload(blob, fileName);
+  }
+
+  function gxEdApplyToPending() {
+    if (gxEd.pendingIndex < 0 || gxEd.pendingIndex >= pendingFileObjs.length) return false;
+    var dataUrl = gxEdExportDataUrl();
+    pendingFileObjs[gxEd.pendingIndex] = {
+      fileName: gxEdBuildOutputFileName(),
+      mimeType: 'image/jpeg',
+      durationSec: 0,
+      previewUrl: dataUrl,
+      base64: dataUrl.split(',')[1] || ''
+    };
+    renderAllFilePreviews();
+    return true;
+  }
+
+  function gxEdSaveToPending() {
+    if (gxEd.busy || !gxEd.baseImg) return;
+    if (gxEdApplyToPending()) {
+      showGxToast('已更新預備區圖片。');
+    }
+    closePendingImageEditor();
+  }
+
+  function gxEdDirectSend() {
+    if (gxEd.busy || !gxEd.baseImg) return;
+    var targetTab = gxEd.activeTab;
+    var saved = gxEdApplyToPending();
+    closePendingImageEditor();
+    if (!saved) return;
+
+    if (targetTab === 'admin') {
+      if (!selectedUserId) {
+        showGxToast('已更新預備區圖片，請先選擇左側客戶再發送。');
+        return;
+      }
+      sendMessage();
+    } else if (targetTab === 'client') {
+      sendClientMessage();
+    } else if (targetTab === 'warroom') {
+      sendWarRoomMessage();
+    }
+  }
+
+  
+  var gxEdOcrState = { reqId: 0, loading: false };
+
+  function gxEdSetOcrActionBtnsDisabled(disabled) {
+    var ids = ['gx-ed-ocr-copy-btn', 'gx-ed-ocr-stamp-btn', 'gx-ed-ocr-insert-btn'];
+    for (var i = 0; i < ids.length; i++) {
+      var btn = document.getElementById(ids[i]);
+      if (btn) btn.disabled = Boolean(disabled);
+    }
+  }
+
+  function gxEdSetOcrStatus(msgText, isLoading) {
+    var statusBox = document.getElementById('gx-ed-ocr-status');
+    var spinner = document.getElementById('gx-ed-ocr-spinner');
+    var txtEl = document.getElementById('gx-ed-ocr-status-text');
+    if (!statusBox || !txtEl) return;
+
+    if (!msgText) {
+      statusBox.classList.remove('active');
+      txtEl.innerText = '';
+      if (spinner) spinner.style.display = 'none';
+      return;
+    }
+    statusBox.classList.add('active');
+    txtEl.innerText = msgText;
+    if (spinner) spinner.style.display = isLoading ? 'inline-block' : 'none';
+  }
+
+  function gxEdRunOcr() {
+    if (gxEd.busy || !gxEd.baseImg) {
+      showGxToast('圖片處理中，請稍候再試。');
+      return;
+    }
+
+    var modal = document.getElementById('gx-ed-ocr-modal');
+    var inputEl = document.getElementById('gx-ed-ocr-input');
+    if (!modal || !inputEl) return;
+
+    var myReqId = ++gxEdOcrState.reqId;
+    gxEdOcrState.loading = true;
+    inputEl.value = '';
+    gxEdSetOcrActionBtnsDisabled(true);
+    gxEdSetOcrStatus('正在辨識圖片中的文字內容，請稍候。', true);
+    modal.classList.add('active');
+
+    var dataUrl = '';
+    try {
+      dataUrl = gxEdExportDataUrl();
+    } catch (e) {
+      gxEdOcrState.loading = false;
+      gxEdSetOcrStatus('圖片匯出失敗，請重試一次。', false);
+      return;
+    }
+
+    var base64Str = dataUrl.split(',')[1] || '';
+    requestBackend({
+      action: 'ocr_image_to_text',
+      mimeType: 'image/jpeg',
+      base64: base64Str
+    })
+      .then(function(res) {
+        if (myReqId !== gxEdOcrState.reqId) return;
+        gxEdOcrState.loading = false;
+
+        if (!res || !res.ok) {
+          gxEdSetOcrStatus((res && res.msg) ? res.msg : '文字辨識失敗，請稍候再試。', false);
+          return;
+        }
+        if (res.empty || !String(res.text || '').trim()) {
+          gxEdSetOcrStatus(res.msg || '圖片中未偵測到可辨識文字。', false);
+          return;
+        }
+
+        inputEl.value = String(res.text).trim();
+        gxEdSetOcrStatus('', false);
+        gxEdSetOcrActionBtnsDisabled(false);
+      })
+      .catch(function() {
+        if (myReqId !== gxEdOcrState.reqId) return;
+        gxEdOcrState.loading = false;
+        gxEdSetOcrStatus('連線異常，無法完成文字辨識。', false);
+      });
+  }
+
+  function gxEdCloseOcrModal() {
+    gxEdOcrState.reqId++;
+    gxEdOcrState.loading = false;
+    var modal = document.getElementById('gx-ed-ocr-modal');
+    if (modal) modal.classList.remove('active');
+    gxEdSetOcrStatus('', false);
+  }
+
+  function gxEdFallbackCopy(inputEl, textVal) {
+    try {
+      inputEl.focus();
+      inputEl.select();
+      inputEl.setSelectionRange(0, textVal.length);
+      var ok = document.execCommand('copy');
+      if (ok) {
+        showGxToast('已複製辨識文字。');
+      } else {
+        showGxToast('請長按文字框手動選取複製。');
+      }
+    } catch (e) {
+      showGxToast('請長按文字框手動選取複製。');
+    }
+  }
+
+  function gxEdCopyOcrText() {
+    var inputEl = document.getElementById('gx-ed-ocr-input');
+    var textVal = inputEl ? String(inputEl.value || '').trim() : '';
+    if (!textVal) {
+      showGxToast('目前沒有可複製的文字。');
+      return;
+    }
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(textVal)
+        .then(function() {
+          showGxToast('已複製辨識文字。');
+        })
+        .catch(function() {
+          gxEdFallbackCopy(inputEl, textVal);
+        });
+    } else {
+      gxEdFallbackCopy(inputEl, textVal);
+    }
+  }
+
+  function gxEdInsertOcrToChat() {
+    var inputEl = document.getElementById('gx-ed-ocr-input');
+    var textVal = inputEl ? String(inputEl.value || '').trim() : '';
+    if (!textVal) {
+      showGxToast('目前沒有可帶入的文字。');
+      return;
+    }
+
+    var targetId = 'chat-input';
+    if (gxEd.activeTab === 'client') targetId = 'client-chat-input';
+    else if (gxEd.activeTab === 'warroom') targetId = 'warroom-chat-input';
+
+    var chatBox = document.getElementById(targetId);
+    if (chatBox) {
+      var prev = String(chatBox.value || '').trim();
+      chatBox.value = prev ? (prev + '\n' + textVal) : textVal;
+    }
+
+    closePendingImageEditor();
+    if (chatBox) {
+      setTimeout(function() { chatBox.focus(); }, 60);
+    }
+    showGxToast('已帶入訊息輸入框。');
+  }
+
+  function gxEdApplyOcrToImage() {
+    var inputEl = document.getElementById('gx-ed-ocr-input');
+    var textVal = inputEl ? String(inputEl.value || '').trim() : '';
+    if (!textVal) {
+      showGxToast('目前沒有可貼上的文字。');
+      return;
+    }
+
+    var newId = gxEdGenId();
+    gxEd.texts.push({
+      id: newId,
+      text: textVal,
+      x: 0.5,
+      y: 0.5,
+      color: gxEd.modalColor || '#FFFFFF',
+      bgMode: gxEd.modalBg || 'dark',
+      sizeRatio: 0.052
+    });
+    gxEd.selectedKind = 'text';
+    gxEd.selectedId = newId;
+
+    gxEdCloseOcrModal();
+    gxEd.tool = 'text';
+    gxEdSyncToolUI();
+    gxEdRefreshColorStrips();
+    gxEdPushSnapshot();
+    gxEdLayoutCanvas();
+    gxEdRender();
+    showGxToast('已貼至圖片上，可自由拖曳調整。');
+  }
 
   const voicePlaySvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>';
   const voicePauseSvg = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="none"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>';
@@ -3905,7 +6465,7 @@
       .replace(/\[(?:老闆|助理)上傳之檔案解析\]：[\s\S]*?(?=\n\[|\n【|$)/g, '')
       .replace(/【(?:老闆|助理)傳送之貼圖解析】：[\s\S]*?(?=\n\[|\n【|$)/g, '');
     const escapedUrlPattern = cleanUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const fileLabelMatch = metaTextForDetect.match(new RegExp(`(?:夾帶檔案|客戶上傳檔案|客戶傳送LINE貼圖|上傳之檔案)(?:\\(\\d+\\/\\d+\\))?(?:\\(([^)]+)\\))?[】\\]]*\\s*(?:網址)?：\\s*${escapedUrlPattern}`));
+    const fileLabelMatch = metaTextForDetect.match(new RegExp(`(?:夾帶檔案|客戶上傳檔案|客戶傳送LINE貼圖|上傳之檔案)(?:\\(\\d+\\/\\d+\\))?(?:\\((.+?)\\))?[】\\]]*\\s*(?:網址)?：\\s*${escapedUrlPattern}`));
     const displayFileName = fileLabelMatch && fileLabelMatch[1] ? fileLabelMatch[1] : "開啟雲端檔案";
     const isStickerHint = /傳送LINE貼圖|傳送之貼圖|LINE_Sticker_/i.test(displayFileName + " " + metaTextForDetect) || cleanUrl.includes("stickershop.line-scdn.net");
     const isAudioHint = /\.(mp3|wav|m4a|ogg|aac|webm)|voice_/i.test(displayFileName + " " + cleanUrl) ||
@@ -4245,7 +6805,7 @@
 
       let innerHtml = '';
       if (isImg) {
-        innerHtml = `<img src="${item.previewUrl}" alt="${safeName}" class="pending-thumb-img" onclick="openMediaLightbox(this.src)">`;
+        innerHtml = `<img src="${item.previewUrl}" alt="${safeName}" class="pending-thumb-img" title="點擊編輯圖片" aria-label="點擊編輯圖片" onclick="openPendingImageEditor(${idx})">`;
       } else if (isAudio) {
         const durSec = Number(item.durationSec) || extractVoiceDurationFromText(item.fileName || '');
         innerHtml = buildVoicePlayerHtml(item.previewUrl, '', durSec);
